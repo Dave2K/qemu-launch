@@ -119,5 +119,5 @@ prepare_qemu_arguments() {
     [ "$BOOT_MENU" = "true" ] && QEMU_ARGUMENTS+=(-boot menu=on)
     [ "$QEMU_WINDOW" = "true" ] && QEMU_ARGUMENTS+=(-display gtk,gl=on,show-cursor=on)
 
-    log_debug "Preparazione argomenti QEMU completata" # se la tolgo la linea si ferma
+    log_debug "Preparazione argomenti QEMU completata" 
 }

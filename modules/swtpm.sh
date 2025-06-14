@@ -56,7 +56,8 @@ cleanup_swtpm() {
     
     if [ -f "$SWTPM_PID_PATHFILE" ]; then
         log_debug "Terminazione processo $(cat "$SWTPM_PID_PATHFILE") ... "
-        sudo kill -TERM $(cat "$SWTPM_PID_PATHFILE") 2>/dev/null
+        # sudo kill -TERM $(cat "$SWTPM_PID_PATHFILE") 2>/dev/null
+        sudo kill -TERM "$(cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
         log_debug "rimozione file $SWTPM_PID_PATHFILE ... "
         sudo rm -f "$SWTPM_PID_PATHFILE"
         # se il file è vuoto cancella

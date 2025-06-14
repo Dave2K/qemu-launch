@@ -130,7 +130,11 @@ VIRTIOFSD_LOG_PATHFILE="${VIRTIOFSD_LOG_PATHFILE:=${LOG_PATH}/${VM_NAME_SANITIZE
 VIRTIOFSD_DEVICE_OPTS="${VIRTIOFSD_DEVICE_OPTS:=vhost-user-fs-pci,queue-size=1024,tag=${VIRTIOFS_GUEST_TAG},chardev=char0}"
 VIRTIOFSD_CHARDEV_OPTS="${VIRTIOFSD_CHARDEV_OPTS:=socket,id=char0,path=${VIRTIOFSD_SOCKET_PATHFILE}}"
 
-SWTPM_PATH="/var/lib/swtpm/$VM_NAME_SANITIZED" # qui funziona ! non si capisce perchè se cambio percorso non funziona !
+TPM_ENABLED="${TPM_ENABLED:=false}"
+SWTPM_PATH="${SWTPM_PATH:=/var/lib/swtpm/$VM_NAME_SANITIZED}" # qui funziona ! non si capisce perchè se cambio percorso non funziona !
+# SWTPM_PATH="/var/lib/swtpm/$VM_NAME_SANITIZED" # qui non funziona ! 
 SWTPM_SOCKET_PATHFILE="$SWTPM_PATH/swtpm-sock"
 SWTPM_LOG_PATHFILE="$LOG_PATH/swtpm.log"
 SWTPM_PID_PATHFILE="$SWTPM_PATH/swtpm.pid"
+
+SUDO_CMD=$([[ "$REQUIRE_SUDO_FOR_QEMU" == true ]] && echo "sudo" || echo "")

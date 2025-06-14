@@ -1,12 +1,28 @@
 #!/bin/bash
-# File: launch_vm.sh
+# File: launch.sh
 # Descrizione: Script principale per avviare la VM. Carica tutti i moduli e gestisce il ciclo di vita.
 
 set -euo pipefail
+# set -Eeuo pipefail
+# trap 'echo "[ERRORE] Linea $LINENO: comando fallito"; exit 1' ERR
 
-source "$(dirname "$0")/windows.conf"
+# Defaults
+config_file="windows.conf"
+# Opzioni CLI
+while getopts "c:" opt; do
+  case $opt in
+    c) config_file="$OPTARG";;
+    *) echo "Uso: $0 [-c config_file]"; exit 1;;
+  esac
+done
+# Carico prima la config specifica, poi i fallback
+source "$config_file"
+# source modules/fallback_config.sh
 
-MODULES_PATH="${BASH_SOURCE%/*}/modules"
+# source "$(dirname "$0")/windows.conf"
+
+# MODULES_PATH="${BASH_SOURCE%/*}/modules"
+MODULES_PATH="./modules"
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
 
@@ -63,10 +79,9 @@ log_debug "$formatted_args"
 
 show_vm_info
 
-log_operation "Avvio QEMU ..."
-"$QEMU_BIN_PATHFILE" "${QEMU_ARGUMENTS[@]}"
+log_operation "Avvio QEMU $([[ $REQUIRE_SUDO_FOR_QEMU == true ]] && echo 'con sudo')..."
+$SUDO_CMD "$QEMU_BIN_PATHFILE" "${QEMU_ARGUMENTS[@]}"
 exit_code=$?
-
 if [[ $exit_code -eq 0 ]]; then
     log_success "=== VM SPENTA CON SUCCESSO ==="
 else

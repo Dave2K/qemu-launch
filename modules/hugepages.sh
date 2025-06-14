@@ -48,14 +48,12 @@ setup_hugepages() {
         total_allocated=$(grep HugePages_Total /proc/meminfo | awk '{print $2}')
         HUGEPAGES_PAGES_ALLOCATED=$((total_allocated - current_pages))
 
-        ####### NON SO SERVE QUESTO ULTERIORE CONTROLLO
         if [ "$HUGEPAGES_PAGES_ALLOCATED" -lt "$pages_tolerated" ]; then
             log_error "Allocazione fallita anche con tolleranza ($HUGEPAGES_PAGES_ALLOCATED < $pages_tolerated)"
             cleanup_hugepages
             HUGEPAGES_ALLOCATION_SUCCESS=false
             return
         fi
-        #######
 
         log_debug "Allocazione riuscita con tolleranza: $HUGEPAGES_PAGES_ALLOCATED pagine"
         HUGEPAGES_ALLOCATION_SUCCESS=true
@@ -104,7 +102,7 @@ cleanup_hugepages() {
     echo "$new_total" | sudo tee "$HUGEPAGES_ALLOC_PATHFILE" >/dev/null
     log_debug "Nuovo valore scritto in $HUGEPAGES_ALLOC_PATHFILE: $new_total"
 
-    HUGEPAGES_PAGES_ALLOCATED="0"
+    HUGEPAGES_PAGES_ALLOCATED=0
 
     log_info "Deallocazione HugePages completata"
 }
@@ -112,7 +110,7 @@ cleanup_hugepages() {
 
 build_qemu_hugepages_args() {
     [ "$HUGEPAGES_ENABLED" != "true" ] && return
-    
+
     local -n args_ref=$1
     args_ref=()
     

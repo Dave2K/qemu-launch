@@ -5,8 +5,8 @@
       "type": "bashdb",
       "request": "launch",
       "name": "Launch_vm",
-      "program": "${workspaceFolder}/launch_vm.sh",
-      "args": [],
+      "program": "${workspaceFolder}/launch.sh",
+      "args": ["-c", "windows.conf"],
       "env": {
         "TERM": "xterm"
       },

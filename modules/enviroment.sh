@@ -36,13 +36,14 @@ cleanup_all() {
     
     # Termina eventuali processi QEMU rimasti
     if [ -f "$QEMU_PID_PATHFILE" ]; then
-        local qemu_pid=$(cat "$QEMU_PID_PATHFILE")
-        if kill -0 $qemu_pid 2>/dev/null; then
+        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
+        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
             log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
-            kill $qemu_pid
+            $SUDO_CMD kill $qemu_pid
             sleep 1
         fi
-        rm -f "$QEMU_PID_PATHFILE"
+        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
+        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
     fi
     
     cleanup_hugepages # tenere questo ordine
@@ -93,10 +94,17 @@ function show_vm_info() {
     log_info "Nome VM: $VM_NAME"
     log_info "Platform; $VM_PLATFORM" 
     log_info "CPU: $SMP_CORES core, $SMP_THREADS thread, $SMP_SOCKETS socket"
-    log_info "Memoria richiesta: $MEMORY_REQUEST"
+    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then  
+        log_info "HUGEPAGES_ALLOCATION_SUCCESS=$HUGEPAGES_ALLOCATION_SUCCESS"
+        if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then
+            log_info "Memoria richiesta: $MEMORY_REQUEST"        
+            log_info "Memoria allocata: $MEMORY_ALLOCATED ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
+        fi
+    fi
     log_info "Memoria allocata: $MEMORY_ALLOCATED"
+    log_info "TPM_ENABLED=$TPM_ENABLED"
+    log_info "VIRTIOFS_ENABLED=$VIRTIOFS_ENABLED"
     
-
     log_operation "Storage collegati ${#DEVICE_FINAL_KEYS[@]} : "
     for key in "${DEVICE_FINAL_KEYS[@]}"; do
         declare -A params
@@ -106,10 +114,13 @@ function show_vm_info() {
 
     log_operation "Utilizzo : "
     # da cocnludere per i prossimi options
-    log_info "Per la console: nc -U ${MONITOR_SOCKET_PATHFILE}"
-    log_info "Per la grafica: remote-viewer spice://127.0.0.1:$SPICE_PORT"
-    
-
+    log_info "Per monitor:"
+    log_info "  $SUDO_CMD nc -U ${MONITOR_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${MONITOR_SOCKET_PATHFILE}"
+    log_info "Per qmp:"
+    log_info "  $SUDO_CMD nc -U ${QMP_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QMP_SOCKET_PATHFILE}"
+    log_info "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
 }
 
 format_args() {
