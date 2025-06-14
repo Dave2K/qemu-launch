@@ -1,0 +1,149 @@
+# File: modules/misc.sh
+
+# Verifica ambiente di lavoro
+check_environment() {
+    log_debug "Verifica ambiente e permessi ..."
+
+    log_debug " > Directory di lavoro: $WORKSPACE_PATH"
+    if [[ ! -d "$WORKSPACE_PATH" ]]; then
+        die "Directory di lavoro inesistente!"
+    fi
+    cd "$WORKSPACE_PATH" || exit
+
+    log_debug "Directory verificata"
+
+    # Verifica gruppo KVM
+    if ! groups | grep -q '\bkvm\b'; then
+        log_debug "L'utente $(whoami) non è nel gruppo kvm"
+        
+        # Verifica se il gruppo esiste
+        if ! getent group kvm >/dev/null; then
+            log_error "Il gruppo kvm non esiste nel sistema!"
+            die "Installare i pacchetti KVM: sudo apt install qemu-kvm libvirt-daemon-system"
+        fi
+        
+        log_operation "Per aggiungerti al gruppo: sudo usermod -aG kvm $(whoami)"
+        die "Dopodiché RIAVVIARE IL SISTEMA"
+    fi
+    log_debug "Verificato gruppo kvm: utente nel gruppo"
+    
+    log_debug "Completata verifica ambiente e permessi"
+}
+
+# Pulizia finale
+cleanup_all() {
+    log_operation "Pulizia finale ..."
+    
+    # Termina eventuali processi QEMU rimasti
+    if [ -f "$QEMU_PID_PATHFILE" ]; then
+        local qemu_pid=$(cat "$QEMU_PID_PATHFILE")
+        if kill -0 $qemu_pid 2>/dev/null; then
+            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
+            kill $qemu_pid
+            sleep 1
+        fi
+        rm -f "$QEMU_PID_PATHFILE"
+    fi
+    
+    cleanup_hugepages # tenere questo ordine
+    cleanup_virtiofsd
+    cleanup_swtpm
+    
+    log_success "Pulizia finale completata"
+}
+
+function check_kvm_perms() {
+    [ -w "/dev/kvm" ] && return 0
+    log_warn "Permessi KVM insufficienti"
+    return 1
+}
+
+function fix_kvm_perms() {
+    sudo chown root:kvm /dev/kvm
+    sudo chmod 0660 /dev/kvm
+    log_success "Permessi KVM corretti"
+}
+
+# Funzione di utilità: mostra in modo leggibile tutte le info nell'array associativo
+function show_hwinfo() {
+    log_info "=== Informazioni Sistema Operativo ==="
+    log_info "Sistema  : $(get_os_name)"
+    log_info "Versione : $(get_os_version)"
+    log_info "Famiglia : $(get_os_family)"
+    log_info "Codename : $(get_os_codename)"
+    log_info ""
+
+    log_debug "=== Hardware Passthrough Info ==="
+    for key in $(printf "%s\n" "${!HOST_INFO[@]}" | sort); do
+        # Evita duplicazione delle info OS già mostrate
+        if [[ "$key" =~ ^os_(name|version|family|codename)$ ]]; then
+            continue
+        fi
+        log_debug "$key:"
+        # printf "%s\n" "${HOST_INFO[$key]}" | sed 's/^/  /'
+        while IFS= read -r line; do
+            log_debug "  $line"
+        done <<< "${HOST_INFO[$key]}"
+        log_debug ""
+    done
+}
+
+function show_vm_info() {
+    log_operation "=== CONFIGURAZIONE FINALE ==="
+    log_info "Nome VM: $VM_NAME"
+    log_info "Platform; $VM_PLATFORM" 
+    log_info "CPU: $SMP_CORES core, $SMP_THREADS thread, $SMP_SOCKETS socket"
+    log_info "Memoria richiesta: $MEMORY_REQUEST"
+    log_info "Memoria allocata: $MEMORY_ALLOCATED"
+    
+
+    log_operation "Storage collegati ${#DEVICE_FINAL_KEYS[@]} : "
+    for key in "${DEVICE_FINAL_KEYS[@]}"; do
+        declare -A params
+        parse_params params "${DEVICE_FINAL[$key]}"
+        log_info "  - $key: tipo:${params["type"]} file:${params["file"]}"
+    done
+
+    log_operation "Utilizzo : "
+    # da cocnludere per i prossimi options
+    log_info "Per la console: nc -U ${MONITOR_SOCKET_PATHFILE}"
+    log_info "Per la grafica: remote-viewer spice://127.0.0.1:$SPICE_PORT"
+    
+
+}
+
+format_args() {
+    for arg in "$@"; do
+        if [[ "$arg" =~ [[:space:]\&\|\;\>\<\(\)\$\`\"\'\\] ]]; then
+            printf '"%s" ' "$arg"
+        else
+            printf '%s ' "$arg"
+        fi
+    done
+    echo
+}
+
+# converte una stringa con G B K in kb
+convert_to_kb() {
+    local val="${1}"
+    local num unit
+    num=$(echo "$val" | grep -Eo '^[0-9]+')
+    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
+
+    case "$unit" in
+        k) echo "$num" ;;
+        m) echo $((num * 1024)) ;;
+        g) echo $((num * 1024 * 1024)) ;;
+        *) die "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G" ;;
+    esac
+}
+# converte da kb a mb
+kb_to_mb() {
+    local kb="$1"
+    echo $((kb / 1024))
+}
+# converte da kb a gb
+kb_to_gb() {
+    local kb="$1"
+    echo $((kb / 1024 / 1024))
+}

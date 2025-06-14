@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+        {
+      "type": "bashdb",
+      "request": "launch",
+      "name": "Launch_vm",
+      "program": "${workspaceFolder}/launch_vm.sh",
+      "args": [],
+      "env": {
+        "TERM": "xterm"
+      },
+      "cwd": "${workspaceFolder}",
+      "terminalKind": "integrated"
+    },
+    {
+      "type": "bashdb",
+      "request": "launch",
+      "name": "tools",
+      "program": "tools.sh",
+      "args": [],
+      "env": {
+        "TERM": "xterm"
+      },
+      "cwd": "${workspaceFolder}",
+      "terminalKind": "integrated"
+    }
+  ]
+}
