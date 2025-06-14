@@ -65,7 +65,7 @@ function fix_kvm_perms() {
 }
 
 # Funzione di utilità: mostra in modo leggibile tutte le info nell'array associativo
-function show_hwinfo() {
+function show_host_info() {
     log_info "=== Informazioni Sistema Operativo ==="
     log_info "Sistema  : $(get_os_name)"
     log_info "Versione : $(get_os_version)"

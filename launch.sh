@@ -36,8 +36,8 @@ trap 'cleanup_all; exit 130' INT
 trap 'cleanup_all; exit 143' TERM
 
 # Rileva hardware prima di tutto
-detect_hw_info
-# show_hwinfo
+detect_host_info
+show_host_info
 
 # Verifica dipendenze e permessi
 verify_sudo_privileges

@@ -3,7 +3,7 @@
 #              utili per il supporto a virtualizzazione e passthrough.
 
 # Popola un array associativo con le info relative al passthrough hardware
-function detect_hw_info() {
+function detect_host_info() {
     # Inizializza l'array HOST_INFO
     declare -gA HOST_INFO
     

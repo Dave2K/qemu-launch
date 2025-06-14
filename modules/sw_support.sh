@@ -92,8 +92,7 @@ verify_kernel_modules() {
     
     # Verifica se HOST_INFO è stato popolato
     if [[ -z "${HOST_INFO['cpu_vendor']:-}" ]]; then
-        log_error "Dati hardware non rilevati!"
-        die "Esegui manualmente: detect_hw_info"
+        die "Dati detect_host_info non rilevati!"
     fi
 
     local vendor="${HOST_INFO['cpu_vendor']}"
