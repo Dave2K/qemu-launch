@@ -85,6 +85,9 @@ prepare_qemu_arguments() {
         -smp "$SMP_ARGUMENTS"
         -m "$MEMORY_ALLOCATED"
                 
+        -device qemu-xhci,id=xhci
+        -device nec-usb-xhci,id=nec-xhci
+
         -rtc base=localtime,clock=host
         -k it
         

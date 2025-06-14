@@ -7,7 +7,6 @@ build_qemu_input_args() {
     case "$VM_PLATFORM" in
         WINDOWS | LINUX)
             args_ref+=(
-                -device qemu-xhci,id=xhci
                 -device usb-tablet,bus=xhci.0
                 -device usb-kbd,bus=xhci.0
                 -spice agent-mouse=on
