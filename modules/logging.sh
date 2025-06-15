@@ -42,7 +42,7 @@ _log() {
     esac
 
     # Output su console
-    if [[ "$CONSOLE_OUTPUT" == true ]]; then
+    if [[ "$LOG_TO_CONSOLE" == true ]]; then
         case $level in
             debug) echo -e "\033[0;34m${log_msg}\033[0m" ;;
             info) echo -e "\033[0;32m${log_msg}\033[0m" ;;

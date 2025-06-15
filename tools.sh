@@ -35,29 +35,31 @@ check_qemu_pid() {
     echo "Errore: file PID non trovato ($pid_file)"
     exit 1
   fi
+  echo -n "OK"
 
   local pid=$($SUDO_CMD cat "$pid_file")
   if ! $SUDO_CMD test -d "/proc/$pid"; then
     echo "Errore: processo QEMU non attivo (PID: $pid)"
     exit 1
   fi
+  echo " PID $pid"
 
   local exe=$($SUDO_CMD readlink -f "/proc/$pid/exe" 2>/dev/null)
   if [[ "$exe" != *qemu-system-* ]]; then
     echo "Errore: PID $pid non appartiene a QEMU ($exe)"
     exit 1
   fi
-  echo "OK"
-
+  
   qemu_pid="$pid"
 }
 check_qemu_pid
 
 # === Menu principale ===
 main_menu() {
-  check_qemu_pid
   while true; do
     clear
+    check_qemu_pid
+  
     echo "=========== QEMU TOOL ==========="
     echo " [1] Collegamento dispositivi USB"
     echo " [q] Esci"
@@ -72,10 +74,10 @@ main_menu() {
 
 # === Menu dispositivi USB ===
 menu_usb() {
-  check_qemu_pid
-  
   while true; do
     clear
+    check_qemu_pid
+  
     echo "====== HOTPLUG USB DISPOSITIVI ======"
     echo " [r] Refresh  [Esc] Indietro  [q] Esci"
     echo
@@ -97,6 +99,7 @@ menu_usb() {
       fi
     done <<< "$usb_output"
 
+    echo
     echo "===== Dispositivi USB VM ====="
     for i in "${!usb_vm_list[@]}"; do
       idx=$(( ${#usb_host_list[@]} + i ))
@@ -147,8 +150,11 @@ handle_usb_select() {
 
   if [[ "$type" == "host" ]]; then
     if [[ "$line" =~ Bus[[:space:]]+([0-9]{3})[[:space:]]+Device[[:space:]]+([0-9]{3}) ]]; then
-      local bus="${BASH_REMATCH[1]}"
-      local device="${BASH_REMATCH[2]}"
+      local raw_bus="${BASH_REMATCH[1]}"
+      local raw_device="${BASH_REMATCH[2]}"
+
+      local bus=$((10#$raw_bus))       # Rimuove zeri iniziali
+      local device=$((10#$raw_device))
       local id="id_${bus}_${device}"  
       echo ">> Provo a collegare il device host bus:$bus device:$device con id:$id alla VM..."
 
@@ -159,7 +165,7 @@ handle_usb_select() {
     fi
 
   elif [[ "$type" == "vm" ]]; then
-    if [[ "$line" =~ ID\ ([0-9]+\.[0-9]+), ]]; then
+    if [[ "$line" =~ ID:\ ([^[:space:]]+) ]]; then
       dev_id="${BASH_REMATCH[1]}"
       echo ">> Provo a rimuovere il device $dev_id dalla VM..."
 

@@ -97,11 +97,22 @@ function show_vm_info() {
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then  
         log_info "HUGEPAGES_ALLOCATION_SUCCESS=$HUGEPAGES_ALLOCATION_SUCCESS"
         if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then
-            log_info "Memoria richiesta: $MEMORY_REQUEST"        
-            log_info "Memoria allocata: $MEMORY_ALLOCATED ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
+            local mem_kb=$(convert_to_kb "$MEMORY_REQUEST")
+            local mem_mb=$(kb_to_mb "$mem_kb")
+            log_info "Memoria richiesta: $mem_mb Mb"        
+            local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+            local mem_mb=$(kb_to_mb "$mem_kb")
+            log_info "Memoria allocata: $mem_mb Mb ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
+        else
+            local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+            local mem_mb=$(kb_to_mb "$mem_kb")
+            log_info "Memoria allocata: $mem_mb Mb"
         fi
+    else
+        local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+        local mem_mb=$(kb_to_mb "$mem_kb")
+        log_info "Memoria allocata: $mem_mb Mb"
     fi
-    log_info "Memoria allocata: $MEMORY_ALLOCATED"
     log_info "TPM_ENABLED=$TPM_ENABLED"
     log_info "VIRTIOFS_ENABLED=$VIRTIOFS_ENABLED"
     
@@ -126,6 +137,9 @@ function show_vm_info() {
 format_args() {
     for arg in "$@"; do
         if [[ "$arg" =~ [[:space:]\&\|\;\>\<\(\)\$\`\"\'\\] ]]; then
+            # Escape eventuali " e \ all'interno dell'argomento
+            arg="${arg//\\/\\\\}"
+            arg="${arg//\"/\\\"}"
             printf '"%s" ' "$arg"
         else
             printf '%s ' "$arg"
@@ -133,6 +147,7 @@ format_args() {
     done
     echo
 }
+
 
 # converte una stringa con G B K in kb
 convert_to_kb() {

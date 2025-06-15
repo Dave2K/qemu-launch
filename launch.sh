@@ -15,17 +15,29 @@ while getopts "c:" opt; do
     *) echo "Uso: $0 [-c config_file]"; exit 1;;
   esac
 done
-# Carico prima la config specifica, poi i fallback
+
 source "$config_file"
-# source modules/fallback_config.sh
-
-# source "$(dirname "$0")/windows.conf"
-
-# MODULES_PATH="${BASH_SOURCE%/*}/modules"
-MODULES_PATH="./modules"
+MODULES_PATH="${BASH_SOURCE%/*}/modules"
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
-
+if [ -f "$QEMU_PID_PATHFILE" ]; then
+  pid=$(cat "$QEMU_PID_PATHFILE")
+  if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
+    exe=$(readlink -f "/proc/$pid/exe" 2>/dev/null)
+    log_warn "⚠️  QEMU sembra già in esecuzione per questa sessione:"
+    log_warn "    → PID: $pid"
+    log_warn "    → Binario: $exe"
+    log_warn "    → PID file: $QEMU_PID_PATHFILE"
+    log_warn
+    log_warn "Suggerimento: se la VM è bloccata o zombie, rimuovi il PID file:"
+    log_warn "    rm \"$QEMU_PID_PATHFILE\""
+    exit 0
+  else
+    log_warn "🟡 Attenzione: PID file presente ma il processo non è attivo (PID $pid)"
+    log_warn "Pulisco il file $QEMU_PID_PATHFILE..."
+    rm -f "$QEMU_PID_PATHFILE"
+  fi
+fi
 source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/enviroment.sh"
 source "${MODULES_PATH}/host_info.sh"
@@ -75,16 +87,64 @@ prepare_qemu_arguments
 
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${QEMU_ARGUMENTS[@]}")
-log_debug "$formatted_args"
+log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
 show_vm_info
 
 log_operation "Avvio QEMU $([[ $REQUIRE_SUDO_FOR_QEMU == true ]] && echo 'con sudo')..."
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${QEMU_ARGUMENTS[@]}"
 exit_code=$?
-if [[ $exit_code -eq 0 ]]; then
-    log_success "=== VM SPENTA CON SUCCESSO ==="
+if [ "$DAEMONIZE_ENABLED" = "true" ]; then    
+    # Attendi che il file PID sia creato e leggilo
+    for i in {1..10}; do
+        sleep 0.1
+        if [ -f "$QEMU_PID_PATHFILE" ]; then
+            QEMU_PID=$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE")
+            break
+        fi
+        sleep 0.4
+    done
+    
+    if [ -z "$QEMU_PID" ]; then
+        die "Impossibile ottenere il PID di QEMU dal file"
+    fi
+    
+    # Rimuove il trap iniziale con cleanup_all
+    trap - EXIT INT TERM  
+    log_info "Trap modificato pid $QEMU_PID" 
+
+    # Watcher per la terminazione di QEMU
+    (
+        while ${SUDO_CMD} kill -0 "$QEMU_PID" 2>/dev/null; do
+            sleep 2
+        done
+        cleanup_all
+    ) &
+    log_info "Watcher abilitato" 
+
+    remote-viewer spice://127.0.0.1:$SPICE_PORT & 
+
+    # MONITOR_TYPE="UNIX"
+    # log_debug "Tipo di monitor $MONITOR_TYPE"
+    # case $MONITOR_TYPE in
+    #   "UNIX")
+    #     log_info "Usando monitor UNIX su socket: $MONITOR_SOCKET_PATHFILE"
+    #     ${SUDO_CMD} socat - UNIX-CONNECT:$MONITOR_SOCKET_PATHFILE
+    #     ;;
+    #   "TCP")
+    #     log_info "Usando monitor TCP su porta: $MONITOR_TCP_PORT"
+    #     ${SUDO_CMD} nc 127.0.0.1 $MONITOR_TCP_PORT
+    #     ;;
+    #   *)
+    #     log_info "Usando monitor QMP su socket: $QMP_SOCKET_PATHFILE"
+    #     socat - UNIX-CONNECT:$QMP_SOCKET_PATHFILE
+    #     ;;
+    # esac
 else
-    log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
+  if [[ $exit_code -eq 0 ]]; then
+      log_success "=== VM SPENTA CON SUCCESSO ==="
+  else
+      log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
+  fi
+  exit $exit_code
 fi
-exit $exit_code

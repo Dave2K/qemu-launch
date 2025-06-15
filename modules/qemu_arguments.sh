@@ -115,9 +115,10 @@ prepare_qemu_arguments() {
     fi
 
     # Nome VM e boot
-    [ -n "$VM_NAME" ] && QEMU_ARGUMENTS+=(-name "$VM_NAME")
-    [ "$BOOT_MENU" = "true" ] && QEMU_ARGUMENTS+=(-boot menu=on)
-    [ "$QEMU_WINDOW" = "true" ] && QEMU_ARGUMENTS+=(-display gtk,gl=on,show-cursor=on)
+    # [ -n "$VM_NAME" ] && QEMU_ARGUMENTS+=( -name "$VM_NAME")
+    [ "$BOOT_MENU" = "true" ] && QEMU_ARGUMENTS+=( -boot menu=on)
+    [ "$QEMU_WINDOW" = "true" ] && QEMU_ARGUMENTS+=( -display gtk,gl=on,show-cursor=on)
+    [ "$DAEMONIZE_ENABLED" = "true" ] && QEMU_ARGUMENTS+=( -daemonize)
 
     log_debug "Preparazione argomenti QEMU completata" 
 }
