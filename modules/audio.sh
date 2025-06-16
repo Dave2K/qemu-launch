@@ -13,7 +13,7 @@ build_qemu_audio_args() {
         # -audiodev pa,id=snd0,out.frequency=48000,out.channels=2,in.frequency=48000,in.channels=2 \
         # -device ich9-intel-hda -device hda-duplex,audiodev=snd0
 
-        # -device ich9-intel-hda  
+        -device ich9-intel-hda  
         -device hda-duplex,audiodev=pa
         -audiodev pa,id=pa,server=unix:/run/user/$(id -u)/pulse/native,out.buffer-length=16384
 

@@ -44,6 +44,8 @@ declare -gA VM_STORAGE_TYPE_DEFAULTS=(
     ["scsi/enabled"]="true"
     ["scsi/format"]="qcow2"
     ["scsi/readonly"]="false"
+    ["scsi/no-check"]="false"
+    
 
     ["sata/driver"]="ahci"
     ["sata/native"]="false"
@@ -54,7 +56,8 @@ declare -gA VM_STORAGE_TYPE_DEFAULTS=(
     ["sata/enabled"]="true"
     ["sata/format"]="qcow2"
     ["sata/readonly"]="false"
-
+    ["sata/no-check"]="false"
+ 
     ["nvme/driver"]="nvme"
     ["nvme/cache"]="none"
     ["nvme/aio"]="io_uring"
@@ -63,6 +66,7 @@ declare -gA VM_STORAGE_TYPE_DEFAULTS=(
     ["nvme/format"]="qcow2"
     ["nvme/readonly"]="false"
     ["nvme/max_ioqpairs"]="8"
+    ["nvme/no-check"]="false"
     
     ["virtio/driver"]="virtio-blk-pci"
     ["virtio/iothread"]="true"
@@ -70,28 +74,33 @@ declare -gA VM_STORAGE_TYPE_DEFAULTS=(
     ["virtio/enabled"]="true"
     ["virtio/format"]="qcow2"
     ["virtio/readonly"]="false"
+    ["virtio/no-check"]="false"
     
     ["ide/driver"]="ide-hd"
     ["ide/cache"]="writethrough"
     ["ide/enabled"]="true"
     ["ide/format"]="qcow2"
     ["ide/readonly"]="false"
+    ["ide/no-check"]="false"
     
     ["ovmf-code/driver"]="pflash"
     ["ovmf-code/enabled"]="true"
     ["ovmf-code/format"]="raw"
     ["ovmf-code/readonly"]="true"
-
+    ["ovmf-code/no-check"]="false"
+ 
     ["ovmf-vars/driver"]="pflash"
     ["ovmf-vars/enabled"]="true"
     ["ovmf-vars/format"]="raw"
     ["ovmf-vars/readonly"]="false"
-
+    ["ovmf-vars/no-check"]="false"
+ 
     ["cdrom/driver"]="ide-cd"
     ["cdrom/readonly"]="true"
     ["cdrom/enabled"]="true"
     ["cdrom/format"]="raw"
-
+    ["cdrom/no-check"]="false"
+ 
 )
 # Array per dispositivi finali (popolato da prepare_storage_arguments)
 declare -A VM_STORAGE_FINAL

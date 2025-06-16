@@ -35,6 +35,8 @@ prepare_qemu_arguments() {
         -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
         
         -spice $SPICE_PARAMS
+
+        -usb
     )
 
     local qemu_builders=(

@@ -62,9 +62,10 @@ function detect_host_info() {
         HOST_INFO["os_name"]="${NAME:-Unknown}"
         HOST_INFO["os_version"]="${VERSION_ID:-Unknown}"
 
-        if [[ "$ID" =~ debian|ubuntu || "$ID_LIKE" =~ debian ]]; then
+        # if [[ "$ID" =~ debian|ubuntu || "$ID_LIKE" =~ debian ]]; then
+        if [[ "$ID" =~ debian|ubuntu ]]; then
             HOST_INFO["os_family"]="debian"
-        elif [[ "$ID" =~ arch || "$ID_LIKE" =~ arch ]]; then
+        elif [[ "$ID" =~ arch ]]; then
             HOST_INFO["os_family"]="arch"
         else
             HOST_INFO["os_family"]="other"

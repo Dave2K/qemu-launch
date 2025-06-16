@@ -17,7 +17,10 @@ while getopts "c:" opt; do
 done
 
 source "$config_file"
-MODULES_PATH="${BASH_SOURCE%/*}/modules"
+SCRIPT_PATH="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+MODULES_PATH="${SCRIPT_PATH}/modules"
+# MODULES_PATH="${BASH_SOURCE%/*}/modules"
+
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
 if [ -f "$QEMU_PID_PATHFILE" ]; then
@@ -92,10 +95,12 @@ log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
 log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
+
 show_vm_info
 
+# printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
+
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
-export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
 
 exit_code=$?
