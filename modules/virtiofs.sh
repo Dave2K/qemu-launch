@@ -21,29 +21,35 @@ cleanup_virtiofsd() {
         log_debug "Nessun processo virtiofsd attivo per il socket $VIRTIOFSD_SOCKET_PATHFILE"
     fi
 
-    log_debug "Rimozione file socket ..."
+    log_debug "Rimozione files socket ..."
 
     # Controlla se il file socket esiste prima di rimuoverlo
+    #
+    # QUESTA PARTE NON SO SE SERVE
+    #
     if [ -e "$VIRTIOFSD_SOCKET_PATHFILE" ]; then
         if sudo rm -f "$VIRTIOFSD_SOCKET_PATHFILE"; then
-            log_debug "Socket $VIRTIOFSD_SOCKET_PATHFILE rimosso"
+            log_debug "File socket rimosso: $VIRTIOFSD_SOCKET_PATHFILE"
         else
-            log_debug "Errore durante la rimozione del socket $VIRTIOFSD_SOCKET_PATHFILE"
+            log_error "Errore durante la rimozione del file socket: $VIRTIOFSD_SOCKET_PATHFILE"
         fi
     else
-        log_debug "Socket $VIRTIOFSD_SOCKET_PATHFILE non trovato"
+        log_debug "File socket non trovato: $VIRTIOFSD_SOCKET_PATHFILE"
     fi
+    #
+    # FINE DI: QUESTA PARTE NON SO SE SERVE
+    #
 
     # Controlla se il file pid "fantasma" esiste prima di rimuoverlo
     local ghost_pid_file="$VIRTIOFSD_SOCKET_PATHFILE.pid"
     if [ -e "$ghost_pid_file" ]; then
         if sudo rm -f "$ghost_pid_file"; then
-            log_debug "Socket $ghost_pid_file rimosso"
+            log_debug "File socket rimosso: $ghost_pid_file"
         else
-            log_debug "Errore durante la rimozione del socket $ghost_pid_file"
+            log_error "Errore durante la rimozione del file socket: $ghost_pid_file"
         fi
     else
-        log_debug "Socket $ghost_pid_file non trovato"
+        log_debug "File socket non trovato: $ghost_pid_file"
     fi
 
     log_success "Pulizia virtiofsd completata"

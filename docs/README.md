@@ -36,7 +36,7 @@ socat - UNIX-CONNECT:/tmp/Windows_11_Pro_qmp.sock | jq .
 #   Valori:
 #     true  → attiva il modulo di logging
 #     false → disabilita completamente il logging
-LOGGING_ENABLED=true
+SCRIPT_LOG_ENABLED=true
 
 # Directory in cui scrivere i file di log.
 #   - Se l’utente specifica un percorso (es. /var/log/vm_tests), i log verranno scritti lì.

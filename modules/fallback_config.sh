@@ -56,13 +56,13 @@ declare -gA VM_STORAGE_TYPE_DEFAULTS=(
     ["sata/readonly"]="false"
 
     ["nvme/driver"]="nvme"
-    ["nvme/queues"]="8"
     ["nvme/cache"]="none"
     ["nvme/aio"]="io_uring"
     ["nvme/discard"]="unmap"
     ["nvme/enabled"]="true"
     ["nvme/format"]="qcow2"
     ["nvme/readonly"]="false"
+    ["nvme/max_ioqpairs"]="8"
     
     ["virtio/driver"]="virtio-blk-pci"
     ["virtio/iothread"]="true"

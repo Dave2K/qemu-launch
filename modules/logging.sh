@@ -5,12 +5,12 @@
 die() {
     log_error "$1"
     # Disabilita temporaneamente gli handler di trap
-    trap - EXIT INT TERM
+    # trap - EXIT INT TERM
     exit 1
 }
 
 init_logging() {
-    if [[ "$LOGGING_ENABLED" == true ]]; then
+    if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
         exec 3>&1 4>&2
         trap 'cleanup_logging' EXIT
 
@@ -20,7 +20,7 @@ init_logging() {
 }
 
 cleanup_logging() {
-    if [[ "$LOGGING_ENABLED" == true ]]; then
+    if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
         exec 1>&3 2>&4
         exec 3>&- 4>&-
     fi
@@ -55,7 +55,7 @@ _log() {
     fi
 
     # Scrittura su file
-    if [[ "$LOGGING_ENABLED" == true && -n "$SCRIPT_LOG_PATHFILE" ]]; then
+    if [[ "$SCRIPT_LOG_ENABLED" == true && -n "$SCRIPT_LOG_PATHFILE" ]]; then
         echo "$log_msg" >> "$SCRIPT_LOG_PATHFILE"
     fi
 }

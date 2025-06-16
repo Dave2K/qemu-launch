@@ -21,21 +21,21 @@ MODULES_PATH="${BASH_SOURCE%/*}/modules"
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
 if [ -f "$QEMU_PID_PATHFILE" ]; then
-  pid=$(cat "$QEMU_PID_PATHFILE")
+  pid=$(sudo cat "$QEMU_PID_PATHFILE")
   if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
-    exe=$(readlink -f "/proc/$pid/exe" 2>/dev/null)
+    exe=$(sudo readlink -f "/proc/$pid/exe" 2>/dev/null)
     log_warn "⚠️  QEMU sembra già in esecuzione per questa sessione:"
     log_warn "    → PID: $pid"
     log_warn "    → Binario: $exe"
     log_warn "    → PID file: $QEMU_PID_PATHFILE"
     log_warn
     log_warn "Suggerimento: se la VM è bloccata o zombie, rimuovi il PID file:"
-    log_warn "    rm \"$QEMU_PID_PATHFILE\""
+    log_warn "    sudo rm \"$QEMU_PID_PATHFILE\""
     exit 0
   else
     log_warn "🟡 Attenzione: PID file presente ma il processo non è attivo (PID $pid)"
     log_warn "Pulisco il file $QEMU_PID_PATHFILE..."
-    rm -f "$QEMU_PID_PATHFILE"
+    sudo rm -f "$QEMU_PID_PATHFILE"
   fi
 fi
 source "${MODULES_PATH}/hugepages.sh"
@@ -86,17 +86,17 @@ setup_virtiofsd
 setup_swtpm
 
 qemu_arguments=()
-prepare_qemu_arguments
+prepare_qemu_arguments qemu_arguments
 
 log_debug "Argomenti QEMU:"
-formatted_args=$(format_args "${QEMU_ARGUMENTS[@]}")
+formatted_args=$(format_args "${qemu_arguments[@]}")
 log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
 show_vm_info
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 
-$SUDO_CMD "$QEMU_BIN_PATHFILE" "${QEMU_ARGUMENTS[@]}"
+$SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}"
 
 exit_code=$?
 if [ "$QEMU_DAEMONIZE" = "true" ]; then    
@@ -109,7 +109,6 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         fi
         sleep 0.25
     done
-    
     if [ -z "$QEMU_PID" ]; then
         die "Impossibile ottenere il PID di QEMU dal file: $QEMU_PID_PATHFILE"
     fi

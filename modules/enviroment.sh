@@ -133,6 +133,11 @@ function show_vm_info() {
     log_info "  $SUDO_CMD nc -U ${QEMU_QMP_SOCKET_PATHFILE}"
     log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
     log_info "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
+    
+    log_debug "Per controllare le pagine allocate"
+    log_debug "  cat /proc/sys/vm/nr_hugepages"
+    log_debug "Per disabilitare tutte le HugePages"
+    log_debug "  echo 0 | sudo tee /proc/sys/vm/nr_hugepages > /dev/null"
 }
 
 format_args() {
@@ -148,7 +153,6 @@ format_args() {
     done
     echo
 }
-
 
 # converte una stringa con G B K in kb
 convert_to_kb() {
