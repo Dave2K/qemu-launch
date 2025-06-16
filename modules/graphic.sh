@@ -33,6 +33,13 @@ build_qemu_graphic_args() {
                 -chardev spicevmc,id=spicechannel0,name=vdagent
                 -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
             )
+            # args_ref+=(
+            #     -vga virtio  # Usa virtio invece di qxl
+            #     -device virtio-gpu-pci
+            #     -device virtio-serial-pci
+            #     -chardev spicevmc,id=spicechannel0,name=vdagent
+            #     -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
+            # )
             ;;
         *)
             die "OS $VM_PLATFORM non riconosciuto (grafica)"

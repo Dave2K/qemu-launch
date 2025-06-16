@@ -25,9 +25,8 @@ prepare_qemu_arguments() {
         -smp "$VM_SMP_ARGUMENTS"
         -m "$VM_MEMORY_ALLOCATED"
                 
-        -device qemu-xhci,id=xhci-qemu-usb
-        -device nec-usb-xhci,id=xhci-nec-usb
-
+        -device qemu-xhci,id=$XHCI_QEMU_USB_ID
+        -device nec-usb-xhci,id=$XHCI_NEC_USB_ID
         -rtc base=localtime,clock=host
         -k it
         
@@ -37,7 +36,8 @@ prepare_qemu_arguments() {
         
         -spice $SPICE_PARAMS
 
-        -device usb-host,vendorid=0x2357,productid=0x0109
+        # usb wifi
+        -device usb-host,vendorid=0x2357,productid=0x0109,id=usbwifi_0x2357_0x0109,bus=$XHCI_QEMU_USB_ID.0
     )
 
     local qemu_builders=(

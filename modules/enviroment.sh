@@ -50,6 +50,9 @@ cleanup_all() {
     cleanup_virtiofsd
     cleanup_swtpm
     
+    echo "cat /proc/sys/vm/nr_hugepages"
+    cat /proc/sys/vm/nr_hugepages
+
     log_success "Pulizia finale completata"
 }
 
@@ -97,12 +100,13 @@ function show_vm_info() {
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then  
         log_info "HUGEPAGES_ALLOCATION_SUCCESS=$HUGEPAGES_ALLOCATION_SUCCESS"
         if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then
-            local mem_kb=$(convert_to_kb "$VM_MEMORY_REQUEST")
-            local mem_mb=$(kb_to_mb "$mem_kb")
-            log_info "Memoria richiesta: $mem_mb Mb"        
-            local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
-            local mem_mb=$(kb_to_mb "$mem_kb")
-            log_info "Memoria allocata: $mem_mb Mb ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
+            local mem_kb_request=$(convert_to_kb "$VM_MEMORY_REQUEST")
+            local mem_mb_request=$(kb_to_mb "$mem_kb_request")
+            log_info "Memoria richiesta: $mem_mb_request Mb"        
+            local mem_kb_allocated=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
+            local mem_mb_allocated=$(kb_to_mb "$mem_kb_allocated")
+            local percent_allocated=$(echo "scale=2; 100 * $mem_kb_allocated / $mem_kb_request" | bc)
+            log_info "Memoria allocata $percent_allocated%: $mem_mb_allocated Mb ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
         else
             local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
             local mem_mb=$(kb_to_mb "$mem_kb")

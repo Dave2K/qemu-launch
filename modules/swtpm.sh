@@ -9,27 +9,28 @@ setup_swtpm() {
     # Verifica e installa dipendenze (mantenuto uguale)
     check_tpm_deps() {
         if ! command -v swtpm &>/dev/null || [ ! -f "/usr/lib/x86_64-linux-gnu/libtpms.so.0" ]; then
-            log_info "\n\033[1;33mINSTALLAZIONE DIPENDENZE TPM:\033[0m"
+            log_info "INSTALLAZIONE DIPENDENZE TPM:"
             sudo apt update && sudo apt install -y swtpm swtpm-tools libtpms-dev libtpms0 \
             || die "Installazione dipendenze fallita"
-            log_info "\033[1;32mDipendenze TPM installate con successo\033[0m"
+            log_info "Dipendenze TPM installate con successo"
         fi
     }
     check_tpm_deps
     
     # Configurazione directory TPM
-    sudo mkdir -p "$SWTPM_PATH" || die "Creazione directory TPM fallita"
-    sudo chown $USER:$(id -gn) "$SWTPM_PATH" || die "Impossibile impostare owner directory"
-    sudo chmod 777 "$SWTPM_PATH" || die "Impossibile impostare permessi directory"
+    # sudo mkdir -p "$WORKSPACE_TEMP_PATH" || die "Creazione directory TPM fallita"
+    # sudo chown $USER:$(id -gn) "$WORKSPACE_TEMP_PATH" || die "Impossibile impostare owner directory"
+    # sudo chmod 777 "$WORKSPACE_TEMP_PATH" || die "Impossibile impostare permessi directory"
 
     # Avvio swtpm con gestione PID
     log_debug "Avvio swtpm... "
-    swtpm socket --tpmstate dir="$SWTPM_PATH" \
+    swtpm socket --tpmstate dir="$WORKSPACE_TEMP_PATH" \
       --ctrl type=unixio,path="$SWTPM_SOCKET_PATHFILE" \
       --log level=20 \
       --tpm2 \
       --daemon \
-      --pid file="$SWTPM_PID_PATHFILE" 2>$SWTPM_LOG_PATHFILE &
+      --pid file="$SWTPM_PID_PATHFILE" 
+    #   2>$SWTPM_LOG_PATHFILE &
 
     # Attesa socket con timeout
     for i in {1..15}; do
@@ -54,22 +55,21 @@ cleanup_swtpm() {
     
     log_operation "Pulizia TPM ..."
     
-    if [ -f "$SWTPM_PID_PATHFILE" ]; then
-        log_debug "Terminazione processo $(cat "$SWTPM_PID_PATHFILE") ... "
-        # sudo kill -TERM $(cat "$SWTPM_PID_PATHFILE") 2>/dev/null
-        sudo kill -TERM "$(cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
-        log_debug "rimozione file $SWTPM_PID_PATHFILE ... "
-        sudo rm -f "$SWTPM_PID_PATHFILE"
-        # se il file è vuoto cancella
+    if sudo test -e "$SWTPM_PID_PATHFILE"; then
+        log_debug "Terminazione processo: $(sudo cat "$SWTPM_PID_PATHFILE")"
+        sudo kill -TERM "$(sudo cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
+        log_debug "Rimozione file PID: $SWTPM_PID_PATHFILE ... "
+        sudo rm "$SWTPM_PID_PATHFILE"
+    else
+        log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
     fi    
-    # Pulizia file log di swtpm se esiste ma è vuoto
-    if [ -f "$SWTPM_LOG_PATHFILE" ] && [ ! -s "$SWTPM_LOG_PATHFILE" ]; then
-        log_debug "rimozione file $SWTPM_LOG_PATHFILE ... "
-        sudo rm "$SWTPM_LOG_PATHFILE" 2>/dev/null
-    fi
-    sudo rm -f "$SWTPM_SOCKET_PATHFILE" 2>/dev/null
-    sudo rm -r "$SWTPM_PATH" 2>/dev/null
-        
+    if sudo test -e "$SWTPM_SOCKET_PATHFILE"; then
+        log_debug "Rimozione file SOCKET: $SWTPM_SOCKET_PATHFILE ... "
+        sudo rm "$SWTPM_SOCKET_PATHFILE" 2>/dev/null
+    else
+        log_debug "File SOCKET non trovato: $SWTPM_SOCKET_PATHFILE"
+    fi 
+       
     log_success "Pulizia TPM completata"
 }
 

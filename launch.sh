@@ -96,7 +96,7 @@ show_vm_info
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 
-$SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}"
+$SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
 
 exit_code=$?
 if [ "$QEMU_DAEMONIZE" = "true" ]; then    

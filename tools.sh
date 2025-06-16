@@ -1,5 +1,5 @@
 #!/bin/bash
-# File: modules/host_info.sh
+# File: tools.sh
 
 # =========================
 # Tool interattivo QEMU - USB Hotplug
@@ -49,7 +49,7 @@ check_qemu_pid() {
     echo "Errore: PID $pid non appartiene a QEMU ($exe)"
     exit 1
   fi
-  
+
   qemu_pid="$pid"
 }
 check_qemu_pid
@@ -59,14 +59,18 @@ main_menu() {
   while true; do
     clear
     check_qemu_pid
-  
+
     echo "=========== QEMU TOOL ==========="
     echo " [1] Collegamento dispositivi USB"
+    echo " [2] Spegni la VM (shutdown guest)"
+    echo " [3] Chiudi QEMU (termina processo)"
     echo " [q] Esci"
     echo "================================="
     read -rsn1 key
     case "$key" in
       1) menu_usb;;
+      2) guest_shutdown;;
+      3) terminate_qemu;;
       q) exit 0;;
     esac
   done
@@ -77,7 +81,7 @@ menu_usb() {
   while true; do
     clear
     check_qemu_pid
-  
+
     echo "====== HOTPLUG USB DISPOSITIVI ======"
     echo " [r] Refresh  [Esc] Indietro  [q] Esci"
     echo
@@ -109,9 +113,9 @@ menu_usb() {
     echo
     read -rsn1 key
     case "$key" in
-      $'\e') return ;;   # Esc
-      q) exit 0 ;;       # quit
-      r) continue ;;     # refresh
+      $'\e') return ;;
+      q) exit 0 ;;
+      r) continue ;;
       [0-9])
         num=$((10#$key))
         total_host=${#usb_host_list[@]}
@@ -130,13 +134,10 @@ menu_usb() {
           continue
         fi
 
-        # Chiamata reale a handle_usb_select
         handle_usb_select "$type" "$line"
         read -rsn1 -p "Premi un tasto per continuare…"
         ;;
-      *)
-        # altri tasti: ignorati
-        ;;
+      *) ;;
     esac
   done
 }
@@ -153,12 +154,12 @@ handle_usb_select() {
       local raw_bus="${BASH_REMATCH[1]}"
       local raw_device="${BASH_REMATCH[2]}"
 
-      local bus=$((10#$raw_bus))       # Rimuove zeri iniziali
+      local bus=$((10#$raw_bus))
       local device=$((10#$raw_device))
-      local id="id_${bus}_${device}"  
+      local id="usbid_${bus}_${device}"
       echo ">> Provo a collegare il device host bus:$bus device:$device con id:$id alla VM..."
 
-      echo "device_add usb-host,hostbus=$bus,hostaddr=$device",id="$id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
+      echo "device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
 
     else
       echo "Non riesco a estrarre bus/device dal device host"
@@ -174,12 +175,24 @@ handle_usb_select() {
     else
       echo "Non riesco a estrarre l'ID del device VM"
     fi
-
   else
     echo "Tipo di dispositivo sconosciuto: $type"
   fi
 }
 
+# === Spegni la VM (shutdown guest) ===
+guest_shutdown() {
+  echo ">> Invio comando di spegnimento alla VM..."
+  echo "system_powerdown" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
+  sleep 2
+}
+
+# === Chiudi QEMU (kill processo) ===
+terminate_qemu() {
+  echo ">> Termino processo QEMU (PID: $qemu_pid)..."
+  $SUDO_CMD kill "$qemu_pid"
+  sleep 2
+}
 
 # === Avvio ===
 main_menu
