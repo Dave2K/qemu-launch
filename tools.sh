@@ -54,6 +54,26 @@ check_qemu_pid() {
 }
 check_qemu_pid
 
+# Funzione per inviare comando al monitor QEMU e gestire errori
+qemu_monitor_cmd() {
+  local cmd="$1"
+  local res
+
+  res=$(echo "$cmd" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+  local status=$?
+
+  if [[ $status -ne 0 ]]; then
+    echo "Errore di comunicazione con QEMU: $res"
+    return $status
+  elif echo "$res" | grep -iq '^Error:'; then
+    echo "Errore QEMU monitor: $res"
+    return 1
+  else
+    echo "Comando inviato correttamente: $res"
+    return 0
+  fi
+}
+
 # === Menu principale ===
 main_menu() {
   while true; do
@@ -95,7 +115,7 @@ menu_usb() {
 
     # 2) Lista VM
     usb_vm_list=()
-    usb_output="$($SUDO_CMD timeout 2 socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" <<< 'info usb' 2>/dev/null)"
+    usb_output="$($SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" <<< 'info usb' 2>/dev/null)"
 
     while IFS= read -r line; do
       if [[ "$line" =~ ^[[:space:]]*Device ]]; then
@@ -150,16 +170,30 @@ handle_usb_select() {
   local line="$2"
 
   if [[ "$type" == "host" ]]; then
-    if [[ "$line" =~ Bus[[:space:]]+([0-9]{3})[[:space:]]+Device[[:space:]]+([0-9]{3}) ]]; then
+    # if [[ "$line" =~ Bus[[:space:]]+([0-9]{3})[[:space:]]+Device[[:space:]]+([0-9]{3}) ]]; then
+    #   local raw_bus="${BASH_REMATCH[1]}"
+    #   local raw_device="${BASH_REMATCH[2]}"
+    if [[ "$line" =~ Bus[[:space:]]+([0-9]{3})[[:space:]]+Device[[:space:]]+([0-9]{3}):[[:space:]]+ID[[:space:]]+([0-9a-fA-F]{4}):([0-9a-fA-F]{4}) ]]; then
       local raw_bus="${BASH_REMATCH[1]}"
       local raw_device="${BASH_REMATCH[2]}"
+      local vendorid="0x${BASH_REMATCH[3]}"
+      local productid="0x${BASH_REMATCH[4]}"
 
       local bus=$((10#$raw_bus))
       local device=$((10#$raw_device))
-      local id="usbid_${bus}_${device}"
-      echo ">> Provo a collegare il device host bus:$bus device:$device con id:$id alla VM..."
 
-      echo "device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
+      local id="usbid_${raw_bus}_${raw_device}_${vendorid}_${productid}"
+      echo ">> Provo a collegare il device host bus:$bus device:$device vendorid:$vendorid productid:$productid con id:$id alla VM..."
+
+      # res=$(echo "device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+      # if [[ $? -ne 0 ]]; then
+      #   echo "Errore di comunicazione con QEMU: $res"
+      # elif echo "$res" | grep -iq '^Error:'; then
+      #   echo "Errore QEMU monitor: $res"
+      # else
+      #   echo "Comando inviato correttamente: $res"
+      # fi
+      qemu_monitor_cmd "device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
 
     else
       echo "Non riesco a estrarre bus/device dal device host"
@@ -170,8 +204,16 @@ handle_usb_select() {
       dev_id="${BASH_REMATCH[1]}"
       echo ">> Provo a rimuovere il device $dev_id dalla VM..."
 
-      echo "device_del $dev_id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
-
+      # echo "device_del $dev_id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
+      # res=$(echo "device_del $dev_id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+      # if [[ $? -ne 0 ]]; then
+      #   echo "Errore di comunicazione con QEMU: $res"
+      # elif echo "$res" | grep -iq '^Error:'; then
+      #   echo "Errore QEMU monitor: $res"
+      # else
+      #   echo "Comando inviato correttamente: $res"
+      # fi
+      qemu_monitor_cmd "device_del $dev_id"
     else
       echo "Non riesco a estrarre l'ID del device VM"
     fi

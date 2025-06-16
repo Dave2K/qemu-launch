@@ -35,9 +35,6 @@ prepare_qemu_arguments() {
         -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
         
         -spice $SPICE_PARAMS
-
-        # usb wifi
-        -device usb-host,vendorid=0x2357,productid=0x0109,id=usbwifi_0x2357_0x0109,bus=$XHCI_QEMU_USB_ID.0
     )
 
     local qemu_builders=(

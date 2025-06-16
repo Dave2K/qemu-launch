@@ -1,4 +1,4 @@
-# per vedere se windows ha virtuio ballon attivo 
+# per vedere se windows ha virtio ballon attivo 
 Get-PnpDevice -FriendlyName '*balloon*' | Where-Object { $_.Status -eq 'OK' }
 
 

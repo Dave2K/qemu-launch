@@ -95,7 +95,7 @@ log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 show_vm_info
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
-
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
 
 exit_code=$?
