@@ -14,8 +14,8 @@ init_logging() {
         exec 3>&1 4>&2
         trap 'cleanup_logging' EXIT
 
-        mkdir -p "$(dirname "$LOG_FILE")"
-        : > "$LOG_FILE" 2>/dev/null || true
+        mkdir -p "$(dirname "$SCRIPT_LOG_PATHFILE")"
+        : > "$SCRIPT_LOG_PATHFILE" 2>/dev/null || true
     fi
 }
 
@@ -34,7 +34,7 @@ _log() {
     local log_msg="[$level] $message"
 
     # Filtra per livello di log
-    case $LOG_LEVEL in
+    case $SCRIPT_LOG_LEVEL in
         debug) ;;
         info) [[ "$level" == "debug" ]] && return ;;
         warn) [[ "$level" == "debug" || "$level" == "info" ]] && return ;;
@@ -42,7 +42,7 @@ _log() {
     esac
 
     # Output su console
-    if [[ "$LOG_TO_CONSOLE" == true ]]; then
+    if [[ "$SCRIPT_LOG_TO_CONSOLE" == true ]]; then
         case $level in
             debug) echo -e "\033[0;34m${log_msg}\033[0m" ;;
             info) echo -e "\033[0;32m${log_msg}\033[0m" ;;
@@ -55,8 +55,8 @@ _log() {
     fi
 
     # Scrittura su file
-    if [[ "$LOGGING_ENABLED" == true && -n "$LOG_FILE" ]]; then
-        echo "$log_msg" >> "$LOG_FILE"
+    if [[ "$LOGGING_ENABLED" == true && -n "$SCRIPT_LOG_PATHFILE" ]]; then
+        echo "$log_msg" >> "$SCRIPT_LOG_PATHFILE"
     fi
 }
 

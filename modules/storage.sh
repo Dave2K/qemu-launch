@@ -33,15 +33,15 @@ get_storage_param() {
     # 2. Default per tipo dispositivo
     [[ -n "$type" ]] && {
         local type_param="$type/$param"
-        [[ -v STORAGE_TYPE_DEFAULTS["$type_param"] ]] && {
-            echo "${STORAGE_TYPE_DEFAULTS[$type_param]}"
+        [[ -v VM_STORAGE_TYPE_DEFAULTS["$type_param"] ]] && {
+            echo "${VM_STORAGE_TYPE_DEFAULTS[$type_param]}"
             return
         }
     }
     
     # 3. Default globale
-    [[ -v STORAGE_TYPE_DEFAULTS["$param"] ]] && {
-        echo "${STORAGE_TYPE_DEFAULTS[$param]}"
+    [[ -v VM_STORAGE_TYPE_DEFAULTS["$param"] ]] && {
+        echo "${VM_STORAGE_TYPE_DEFAULTS[$param]}"
         return
     }
     
@@ -51,9 +51,9 @@ get_storage_param() {
 # Ordina dispositivi per parametro 'order'
 get_ordered_keys() {
     declare -A orders
-    for key in "${!STORAGE_DEVICES[@]}"; do
+    for key in "${!VM_STORAGE_DEVICES[@]}"; do
         declare -A params
-        parse_params params "${STORAGE_DEVICES[$key]}"
+        parse_params params "${VM_STORAGE_DEVICES[$key]}"
         orders["$key"]=${params["order"]:-100}
     done
     
@@ -107,14 +107,14 @@ prepare_storage_arguments() {
     log_debug "Validazione configurazione storage ..."
     
     # Validazione tipi supportati
-    for key in "${!STORAGE_DEVICES[@]}"; do
+    for key in "${!VM_STORAGE_DEVICES[@]}"; do
         declare -A tmp_params
-        parse_params tmp_params "${STORAGE_DEVICES[$key]}"
+        parse_params tmp_params "${VM_STORAGE_DEVICES[$key]}"
         local type=${tmp_params["type"]}
 
-        if [[ -z "${STORAGE_TYPE_DEFAULTS["$type/driver"]+set}" ]]; then
+        if [[ -z "${VM_STORAGE_TYPE_DEFAULTS["$type/driver"]+set}" ]]; then
             valid_types=()
-            for k in "${!STORAGE_TYPE_DEFAULTS[@]}"; do
+            for k in "${!VM_STORAGE_TYPE_DEFAULTS[@]}"; do
                 [[ "$k" == */driver ]] && valid_types+=("${k%%/driver}")
             done
             die "Tipo dispositivo non supportato: '$type'. Tipi validi: ${valid_types[*]}"
@@ -123,24 +123,24 @@ prepare_storage_arguments() {
     log_debug "Tipi dispositivo validi"
 
     log_debug "Elaborazione dispositivi ..."
-    DEVICE_FINAL=()
-    DEVICE_FINAL_KEYS=()
+    VM_STORAGE_FINAL=()
+    VM_STORAGE_FINAL_KEYS=()
     local device_counter=0
     while read -r key; do
         local -A params=()
-        parse_params params "${STORAGE_DEVICES[$key]}"
+        parse_params params "${VM_STORAGE_DEVICES[$key]}"
         local type=${params["type"]}
 
         # DEBUG
         log_debug "--- Dispositivo: $key ---"
-        log_debug "Parametri RAW: ${STORAGE_DEVICES[$key]}"
+        log_debug "Parametri RAW: ${VM_STORAGE_DEVICES[$key]}"
         
         # verifica se il dispositivo è abilitato
         local enabled_value=""
         if [[ -v params["enabled"] ]]; then
             enabled_value="${params["enabled"]}"
         else
-            enabled_value="${STORAGE_TYPE_DEFAULTS[$type/enabled]}"
+            enabled_value="${VM_STORAGE_TYPE_DEFAULTS[$type/enabled]}"
         fi
         if [[ "$enabled_value" != "true" ]]; then
             log_debug "Dispositivo $key disabilitato"
@@ -148,11 +148,11 @@ prepare_storage_arguments() {
         fi
 
         # Integrazione dei parametri, di default solo se non definiti
-        for default_key in "${!STORAGE_TYPE_DEFAULTS[@]}"; do
+        for default_key in "${!VM_STORAGE_TYPE_DEFAULTS[@]}"; do
             if [[ "$default_key" == "$type/"* ]]; then
                 local param="${default_key#*/}"
                 if [[ ! -v params["$param"] ]]; then
-                    params["$param"]="${STORAGE_TYPE_DEFAULTS[$default_key]}"
+                    params["$param"]="${VM_STORAGE_TYPE_DEFAULTS[$default_key]}"
                     log_debug "Impostato (default) $param=${params[$param]}"
                 else
                     log_debug "Parametro $param già impostato: ${params[$param]}"
@@ -184,16 +184,16 @@ prepare_storage_arguments() {
         for k in "${!params[@]}"; do
             param_str+="$k=${params[$k]} "
         done
-        DEVICE_FINAL["$unique_key"]="${param_str%% }"
-        DEVICE_FINAL_KEYS+=("$unique_key")
+        VM_STORAGE_FINAL["$unique_key"]="${param_str%% }"
+        VM_STORAGE_FINAL_KEYS+=("$unique_key")
 
         log_debug "Dispositivo abilitato: $key"
     done < <(get_ordered_keys)
 
     log_debug "Dispositivi configurati:"
-    for key in "${DEVICE_FINAL_KEYS[@]}"; do
+    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         local -A params=()
-        parse_params params "${DEVICE_FINAL[$key]}"
+        parse_params params "${VM_STORAGE_FINAL[$key]}"
         log_debug "  $key: type=${params["type"]}, file=${params["file"]}"
 
         # DEBUG: mostra tutti i parametri
@@ -207,15 +207,15 @@ prepare_storage_arguments() {
 
 
 # Costruisci argomenti QEMU per storage (solo i drive)
-build_storage_arguments() {
+build_qemu_storage_args() {
     local -n args_ref=$1
     args_ref=()
     
-    log_debug "Generazione argomenti storage per ${#DEVICE_FINAL_KEYS[@]} dispositivi"
+    log_debug "Generazione argomenti storage per ${#VM_STORAGE_FINAL_KEYS[@]} dispositivi"
     
-    for key in "${DEVICE_FINAL_KEYS[@]}"; do
+    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         declare -A params
-        parse_params params "${DEVICE_FINAL[$key]}"
+        parse_params params "${VM_STORAGE_FINAL[$key]}"
         
         local type=${params["type"]}
         local file=${params["file"]}

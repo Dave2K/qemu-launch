@@ -45,11 +45,13 @@ source "${MODULES_PATH}/sw_support.sh"
 source "${MODULES_PATH}/storage.sh"
 source "${MODULES_PATH}/controller.sh"
 source "${MODULES_PATH}/virtiofs.sh"
-source "${MODULES_PATH}/pinning.sh"
+source "${MODULES_PATH}/cpu-pinning.sh"
 source "${MODULES_PATH}/swtpm.sh"
 source "${MODULES_PATH}/input.sh"
 source "${MODULES_PATH}/graphic.sh"
 source "${MODULES_PATH}/usb.sh"
+source "${MODULES_PATH}/network.sh"
+source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 
 init_logging
@@ -83,6 +85,7 @@ setup_hugepages
 setup_virtiofsd
 setup_swtpm
 
+qemu_arguments=()
 prepare_qemu_arguments
 
 log_debug "Argomenti QEMU:"
@@ -91,53 +94,58 @@ log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
 show_vm_info
 
-log_operation "Avvio QEMU $([[ $REQUIRE_SUDO_FOR_QEMU == true ]] && echo 'con sudo')..."
+log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
+
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${QEMU_ARGUMENTS[@]}"
+
 exit_code=$?
-if [ "$DAEMONIZE_ENABLED" = "true" ]; then    
+if [ "$QEMU_DAEMONIZE" = "true" ]; then    
     # Attendi che il file PID sia creato e leggilo
     for i in {1..10}; do
-        sleep 0.1
+        sleep 0.25
         if [ -f "$QEMU_PID_PATHFILE" ]; then
             QEMU_PID=$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE")
             break
         fi
-        sleep 0.4
+        sleep 0.25
     done
     
     if [ -z "$QEMU_PID" ]; then
-        die "Impossibile ottenere il PID di QEMU dal file"
+        die "Impossibile ottenere il PID di QEMU dal file: $QEMU_PID_PATHFILE"
     fi
+    log_info "pid qemu: $QEMU_PID"
     
-    # Rimuove il trap iniziale con cleanup_all
-    trap - EXIT INT TERM  
-    log_info "Trap modificato pid $QEMU_PID" 
-
+    log_debug "Watcher cleanup_all in abilitazione..." 
     # Watcher per la terminazione di QEMU
     (
         while ${SUDO_CMD} kill -0 "$QEMU_PID" 2>/dev/null; do
-            sleep 2
+            sleep 0.5
         done
         cleanup_all
     ) &
-    log_info "Watcher abilitato" 
+    # Rimuove il trap iniziale con cleanup_all
+    trap - EXIT INT TERM  
+    log_info "Trap modificato" 
+    log_info "Watcher cleanup_all abilitato" 
 
-    remote-viewer spice://127.0.0.1:$SPICE_PORT & 
+    # remote-viewer spice://127.0.0.1:$SPICE_PORT & 
+
+    # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
 
     # MONITOR_TYPE="UNIX"
     # log_debug "Tipo di monitor $MONITOR_TYPE"
     # case $MONITOR_TYPE in
     #   "UNIX")
-    #     log_info "Usando monitor UNIX su socket: $MONITOR_SOCKET_PATHFILE"
-    #     ${SUDO_CMD} socat - UNIX-CONNECT:$MONITOR_SOCKET_PATHFILE
+    #     log_info "Usando monitor UNIX su socket: $QEMU_MONITOR_SOCKET_PATHFILE"
+    #     ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
     #     ;;
     #   "TCP")
     #     log_info "Usando monitor TCP su porta: $MONITOR_TCP_PORT"
     #     ${SUDO_CMD} nc 127.0.0.1 $MONITOR_TCP_PORT
     #     ;;
     #   *)
-    #     log_info "Usando monitor QMP su socket: $QMP_SOCKET_PATHFILE"
-    #     socat - UNIX-CONNECT:$QMP_SOCKET_PATHFILE
+    #     log_info "Usando monitor QMP su socket: $QEMU_QMP_SOCKET_PATHFILE"
+    #     socat - UNIX-CONNECT:$QEMU_QMP_SOCKET_PATHFILE
     #     ;;
     # esac
 else

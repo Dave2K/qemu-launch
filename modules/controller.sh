@@ -1,6 +1,6 @@
 # File: modules/controller.sh
 
-build_controller_args() {
+build_qemu_controller_args() {
     local -n args_ref=$1
     args_ref=()
     
@@ -12,9 +12,9 @@ build_controller_args() {
     
     # Crea controller necessari
     for type in "${!type_map[@]}"; do
-        for key in "${DEVICE_FINAL_KEYS[@]}"; do
+        for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
             declare -A params
-            parse_params params "${DEVICE_FINAL[$key]}"
+            parse_params params "${VM_STORAGE_FINAL[$key]}"
             [[ "${params["type"]}" == "$type" ]] && {
                 args_ref+=("-device" "${type_map[$type]}")
                 log_debug "Creato controller per $type"
@@ -25,9 +25,9 @@ build_controller_args() {
 
     # Collega dispositivi ai controller
     local sata_unit=0
-    for key in "${DEVICE_FINAL_KEYS[@]}"; do
+    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         declare -A params
-        parse_params params "${DEVICE_FINAL[$key]}"
+        parse_params params "${VM_STORAGE_FINAL[$key]}"
         local type=${params["type"]}
         local id=${params["id"]}
         

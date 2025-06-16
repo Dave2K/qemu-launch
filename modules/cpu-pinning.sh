@@ -1,25 +1,25 @@
-# File: modules/pinning.sh
-# Descrizione: Gestione CPU pinning con supporto automatico o manuale
+# File: modules/cpu-pinning.sh
+# Descrizione: Gestione CPU cpu-pinning con supporto automatico o manuale
 
-build_cpu_pinning_args() {
+build_qemu_cpu-pinning_args() {
     local -n args_ref=$1
     args_ref=()
 
-    if [[ "$CPU_PINNING_MODE" == "off" ]]; then
+    if [[ "$VM_CPU_PINNING_MODE" == "off" ]]; then
         return 0
     fi
 
-    local total_vcpus=$(( SMP_CORES * SMP_THREADS * SMP_SOCKETS ))
+    local total_vcpus=$(( VM_SMP_CORES * VM_SMP_THREADS * VM_SMP_SOCKETS ))
 
-    if [[ "$CPU_PINNING_MODE" == "auto" ]]; then
-        if ! generate_auto_pinning_map "$total_vcpus" CPU_PINNING_MAP; then
-            log_error "Generazione automatica della mappa di pinning fallita"
+    if [[ "$VM_CPU_PINNING_MODE" == "auto" ]]; then
+        if ! generate_auto_cpu-pinning_map "$total_vcpus" CPU_PINNING_MAP; then
+            log_error "Generazione automatica della mappa di cpu-pinning fallita"
             return 1
         fi
     fi
 
     if [[ -z "$CPU_PINNING_MAP" ]]; then
-        log_warn "Nessuna mappa di pinning definita"
+        log_warn "Nessuna mappa di cpu-pinning definita"
         return 0
     fi
 
@@ -35,11 +35,11 @@ build_cpu_pinning_args() {
     done
 }
 
-function generate_auto_pinning_map() {
+function generate_auto_cpu-pinning_map() {
     local total_vcpus=$1
     local -n _map_ref=$2
     
-    log_operation "Generazione automatica pinning CPU per $total_vcpus vCPUs ..."
+    log_operation "Generazione automatica cpu-pinning CPU per $total_vcpus vCPUs ..."
     
     # Ottieni informazioni topologia CPU
     local topology_info
@@ -71,10 +71,10 @@ function generate_auto_pinning_map() {
                 local core_cpus=($(tr ',' ' ' <<< ${core_map[$core_key]}))
                 local num_threads=${#core_cpus[@]}
                 
-                if (( vcpu_index < total_vcpus && num_threads >= SMP_THREADS )); then
-                    local pinned_cpus=$(IFS=,; echo "${core_cpus[*]:0:SMP_THREADS}")
+                if (( vcpu_index < total_vcpus && num_threads >= VM_SMP_THREADS )); then
+                    local pinned_cpus=$(IFS=,; echo "${core_cpus[*]:0:VM_SMP_THREADS}")
                     allocation+="${vcpu_index}:${pinned_cpus};"
-                    ((vcpu_index += SMP_THREADS))
+                    ((vcpu_index += VM_SMP_THREADS))
                     
                     log_debug "Assegnato core fisico $core_key (CPU: ${pinned_cpus})"
                 fi
@@ -84,7 +84,7 @@ function generate_auto_pinning_map() {
     
     # Se necessario, completa con CPU singole
     if (( vcpu_index < total_vcpus )); then
-        log_warn "Topologia complessa - utilizzo CPU singole per pinning residuo"
+        log_warn "Topologia complessa - utilizzo CPU singole per cpu-pinning residuo"
         
         while IFS=',' read -r cpu core socket node; do
             if (( vcpu_index < total_vcpus )); then
@@ -95,5 +95,5 @@ function generate_auto_pinning_map() {
     fi
     
     _map_ref="${allocation%;}"
-    log_success "Mappa pinning generata: ${_map_ref}"
+    log_success "Mappa cpu-pinning generata: ${_map_ref}"
 }

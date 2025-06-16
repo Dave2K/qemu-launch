@@ -6,16 +6,16 @@ VM_NAME="Windows 11 Pro"
 WORK_DIR="/My_Disk/QEMU-WorkSpace"
 LOG_DIR="${WORK_DIR}/logs"
 
-SMP_CORES=4
-SMP_THREADS=2
-SMP_SOCKETS=1
-CPU_PINNING_MODE="auto"
-MEMORY_REQUEST="4G"
+VM_SMP_CORES=4
+VM_SMP_THREADS=2
+VM_SMP_SOCKETS=1
+VM_CPU_PINNING_MODE="auto"
+VM_MEMORY_REQUEST="4G"
 
 STORAGE_DIR="${WORK_DIR}/storage"
 
 # Configurazione storage con nuovo sistema gerarchico
-declare -A STORAGE_DEVICES=(
+declare -A VM_STORAGE_DEVICES=(
     # OVMF (sempre readonly)
     ["ovmf_code"]="type=ovmf file=${STORAGE_DIR}/OVMF_CODE_4M.secboot.fd readonly order=10"
     ["ovmf_vars"]="type=ovmf file=${STORAGE_DIR}/OVMF_VARS_4M.ms.fd order=20"

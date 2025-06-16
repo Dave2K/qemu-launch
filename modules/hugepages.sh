@@ -6,7 +6,7 @@ setup_hugepages() {
     log_operation "Configurazione Hugepages ..."
 
     # CALCOLO PAGINE
-    local mem_kb=$(convert_to_kb "$MEMORY_REQUEST")
+    local mem_kb=$(convert_to_kb "$VM_MEMORY_REQUEST")
     local pages_request=$((mem_kb / HUGEPAGES_PAGE_SIZE_KB))
 
     local mem_mb=$(kb_to_mb "$mem_kb")
@@ -64,13 +64,13 @@ setup_hugepages() {
     # Log memoria effettivamente allocata
     local mem_alloc_kb=$((HUGEPAGES_PAGES_ALLOCATED * HUGEPAGES_PAGE_SIZE_KB))
     local mem_alloc_mb=$((mem_alloc_kb / 1024))
-    MEMORY_ALLOCATED="${mem_alloc_mb}M"
-    log_debug "Memoria allocata effettiva: ${MEMORY_ALLOCATED}"
+    VM_MEMORY_ALLOCATED="${mem_alloc_mb}M"
+    log_debug "Memoria allocata effettiva: ${VM_MEMORY_ALLOCATED}"
 
     # Verifica differenza rispetto alla richiesta
     local mem_request_mb=$((mem_kb / 1024))
     if [ "$mem_request_mb" -ne "$mem_alloc_mb" ]; then
-        log_warn "⚠️  ATTENZIONE: la memoria allocata (${MEMORY_ALLOCATED}) è diversa da quella richiesta (${mem_request_mb}M)"
+        log_warn "⚠️  ATTENZIONE: la memoria allocata (${VM_MEMORY_ALLOCATED}) è diversa da quella richiesta (${mem_request_mb}M)"
     fi
     log_debug "HugePages allocate: $HUGEPAGES_PAGES_ALLOCATED pagine"
 
@@ -115,10 +115,10 @@ build_qemu_hugepages_args() {
     args_ref=()
     
     if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then    
-        local cpu_last_index=$(( SMP_CORES - 1 ))
+        local cpu_last_index=$(( VM_SMP_CORES - 1 ))
 
         args_ref+=(
-            -object "memory-backend-file,id=mem-numa0,size=${MEMORY_ALLOCATED},mem-path=/dev/hugepages,prealloc=on,share=on"
+            -object "memory-backend-file,id=mem-numa0,size=${VM_MEMORY_ALLOCATED},mem-path=/dev/hugepages,prealloc=on,share=on"
             -numa node,cpus=0-$cpu_last_index,memdev=mem-numa0
         )
     fi

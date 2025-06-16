@@ -22,7 +22,7 @@ source "${MODULES_PATH}/fallback_config.sh"
 
 # === Imposta SUDO_CMD se serve ===
 maybe_sudo() {
-  SUDO_CMD=$([[ "$REQUIRE_SUDO_FOR_QEMU" == true ]] && echo "sudo" || echo "")
+  SUDO_CMD=$([[ "$QEMU_REQUIRE_SUDO" == true ]] && echo "sudo" || echo "")
 }
 maybe_sudo
 
@@ -91,7 +91,7 @@ menu_usb() {
 
     # 2) Lista VM
     usb_vm_list=()
-    usb_output="$($SUDO_CMD timeout 2 socat - UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE" <<< 'info usb' 2>/dev/null)"
+    usb_output="$($SUDO_CMD timeout 2 socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" <<< 'info usb' 2>/dev/null)"
 
     while IFS= read -r line; do
       if [[ "$line" =~ ^[[:space:]]*Device ]]; then
@@ -158,7 +158,7 @@ handle_usb_select() {
       local id="id_${bus}_${device}"  
       echo ">> Provo a collegare il device host bus:$bus device:$device con id:$id alla VM..."
 
-      echo "device_add usb-host,hostbus=$bus,hostaddr=$device",id="$id" | $SUDO_CMD socat - UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE"
+      echo "device_add usb-host,hostbus=$bus,hostaddr=$device",id="$id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
 
     else
       echo "Non riesco a estrarre bus/device dal device host"
@@ -169,7 +169,7 @@ handle_usb_select() {
       dev_id="${BASH_REMATCH[1]}"
       echo ">> Provo a rimuovere il device $dev_id dalla VM..."
 
-      echo "device_del $dev_id" | $SUDO_CMD socat - UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE"
+      echo "device_del $dev_id" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE"
 
     else
       echo "Non riesco a estrarre l'ID del device VM"

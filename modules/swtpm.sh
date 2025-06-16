@@ -2,7 +2,7 @@
 # Descrizione: Gestione TPM via swtpm per QEMU.
 
 setup_swtpm() {
-    [ "$TPM_ENABLED" != "true" ] && return 0
+    [ "$SWTPM_ENABLED" != "true" ] && return 0
     
     log_operation "Configurazione TPM ... "
 
@@ -50,7 +50,7 @@ setup_swtpm() {
 }
 
 cleanup_swtpm() {
-    [ "$TPM_ENABLED" != "true" ] && return
+    [ "$SWTPM_ENABLED" != "true" ] && return
     
     log_operation "Pulizia TPM ..."
     
@@ -73,8 +73,8 @@ cleanup_swtpm() {
     log_success "Pulizia TPM completata"
 }
 
-build_swtpm_args() {
-    [ "$TPM_ENABLED" != "true" ] && return
+build_qemu_swtpm_args() {
+    [ "$SWTPM_ENABLED" != "true" ] && return
     
     local -n args_ref=$1
     args_ref=()

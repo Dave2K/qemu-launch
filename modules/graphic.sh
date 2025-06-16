@@ -11,20 +11,24 @@ build_qemu_graphic_args() {
             )
             ;;
         WINDOWS | LINUX)
-            # if [[ "$VIRTIO_INSTALLED" == "false" ]]; then
+            # if [[ "$VM_HAS_VIRTIO" == "true" ]]; then
             #     args_ref+=(
             #         -vga qxl
             #     )
             # else
             #     args_ref+=(
             #         -vga virtio
-            #         -device virtio-serial-pci
-            #         -chardev spicevmc,id=spicechannel0,name=vdagent
-            #         -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
             #     )
             # fi
             args_ref+=(
+
+                # -device qxl
+                # -device qxl
+                
                 -vga qxl
+
+                -display vnc=:1    
+
                 -device virtio-serial-pci
                 -chardev spicevmc,id=spicechannel0,name=vdagent
                 -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0

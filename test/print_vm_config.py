@@ -126,7 +126,7 @@ class BashEmulator:
             sub_pattern = match.group(9) # pattern for substitution
             sub_string = match.group(10) # replacement string
 
-            # Gestione array associativi (es. STORAGE_DEVICES["ovmf_code"])
+            # Gestione array associativi (es. VM_STORAGE_DEVICES["ovmf_code"])
             if '[' in var_name and ']' in var_name:
                 array_name, key_part = var_name.split('[', 1)
                 key = key_part.rstrip(']')

@@ -108,7 +108,7 @@ build_qemu_share_args() {
     )
     if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" != "true" ]]; then
         args_ref+=(
-            "-object" "memory-backend-memfd,id=mem,size=${MEMORY_ALLOCATED},share=on"
+            "-object" "memory-backend-memfd,id=mem,size=${VM_MEMORY_ALLOCATED},share=on"
             "-numa" "node,memdev=mem"
         )
     fi

@@ -132,7 +132,7 @@ function verify_dependencies() {
         deps["$VIRTIOFSD_BIN_PATHFILE"]="virtiofsd"
     fi
 
-    if [[ "$CPU_PINNING_MODE" == "auto" ]]; then
+    if [[ "$VM_CPU_PINNING_MODE" == "auto" ]]; then
         deps["lscpu"]="util-linux"
     fi
 

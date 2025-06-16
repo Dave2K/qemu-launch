@@ -33,18 +33,18 @@ verify_connection() {
     [[ -z "$QEMU_PID" ]] && { log_error "Nessun processo QEMU trovato per la VM ${VM_NAME}"; return 1; }
     log_success "Connesso a QEMU (PID: $QEMU_PID) per la VM ${VM_NAME}"
 
-    [[ ! -S "$QMP_SOCKET_PATHFILE" ]] && { log_error "Socket QMP non trovato in ${QMP_SOCKET_PATHFILE}"; return 1; }
+    [[ ! -S "$QEMU_QMP_SOCKET_PATHFILE" ]] && { log_error "Socket QMP non trovato in ${QEMU_QMP_SOCKET_PATHFILE}"; return 1; }
     local handshake_qmp
-    handshake_qmp=$(timeout 2 socat UNIX-CONNECT:"$QMP_SOCKET_PATHFILE" STDIO <<<'{"execute":"qmp_capabilities"}')
+    handshake_qmp=$(timeout 2 socat UNIX-CONNECT:"$QEMU_QMP_SOCKET_PATHFILE" STDIO <<<'{"execute":"qmp_capabilities"}')
     if ! jq -e '.return' <<< "$handshake_qmp" &>/dev/null; then
         log_error "Handshake QMP fallito. Risposta: $handshake_qmp"
         return 1
     fi
     log_success "Connessione QMP verificata con successo"
 
-    [[ ! -S "$MONITOR_SOCKET_PATHFILE" ]] && { log_error "Socket MONITOR non trovato in ${MONITOR_SOCKET_PATHFILE}"; return 1; }
+    [[ ! -S "$QEMU_MONITOR_SOCKET_PATHFILE" ]] && { log_error "Socket MONITOR non trovato in ${QEMU_MONITOR_SOCKET_PATHFILE}"; return 1; }
     local monitor_handshake
-    monitor_handshake=$(timeout 2 socat -T1 UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE" STDIO <<< 'help')
+    monitor_handshake=$(timeout 2 socat -T1 UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" STDIO <<< 'help')
     if [[ -z "$monitor_handshake" ]]; then
         log_error "Handshake MONITOR fallito. Nessuna risposta dal monitor."
         return 1
@@ -74,7 +74,7 @@ get_guest_usb_array() {
     local index=1
     local output
 
-    output=$(echo '{"execute": "human-monitor-command", "arguments": {"command-line": "info usb"}}' | socat - UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE")
+    output=$(echo '{"execute": "human-monitor-command", "arguments": {"command-line": "info usb"}}' | socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE")
 
     while IFS= read -r line; do
         [[ "$line" =~ ^Bus ]] || continue
@@ -104,10 +104,10 @@ usb_management() {
         echo " QEMU USB MANAGER - ${VM_NAME}"
         echo "========================================"
         echo " QEMU PID: $QEMU_PID"
-        echo " QMP Socket: $QMP_SOCKET_PATHFILE"
-        echo " socat - UNIX-CONNECT:${QMP_SOCKET_PATHFILE}"
-        echo " MONITOR Socket: $MONITOR_SOCKET_PATHFILE"
-        echo " socat - UNIX-CONNECT:${MONITOR_SOCKET_PATHFILE}"
+        echo " QMP Socket: $QEMU_QMP_SOCKET_PATHFILE"
+        echo " socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
+        echo " MONITOR Socket: $QEMU_MONITOR_SOCKET_PATHFILE"
+        echo " socat - UNIX-CONNECT:${QEMU_MONITOR_SOCKET_PATHFILE}"
         echo "----------------------------------------"
 
         get_host_usb_array
@@ -146,10 +146,10 @@ main_menu() {
         echo " QEMU USB MANAGER - ${VM_NAME}"
         echo "========================================"
         echo " QEMU PID: $QEMU_PID"
-        echo " QMP Socket: $QMP_SOCKET_PATHFILE"
-        echo " socat - UNIX-CONNECT:${QMP_SOCKET_PATHFILE}"
-        echo " MONITOR Socket: $MONITOR_SOCKET_PATHFILE"
-        echo " socat - UNIX-CONNECT:${MONITOR_SOCKET_PATHFILE}"
+        echo " QMP Socket: $QEMU_QMP_SOCKET_PATHFILE"
+        echo " socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
+        echo " MONITOR Socket: $QEMU_MONITOR_SOCKET_PATHFILE"
+        echo " socat - UNIX-CONNECT:${QEMU_MONITOR_SOCKET_PATHFILE}"
         echo "----------------------------------------"
         echo "1) Gestione USB"
         echo "2) Apri shell Monitor QEMU (socat)"
@@ -160,8 +160,8 @@ main_menu() {
         read -rp "Scelta: " choice
         case "$choice" in
             1) usb_management ;;
-            2) socat - UNIX-CONNECT:"$MONITOR_SOCKET_PATHFILE" ;;
-            3) socat - UNIX-CONNECT:"$QMP_SOCKET_PATHFILE" ;;
+            2) socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" ;;
+            3) socat - UNIX-CONNECT:"$QEMU_QMP_SOCKET_PATHFILE" ;;
             q|Q) log_debug "Uscita dallo script"; exit 0 ;;
             *) echo "Opzione non valida!"; sleep 1 ;;
         esac

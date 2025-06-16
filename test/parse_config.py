@@ -91,14 +91,14 @@ def compute_derived_values(config):
     
     # Calcoli basati su altre variabili
     config['LOG_FILE'] = f"{config.get('LOG_PATH', '')}/{config['VM_NAME_SANITIZED']}.log"
-    config['SMP'] = f"{config.get('SMP_CORES', '')},threads={config.get('SMP_THREADS', '')},sockets={config.get('SMP_SOCKETS', '')}"
+    config['SMP'] = f"{config.get('VM_SMP_CORES', '')},threads={config.get('VM_SMP_THREADS', '')},sockets={config.get('VM_SMP_SOCKETS', '')}"
     
     # Percorsi calcolati
     temp_dir = config.get('TEMP_PATH', '/tmp')
     log_dir = config.get('LOG_PATH', '')
     config['QEMU_PID_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_qemu.pid"
-    config['MONITOR_SOCKET_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_monitor.sock"
-    config['QMP_SOCKET_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_qmp.sock"
+    config['QEMU_MONITOR_SOCKET_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_monitor.sock"
+    config['QEMU_QMP_SOCKET_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_qmp.sock"
     config['VIRTIOFSD_SOCKET_PATHFILE'] = f"{temp_dir}/{config['VM_NAME_SANITIZED']}_virtiofsd.sock"
     config['VIRTIOFSD_LOG_PATHFILE'] = f"{log_dir}/{config['VM_NAME_SANITIZED']}_virtiofsd.log"
 

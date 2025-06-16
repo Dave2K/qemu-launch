@@ -48,7 +48,7 @@ LOG_PATH=""
 #   info  → esclude solo i messaggi di debug
 #   warn  → mostra solo warn ed error
 #   error → mostra solo gli errori
-LOG_LEVEL="debug"
+SCRIPT_LOG_LEVEL="debug"
 
 
 #####################################

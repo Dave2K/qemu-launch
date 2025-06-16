@@ -93,44 +93,45 @@ function show_vm_info() {
     log_operation "=== CONFIGURAZIONE FINALE ==="
     log_info "Nome VM: $VM_NAME"
     log_info "Platform; $VM_PLATFORM" 
-    log_info "CPU: $SMP_CORES core, $SMP_THREADS thread, $SMP_SOCKETS socket"
+    log_info "CPU: $VM_SMP_CORES core, $VM_SMP_THREADS thread, $VM_SMP_SOCKETS socket"
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then  
         log_info "HUGEPAGES_ALLOCATION_SUCCESS=$HUGEPAGES_ALLOCATION_SUCCESS"
         if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then
-            local mem_kb=$(convert_to_kb "$MEMORY_REQUEST")
+            local mem_kb=$(convert_to_kb "$VM_MEMORY_REQUEST")
             local mem_mb=$(kb_to_mb "$mem_kb")
             log_info "Memoria richiesta: $mem_mb Mb"        
-            local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+            local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
             local mem_mb=$(kb_to_mb "$mem_kb")
             log_info "Memoria allocata: $mem_mb Mb ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
         else
-            local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+            local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
             local mem_mb=$(kb_to_mb "$mem_kb")
             log_info "Memoria allocata: $mem_mb Mb"
         fi
     else
-        local mem_kb=$(convert_to_kb "$MEMORY_ALLOCATED")
+        local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
         local mem_mb=$(kb_to_mb "$mem_kb")
         log_info "Memoria allocata: $mem_mb Mb"
     fi
-    log_info "TPM_ENABLED=$TPM_ENABLED"
-    log_info "VIRTIOFS_ENABLED=$VIRTIOFS_ENABLED"
+    log_info "SWTPM_ENABLED: $SWTPM_ENABLED"
+    log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
+    log_info "VM_HAS_VIRTIO: $VM_HAS_VIRTIO"
     
-    log_operation "Storage collegati ${#DEVICE_FINAL_KEYS[@]} : "
-    for key in "${DEVICE_FINAL_KEYS[@]}"; do
+    log_operation "Storage collegati ${#VM_STORAGE_FINAL_KEYS[@]} : "
+    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         declare -A params
-        parse_params params "${DEVICE_FINAL[$key]}"
+        parse_params params "${VM_STORAGE_FINAL[$key]}"
         log_info "  - $key: tipo:${params["type"]} file:${params["file"]}"
     done
 
     log_operation "Utilizzo : "
     # da cocnludere per i prossimi options
     log_info "Per monitor:"
-    log_info "  $SUDO_CMD nc -U ${MONITOR_SOCKET_PATHFILE}"
-    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${MONITOR_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD nc -U ${QEMU_MONITOR_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_MONITOR_SOCKET_PATHFILE}"
     log_info "Per qmp:"
-    log_info "  $SUDO_CMD nc -U ${QMP_SOCKET_PATHFILE}"
-    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QMP_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD nc -U ${QEMU_QMP_SOCKET_PATHFILE}"
+    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
     log_info "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
 }
 
