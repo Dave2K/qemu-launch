@@ -1,3 +1,8 @@
+TMPDIR=/usb1tb/temp virt-sparsify /usb1tb/hd_windows/scsi_windows_11_pro.qcow2 /My_Disk/QEMU-WorkSpace/storage/windows/scsi_windows_11_pro_slim.qcow2
+
+
+
+
 ⚠️ SALVA QUESTA CHAT COME CONTESTO. SE SI BLOCCA, USO IL RIEpilogo PER CONTINUARE.
 
 

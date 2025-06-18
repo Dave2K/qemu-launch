@@ -1,5 +1,5 @@
 # File: modules/fallback_config.sh
-# Descrizione: Definisce valori di fallback e parametri predefiniti
+# Descrizione: Definisce valori di fallback e parametri predefiniti con valori dinamici tipo-specifici
 
 VM_NAME="${VM_NAME:=QEMU_Manager}"
 VM_NAME_SANITIZED="${VM_NAME// /_}"
@@ -17,8 +17,8 @@ VM_MACHINE_FEATURES="${VM_MACHINE_FEATURES:=q35,accel=kvm}"
 VM_CPU_FEATURES="${VM_CPU_FEATURES:=host}"
 
 VM_MEMORY_REQUEST="${VM_MEMORY_REQUEST:=4G}"
-VM_SMP_CORES="${VM_SMP_CORES:=2}"
-VM_SMP_THREADS="${VM_SMP_THREADS:=2}"
+VM_SMP_CORES="${VM_SMP_CORES:=1}"
+VM_SMP_THREADS="${VM_SMP_THREADS:=1}"
 VM_SMP_SOCKETS="${VM_SMP_SOCKETS:=1}"
 VM_CPU_PINNING_MODE="${VM_CPU_PINNING_MODE:=off}"
 
@@ -29,83 +29,90 @@ VIRTIOFS_ENABLED="${VIRTIOFS_ENABLED:=false}"
 VIRTIOFS_HOST_PATH="${VIRTIOFS_HOST_PATH:=${WORKSPACE_PATH}}"
 VIRTIOFS_GUEST_TAG="${VIRTIOFS_GUEST_TAG:=Shared_Folder}"
 
-# =============== SEZIONE STORAGE ===============
+# =============== SEZIONE STORAGE AVANZATA ===============
 if ! declare -p VM_STORAGE_DEVICES &>/dev/null; then
   declare -A VM_STORAGE_DEVICES=()
 fi
-declare -gA VM_STORAGE_TYPE_DEFAULTS=(
-    # Driver e parametri predefiniti per tipo dispositivo
-    ["scsi/driver"]="virtio-scsi-pci"
-    ["scsi/iothread"]="true"
-    ["scsi/queues"]="4"
-    ["scsi/cache"]="writeback"
-    ["scsi/aio"]="io_uring"
-    ["scsi/discard"]="unmap"
-    ["scsi/enabled"]="true"
-    ["scsi/format"]="qcow2"
-    ["scsi/readonly"]="false"
-    ["scsi/no-check"]="false"
-    
 
-    ["sata/driver"]="ahci"
-    ["sata/native"]="false"
-    ["sata/cache"]="writeback"
-    ["sata/aio"]="threads"
-    ["sata/discard"]="ignore"
-    ["sata/detect-zeroes"]="off"
-    ["sata/enabled"]="true"
-    ["sata/format"]="qcow2"
-    ["sata/readonly"]="false"
-    ["sata/no-check"]="false"
- 
-    ["nvme/driver"]="nvme"
-    ["nvme/cache"]="none"
-    ["nvme/aio"]="io_uring"
-    ["nvme/discard"]="unmap"
-    ["nvme/enabled"]="true"
-    ["nvme/format"]="qcow2"
-    ["nvme/readonly"]="false"
-    ["nvme/max_ioqpairs"]="8"
-    ["nvme/no-check"]="false"
-    
-    ["virtio/driver"]="virtio-blk-pci"
-    ["virtio/iothread"]="true"
-    ["virtio/cache"]="writeback"
-    ["virtio/enabled"]="true"
-    ["virtio/format"]="qcow2"
-    ["virtio/readonly"]="false"
-    ["virtio/no-check"]="false"
-    
-    ["ide/driver"]="ide-hd"
-    ["ide/cache"]="writethrough"
-    ["ide/enabled"]="true"
-    ["ide/format"]="qcow2"
-    ["ide/readonly"]="false"
-    ["ide/no-check"]="false"
-    
-    ["ovmf-code/driver"]="pflash"
-    ["ovmf-code/enabled"]="true"
-    ["ovmf-code/format"]="raw"
-    ["ovmf-code/readonly"]="true"
-    ["ovmf-code/no-check"]="false"
- 
-    ["ovmf-vars/driver"]="pflash"
-    ["ovmf-vars/enabled"]="true"
-    ["ovmf-vars/format"]="raw"
-    ["ovmf-vars/readonly"]="false"
-    ["ovmf-vars/no-check"]="false"
- 
-    ["cdrom/driver"]="ide-cd"
-    ["cdrom/readonly"]="true"
-    ["cdrom/enabled"]="true"
-    ["cdrom/format"]="raw"
-    ["cdrom/no-check"]="false"
- 
+declare -gA VM_STORAGE_TYPE_DEFAULTS=(
+  # ============= PROFILO DEFAULT (massima compatibilità) =============
+
+  # ============= OVMF-CODE =============
+  ["ovmf-code/default/driver"]="pflash"
+  ["ovmf-code/default/format"]="raw"
+  ["ovmf-code/default/readonly"]="true"
+  ["ovmf-code/default/file"]=""
+  ["ovmf-code/default/order"]=""
+
+  # ============= OVMF-VARS =============
+  ["ovmf-vars/default/driver"]="pflash"
+  ["ovmf-vars/default/format"]="raw"
+  ["ovmf-vars/default/file"]=""
+  ["ovmf-vars/default/order"]=""
+  
+  # ============= SCSI - DEFAULT =============
+  ["scsi/default/driver"]="virtio-scsi-pci"
+  ["scsi/default/format"]="qcow2"
+  ["scsi/default/cache"]="writeback"
+  ["scsi/default/aio"]="threads"
+  ["scsi/default/discard"]="unmap"
+  ["scsi/default/detect-zeroes"]="off"
+  ["scsi/default/queues"]="4"
+  ["scsi/default/iothread"]="false"
+  ["scsi/default/file"]=""
+  ["scsi/default/order"]=""
+
+  # ============= SCSI - PERFORMANCE =============
+  ["scsi/performance/queues"]="8"
+  ["scsi/performance/cache"]="none"
+  ["scsi/performance/aio"]="io_uring"
+  
+  # NVMe
+  ["nvme/default/driver"]="nvme"
+  ["nvme/default/format"]="qcow2"
+  ["nvme/default/cache"]="writeback"
+  ["nvme/default/max_ioqpairs"]="8"
+  
+  # SATA
+  ["sata/default/driver"]="ahci"
+  ["sata/default/format"]="qcow2"
+  ["sata/default/cache"]="writeback"
+  ["sata/default/ports"]="6"
+  
+  # VirtIO
+  ["virtio/default/driver"]="virtio-blk-pci"
+  ["virtio/default/format"]="qcow2"
+  ["virtio/default/cache"]="writeback"
+  ["virtio/default/queues"]="2"
+  
+  # IDE
+  ["ide/default/driver"]="ide-hd"
+  ["ide/default/format"]="qcow2"
+  ["ide/default/cache"]="writethrough"
+  
+  # CDROM
+  ["cdrom/default/driver"]="ide-cd"
+  ["cdrom/default/format"]="raw"
+  ["cdrom/default/readonly"]="true"
+  
+  # ============= PROFILO PERFORMANCE =============
+  ["scsi/performance/queues"]="8"
+  ["scsi/performance/cache"]="none"
+  ["scsi/performance/aio"]="io_uring"
+  ["scsi/performance/iothread"]="true"
+
+  ["nvme/performance/max_ioqpairs"]="16"
+  ["nvme/performance/cache"]="none"
+  ["nvme/performance/aio"]="io_uring"
+  
+  ["virtio/performance/queues"]="4"
+  ["virtio/performance/cache"]="none"
+  ["virtio/performance/aio"]="io_uring"
 )
-# Array per dispositivi finali (popolato da prepare_storage_arguments)
+
+# Array per dispositivi finali
 declare -A VM_STORAGE_FINAL
 VM_STORAGE_FINAL_KEYS=()
-
 
 VM_SMP_ARGUMENTS="${VM_SMP_CORES},threads=${VM_SMP_THREADS},sockets=${VM_SMP_SOCKETS}"
 
@@ -117,8 +124,7 @@ HUGEPAGES_ALLOC_TOLERANCE_PERCENT="${HUGEPAGES_ALLOC_TOLERANCE_PERCENT:-25}"
 HUGEPAGES_ALLOC_PATHFILE="/proc/sys/vm/nr_hugepages"
 
 VM_MEMORY_ALLOCATED="$VM_MEMORY_REQUEST"
-
-     
+   
 SPICE_PORT="${SPICE_PORT:=5902}"
 SPICE_PARAMS="port=$SPICE_PORT,disable-ticketing=on,addr=0.0.0.0"
 
@@ -133,7 +139,7 @@ QEMU_MONITOR_SOCKET_PATHFILE="${QEMU_MONITOR_SOCKET_PATHFILE:=${WORKSPACE_TEMP_P
 QEMU_QMP_SOCKET_PATHFILE="${QEMU_QMP_SOCKET_PATHFILE:=${WORKSPACE_TEMP_PATH}/${VM_NAME_SANITIZED}_qemu_qmp.socket}"
 
 VIRTIOFSD_LOG_LEVEL="${VIRTIOFSD_LOG_LEVEL:=debug}"
-VIRTIOFSD_SOCKET_PATHFILE="${VIRTIOFSD_SOCKET_PATHFILE:=${WORKSPACE_TEMP_PATH}/${VM_NAME_SANITIZED}_virtiofsd.pid}"
+VIRTIOFSD_SOCKET_PATHFILE="${VIRTIOFSD_SOCKET_PATHFILE:=${WORKSPACE_TEMP_PATH}/${VM_NAME_SANITIZED}_virtiofsd.socket}"
 VIRTIOFSD_LOG_PATHFILE="${VIRTIOFSD_LOG_PATHFILE:=${LOG_PATH}/${VM_NAME_SANITIZED}_virtiofsd.log}"
 VIRTIOFSD_DEVICE_OPTS="${VIRTIOFSD_DEVICE_OPTS:=vhost-user-fs-pci,queue-size=1024,tag=${VIRTIOFS_GUEST_TAG},chardev=char0}"
 VIRTIOFSD_CHARDEV_OPTS="${VIRTIOFSD_CHARDEV_OPTS:=socket,id=char0,path=${VIRTIOFSD_SOCKET_PATHFILE}}"
@@ -151,6 +157,5 @@ QEMU_LOG_ENABLED=${QEMU_LOG_ENABLED:=true}
 XHCI_QEMU_USB_ID="xhci_qemu_usb"
 XHCI_NEC_USB_ID=xhci_nec_usb
 
-# da implementare
 VM_HAS_VIRTIO=${VM_HAS_VIRTIO:=false}
 GRAPHIC_AUTORESIZE=${GRAPHIC_AUTORESIZE:=false}

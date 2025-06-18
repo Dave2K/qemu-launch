@@ -26,8 +26,9 @@ build_qemu_graphic_args() {
                 # -device qxl
                 
                 -vga qxl
-
-                -display vnc=:1    
+                -global qxl-vga.ram_size=67108864
+                -global qxl-vga.vram_size=67108864
+                # -display vnc=:1    
 
                 -device virtio-serial-pci
                 -chardev spicevmc,id=spicechannel0,name=vdagent

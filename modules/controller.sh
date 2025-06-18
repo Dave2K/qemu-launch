@@ -1,70 +1,204 @@
 # File: modules/controller.sh
+# Gestione controller storage per QEMU
 
+declare -A used_sata_ports=()
+
+# Trova porta SATA disponibile
+get_next_available_port() {
+    local profile=$1
+    for ((port=0; port<6; port++)); do
+        local port_key="${profile}_${port}"
+        [[ ! -v used_sata_ports["$port_key"] ]] && {
+            used_sata_ports["$port_key"]=1
+            echo $port
+            return
+        }
+    done
+    die "Nessuna porta SATA disponibile per: $profile"
+}
+
+# Crea iothread se necessario
+create_iothread() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local controller_key=$3
+    local type=$4
+    local profile=$5
+    
+    local iothread=$(get_storage_param p_ref "iothread" "$type" "$profile")
+    [[ "$iothread" == "true" ]] && {
+        local iothread_id="iothread_${controller_key}"
+        arr_ref+=("-object" "iothread,id=$iothread_id")
+        echo "$iothread_id"
+    }
+}
+
+# Configura controller SCSI
+setup_scsi_controller() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    local iothread_id=$4
+    
+    local driver=$(get_storage_param p_ref "driver" "scsi" "$profile")
+    local queues=$(get_storage_param p_ref "queues" "scsi" "$profile")
+    
+    # Gestione valore {auto}
+    if [[ "$queues" == "{auto}" ]]; then
+        queues=$((VM_SMP_CORES > 4 ? 4 : VM_SMP_CORES))
+    fi
+    
+    local args="id=scsi_ctrl_${profile},num_queues=${queues}"
+    [[ -n "$iothread_id" ]] && args+=",iothread=$iothread_id"
+    
+    arr_ref+=("-device" "$driver,$args")
+}
+
+# Configura controller NVMe
+setup_nvme_controller() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    local iothread_id=$4
+    
+    local driver=$(get_storage_param p_ref "driver" "nvme" "$profile")
+    local max_ioqpairs=$(get_storage_param p_ref "max_ioqpairs" "nvme" "$profile")
+    
+    # Gestione valore {auto}
+    if [[ "$max_ioqpairs" == "{auto}" ]]; then
+        max_ioqpairs=$((VM_SMP_CORES > 8 ? 8 : VM_SMP_CORES))
+    fi
+    
+    local args="id=nvme_ctrl_${profile},serial=${VM_NAME_SANITIZED}_nvme"
+    [[ -n "$max_ioqpairs" ]] && args+=",max_ioqpairs=$max_ioqpairs"
+    [[ -n "$iothread_id" ]] && args+=",iothread=$iothread_id"
+    
+    arr_ref+=("-device" "$driver,$args")
+}
+
+# Configura controller SATA
+setup_sata_controller() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    local iothread_id=$4
+    
+    local driver=$(get_storage_param p_ref "driver" "sata" "$profile")
+    local ports=$(get_storage_param p_ref "ports" "sata" "$profile")
+    
+    local args="id=sata_ctrl_${profile}"
+    [[ -n "$ports" ]] && args+=",ports=$ports"
+    arr_ref+=("-device" "$driver,$args")
+}
+
+# Configura controller VirtIO
+setup_virtio_controller() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    local iothread_id=$4
+    
+    local driver=$(get_storage_param p_ref "driver" "virtio" "$profile")
+    local queues=$(get_storage_param p_ref "queues" "virtio" "$profile")
+    
+    # Gestione valore {auto}
+    if [[ "$queues" == "{auto}" ]]; then
+        queues=$((VM_SMP_CORES > 2 ? 2 : VM_SMP_CORES))
+    fi
+    
+    local args="id=virtio_ctrl_${profile}"
+    [[ -n "$iothread_id" ]] && args+=",iothread=$iothread_id"
+    [[ -n "$queues" ]] && args+=",num_queues=$queues"
+    
+    arr_ref+=("-device" "$driver,$args")
+}
+
+# Collega dispositivo SCSI
+attach_scsi_device() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    arr_ref+=("-device" "scsi-hd,drive=${p_ref["id"]},bus=scsi_ctrl_${profile}.0")
+}
+
+# Collega dispositivo SATA con porta automatica
+attach_sata_device() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    
+    local port_value=$(get_storage_param p_ref "port" "sata" "$profile")
+    [[ "$port_value" == "{auto}" ]] && 
+        port_value=$(get_next_available_port "$profile")
+    
+    arr_ref+=("-device" "ide-hd,drive=${p_ref["id"]},bus=sata_ctrl_${profile}.${port_value}")
+}
+
+# Collega dispositivo NVMe
+attach_nvme_device() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    local profile=$3
+    arr_ref+=("-device" "nvme-ns,drive=${p_ref["id"]},bus=nvme_ctrl_${profile}")
+}
+
+# Collega dispositivo VirtIO
+attach_virtio_device() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    arr_ref+=("-device" "virtio-blk-pci,drive=${p_ref["id"]}")
+}
+
+# Collega dispositivo IDE
+attach_ide_device() {
+    local -n p_ref=$1
+    local -n arr_ref=$2
+    arr_ref+=("-device" "ide-hd,drive=${p_ref["id"]}")
+}
+
+# Costruisci argomenti QEMU per controller
 build_qemu_controller_args() {
-    local -n args_ref=$1
-    args_ref=()
+    local -n a_ref=$1
+    a_ref=()
     declare -A controllers_created=()
     
-    # Fase 1: Crea SOLO i controller necessari (scsi, sata, nvme)
+    # Fase 1: Crea controller
     for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         declare -A params
         parse_params params "${VM_STORAGE_FINAL[$key]}"
         local type=${params["type"]}
+        local profile=${params["profile"]:-"default"}
         
-        # Ignora tipi che non richiedono controller
-        [[ "$type" != "scsi" && "$type" != "sata" && "$type" != "nvme" ]] && continue
+        [[ "$type" =~ ^(scsi|sata|nvme|virtio)$ ]] || continue
         
-        # Crea il controller SOLO se non è stato già creato
-        if [[ -z "${controllers_created[$type]:-}" ]]; then
-            case "$type" in
-                scsi)
-                    args_ref+=("-device" "virtio-scsi-pci,id=scsi_ctrl")
-                    ;;
-                sata)
-                    args_ref+=("-device" "ahci,id=ahci")
-                    ;;
-                nvme)
-                    local serial="${params["serial"]:-${VM_NAME_SANITIZED}_nvme_ctrl}"
-                    local max_ioqpairs="${params["max_ioqpairs"]:-1}"
-                    args_ref+=("-device" "nvme,id=nvme_ctrl,serial=$serial,max_ioqpairs=$max_ioqpairs")
-                    ;;
-            esac
-            controllers_created[$type]=1
-            log_debug "Creato controller per $type"
-        fi
-    done
-
-    # Fase 2: Collega tutti i dispositivi
-    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
-        declare -A params
-        parse_params params "${VM_STORAGE_FINAL[$key]}"
-        local type=${params["type"]}
-        local id=${params["id"]}
+        local controller_key="${type}_${profile}"
+        [[ -v controllers_created["$controller_key"] ]] && continue
+        
+        local iothread_id=$(create_iothread params a_ref "$controller_key" "$type" "$profile")
         
         case "$type" in
-            scsi)
-                args_ref+=("-device" "scsi-hd,drive=$id,bus=scsi_ctrl.0")
-                ;;
-            sata)
-                local port="${params["port"]:-0}"
-                args_ref+=("-device" "ide-hd,drive=$id,bus=ahci.${port}")
-                ;;
-            nvme)
-                args_ref+=("-device" "nvme-ns,drive=$id,bus=nvme_ctrl")
-                ;;
-            virtio)
-                args_ref+=("-device" "virtio-blk-pci,drive=$id")
-                ;;
-            ide)
-                args_ref+=("-device" "ide-hd,drive=$id")
-                ;;
-            cdrom)
-                # Gestito direttamente dalla drive, nessun device aggiuntivo
-                ;;
-            ovmf-code|ovmf-vars)
-                # Già gestito dalle drive, nessun device aggiuntivo
-                ;;
+            scsi) setup_scsi_controller params a_ref "$profile" "$iothread_id" ;;
+            nvme) setup_nvme_controller params a_ref "$profile" "$iothread_id" ;;
+            sata) setup_sata_controller params a_ref "$profile" "$iothread_id" ;;
+            virtio) setup_virtio_controller params a_ref "$profile" "$iothread_id" ;;
         esac
-        log_debug "Collegato dispositivo $type: $id"
+        
+        controllers_created["$controller_key"]=1
+    done
+
+    # Fase 2: Collega dispositivi
+    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
+        declare -A params
+        parse_params params "${VM_STORAGE_FINAL[$key]}"
+        local type=${params["type"]}
+        local profile=${params["profile"]:-"default"}
+        
+        case "$type" in
+            scsi) attach_scsi_device params a_ref "$profile" ;;
+            sata) attach_sata_device params a_ref "$profile" ;;
+            nvme) attach_nvme_device params a_ref "$profile" ;;
+            virtio) attach_virtio_device params a_ref ;;
+            ide) attach_ide_device params a_ref ;;
+        esac
     done
 }

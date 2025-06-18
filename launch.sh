@@ -2,9 +2,7 @@
 # File: launch.sh
 # Descrizione: Script principale per avviare la VM. Carica tutti i moduli e gestisce il ciclo di vita.
 
-set -euo pipefail
-# set -Eeuo pipefail
-# trap 'echo "[ERRORE] Linea $LINENO: comando fallito"; exit 1' ERR
+# set -euo pipefail
 
 # Defaults
 config_file="windows.conf"
@@ -45,7 +43,7 @@ source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/enviroment.sh"
 source "${MODULES_PATH}/host_info.sh"
 source "${MODULES_PATH}/sw_support.sh"
-source "${MODULES_PATH}/storage.sh"
+source "${MODULES_PATH}/storage_manager.sh"
 source "${MODULES_PATH}/controller.sh"
 source "${MODULES_PATH}/virtiofs.sh"
 source "${MODULES_PATH}/cpu-pinning.sh"
@@ -70,7 +68,7 @@ trap 'cleanup_all; exit 143' TERM
 
 # Rileva hardware prima di tutto
 detect_host_info
-show_host_info
+# show_host_info
 
 # Verifica dipendenze e permessi
 verify_sudo_privileges
@@ -80,16 +78,15 @@ verify_kernel_modules
 # Verifica ambiente
 check_environment
 
-prepare_storage_arguments
-
+# prepare_storage_arguments
 # setup_hugepages metterlo sempre prima di setup_virtiofsd
 setup_hugepages 
 
-setup_virtiofsd
-setup_swtpm
-
 qemu_arguments=()
 prepare_qemu_arguments qemu_arguments
+
+setup_virtiofsd
+setup_swtpm
 
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
@@ -98,7 +95,7 @@ log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
 show_vm_info
 
-# printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
+printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
@@ -157,6 +154,7 @@ else
       log_success "=== VM SPENTA CON SUCCESSO ==="
   else
       log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
+      cat $QEMU_LOG_STDOUTERR_PATHFILE
   fi
   exit $exit_code
 fi

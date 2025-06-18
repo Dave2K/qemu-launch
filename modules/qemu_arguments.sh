@@ -23,27 +23,49 @@ prepare_qemu_arguments() {
         -machine "$VM_MACHINE_FEATURES"
         -cpu "$cpu_args"
         -smp "$VM_SMP_ARGUMENTS"
-        -m "$VM_MEMORY_ALLOCATED"
-                
-        -device qemu-xhci,id=$XHCI_QEMU_USB_ID
-        -device nec-usb-xhci,id=$XHCI_NEC_USB_ID
+        -m "$VM_MEMORY_ALLOCATED"    
         -rtc base=localtime,clock=host
-        -k it
-        
         -pidfile "$QEMU_PID_PATHFILE"
-        -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
-        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
-        
-        -spice $SPICE_PARAMS
-
-        -usb
     )
 
+    if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" != "true" ]]; then
+        qemu_arguments_ref+=(
+            -device virtio-balloon-pci,id=balloon0
+        )
+        log_debug "aggiunto virtio-balloon-pci"
+    fi
+    
+    # disabilita suspend hibernity
+    qemu_arguments_ref+=(
+        -global ICH9-LPC.disable_s3=1
+        -global ICH9-LPC.disable_s4=1
+    )
+    # seleziono tastiera italiana
+    qemu_arguments_ref+=(
+        -k it
+    )
+    # abilito SPICE
+    qemu_arguments_ref+=(
+        -spice $SPICE_PARAMS
+    )
+
+    # aggiungo controller USB
+    qemu_arguments_ref+=(
+        -usb
+        -device qemu-xhci,id=$XHCI_QEMU_USB_ID
+        -device nec-usb-xhci,id=$XHCI_NEC_USB_ID
+    )
+    # abilito servizi di cominucazione QEMU
+    qemu_arguments_ref+=(
+        -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
+        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait        
+    )
+
+    # aggiungo il resto
     local qemu_builders=(
         build_qemu_usb_args
         build_qemu_input_args
-        build_qemu_controller_args
-        build_qemu_storage_args
+        build_qemu_device_args
         build_qemu_graphic_args
         build_qemu_network_args
         build_qemu_audio_args
@@ -55,14 +77,9 @@ prepare_qemu_arguments() {
     for builder in "${qemu_builders[@]}"; do
         add_qemu_args_by_builder "$builder" qemu_arguments_ref
     done
-    if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" != "true" ]]; then
-        qemu_arguments_ref+=(
-            -device virtio-balloon-pci,id=balloon0
-        )
-        log_debug "aggiunto virtio-balloon-pci"
-    fi
 
-    [ "$QEMU_BOOT_MENU" = "true" ] && qemu_arguments_ref+=( -boot menu=on)
+    # extra
+    [ "$QEMU_BOOT_MENU_TIMEOUT" = "true" ] && qemu_arguments_ref+=( -boot menu=on )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
     [ "$QEMU_WINDOW" = "true" ] && qemu_arguments_ref+=( -display gtk,gl=on,show-cursor=on)

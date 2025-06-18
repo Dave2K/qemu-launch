@@ -96,27 +96,25 @@ function show_vm_info() {
     log_operation "=== CONFIGURAZIONE FINALE ==="
     log_info "Nome VM: $VM_NAME"
     log_info "Platform; $VM_PLATFORM" 
-    log_info "CPU: $VM_SMP_CORES core, $VM_SMP_THREADS thread, $VM_SMP_SOCKETS socket"
-    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then  
+    log_info "vCPUs: $(get_total_vcpus), $VM_SMP_CORES core, $VM_SMP_THREADS thread, $VM_SMP_SOCKETS socket"
+
+    local mem_kb_allocated=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
+    local mem_mb_allocated=$(kb_to_mb "$mem_kb_allocated")
+    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
         log_info "HUGEPAGES_ALLOCATION_SUCCESS=$HUGEPAGES_ALLOCATION_SUCCESS"
         if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then
             local mem_kb_request=$(convert_to_kb "$VM_MEMORY_REQUEST")
             local mem_mb_request=$(kb_to_mb "$mem_kb_request")
             log_info "Memoria richiesta: $mem_mb_request Mb"        
-            local mem_kb_allocated=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
-            local mem_mb_allocated=$(kb_to_mb "$mem_kb_allocated")
             local percent_allocated=$(echo "scale=2; 100 * $mem_kb_allocated / $mem_kb_request" | bc)
             log_info "Memoria allocata $percent_allocated%: $mem_mb_allocated Mb ($HUGEPAGES_PAGES_ALLOCATED pagine da $HUGEPAGES_PAGE_SIZE_KB kb)"
         else
-            local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
-            local mem_mb=$(kb_to_mb "$mem_kb")
-            log_info "Memoria allocata: $mem_mb Mb"
+            log_info "Memoria allocata: $mem_mb_allocated Mb"
         fi
     else
-        local mem_kb=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
-        local mem_mb=$(kb_to_mb "$mem_kb")
-        log_info "Memoria allocata: $mem_mb Mb"
+        log_info "Memoria allocata: $mem_mb_allocated Mb"
     fi
+    
     log_info "SWTPM_ENABLED: $SWTPM_ENABLED"
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
     log_info "VM_HAS_VIRTIO: $VM_HAS_VIRTIO"
@@ -181,4 +179,12 @@ kb_to_mb() {
 kb_to_gb() {
     local kb="$1"
     echo $((kb / 1024 / 1024))
+}
+
+# uso: total_vcpus=$(get_total_vcpus)
+get_total_vcpus() {
+  local cores="${VM_SMP_CORES:-1}"
+  local threads="${VM_SMP_THREADS:-1}"
+  local sockets="${VM_SMP_SOCKETS:-1}"
+  echo $(( cores * threads * sockets ))
 }

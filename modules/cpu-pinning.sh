@@ -9,7 +9,8 @@ build_qemu_cpu-pinning_args() {
         return 0
     fi
 
-    local total_vcpus=$(( VM_SMP_CORES * VM_SMP_THREADS * VM_SMP_SOCKETS ))
+    # local total_vcpus=$(( VM_SMP_CORES * VM_SMP_THREADS * VM_SMP_SOCKETS ))
+    local total_vcpus=$(get_total_vcpus)
 
     if [[ "$VM_CPU_PINNING_MODE" == "auto" ]]; then
         if ! generate_auto_cpu-pinning_map "$total_vcpus" CPU_PINNING_MAP; then

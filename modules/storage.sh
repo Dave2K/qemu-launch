@@ -1,49 +1,80 @@
-# File: modules/storage.sh
+#!/bin/bash
+# Gestione avanzata storage QEMU con validazione dinamica
 
-VALID_STORAGE_PARAMS=("type" "file" "format" "cache" "aio" "discard" "detect-zeroes" 
-                      "enabled" "readonly" "driver" "iothread" "queues" "controller" 
-                      "native" "order" "id")
+declare -A used_sata_ports=()
 
-# Funzione per analizzare i parametri
+# Trova prossima porta SATA disponibile
+get_next_available_port() {
+    local profile=$1
+    for ((port=0; port<6; port++)); do
+        local port_key="${profile}_${port}"
+        [[ ! -v used_sata_ports["$port_key"] ]] && {
+            used_sata_ports["$port_key"]=1
+            echo $port
+            return
+        }
+    done
+    die "Nessuna porta SATA disponibile per: $profile"
+}
+
+# Analizza stringa parametri in array associativo
 parse_params() {
-    local -n _out=$1
+    local -n out_ref=$1
     local params_str=$2
     for param in $params_str; do
         if [[ "$param" == *=* ]]; then
             IFS='=' read -r k v <<< "$param"
-            _out["$k"]="$v"
+            out_ref["$k"]="$v"
         else
-            _out["$param"]="on"
+            out_ref["$param"]="on"
         fi
     done
 }
 
-# Funzione per ottenere parametri con fallback
+# Risolve valori dinamici {custom}
+resolve_dynamic_value() {
+    local value="$1"
+    local type="$2"
+    local param="$3"
+    
+    if [[ "$value" =~ ^{([a-z]+)}$ ]]; then
+        local special_type="${BASH_REMATCH[1]}"
+        local dynamic_key="_dynamic/$type/$param/$special_type"
+        
+        [[ -v VM_STORAGE_TYPE_DEFAULTS["$dynamic_key"] ]] || 
+            die "Valore dinamico {$special_type} non definito per $type/$param"
+        
+        local expr_str="${VM_STORAGE_TYPE_DEFAULTS[$dynamic_key]}"
+        [[ "$expr_str" == *"VM_"* ]] && {
+            result=$(eval "echo \$(( $expr_str ))")
+            echo "$result"
+        } || echo "$expr_str"
+    else
+        echo "$value"
+    fi
+}
+
+# Ottiene parametro con gerarchia di fallback
 get_storage_param() {
-    local -n _params=$1
+    local -n params_ref=$1
     local param=$2
     local type=${3:-}
+    local profile=${4:-"default"}
     
-    # 1. Valore specifico del dispositivo
-    [[ -v _params["$param"] ]] && {
-        echo "${_params[$param]}"
-        return
-    }
+    # Cerca in ordine: dispositivo -> profilo tipo -> default tipo
+    [[ -v params_ref["$param"] ]] && { echo "${params_ref["$param"]}"; return; }
     
-    # 2. Default per tipo dispositivo
-    [[ -n "$type" ]] && {
-        local type_param="$type/$param"
-        [[ -v VM_STORAGE_TYPE_DEFAULTS["$type_param"] ]] && {
-            echo "${VM_STORAGE_TYPE_DEFAULTS[$type_param]}"
+    local keys=(
+        "$type/$profile/$param"
+        "$type/default/$param"
+    )
+    
+    for key in "${keys[@]}"; do
+        [[ -v VM_STORAGE_TYPE_DEFAULTS["$key"] ]] && {
+            echo "${VM_STORAGE_TYPE_DEFAULTS["$key"]}"
             return
         }
-    }
-    
-    # 3. Default globale
-    [[ -v VM_STORAGE_TYPE_DEFAULTS["$param"] ]] && {
-        echo "${VM_STORAGE_TYPE_DEFAULTS[$param]}"
-        return
-    }
+    done
     
     echo ""
 }
@@ -62,202 +93,135 @@ get_ordered_keys() {
     done < <(for key in "${!orders[@]}"; do echo "${orders[$key]}:$key"; done | sort -n)
 }
 
-# Controlla se un file è bloccato
+# Verifica se file è bloccato da processi
 check_file_lock() {
     local file=$1
-    if command -v lsof >/dev/null; then
-        # Ignora i file system speciali (come fuse.portal)
-        if ! [[ "$file" =~ ^/run/user/[0-9]+/doc ]]; then
-            if sudo lsof "$file" >/dev/null 2>&1; then
-                die "File bloccato: $file (lsof)"
-            fi
-        fi
-    fi
-    
-    if command -v fuser >/dev/null; then
-        if sudo fuser "$file" >/dev/null 2>&1; then
-            die "File bloccato: $file (fuser)"
-        fi
-    fi
+    command -v lsof >/dev/null && sudo lsof "$file" >/dev/null 2>&1 && 
+        die "File bloccato: $file (lsof)"
+    command -v fuser >/dev/null && sudo fuser "$file" >/dev/null 2>&1 && 
+        die "File bloccato: $file (fuser)"
 }
 
-# Imposta i permessi del file
+# Imposta permessi file corretti
 set_file_permissions() {
     local file=$1
     local readonly=$2
-    if [[ "$readonly" == "true" ]]; then
-        if [[ ! -r "$file" ]]; then
-            sudo chmod a+r "$file" || die "chmod fallito su $file"
-            log_debug "Impostato file: $file in sola lettura"
-        fi
-    else
-        if [[ ! -r "$file" ]]; then
-            sudo chmod u+r "$file" || die "chmod u+r fallito su $file"
-            log_debug "Impostato file: $file anche in lettura"
-        fi
-        if [[ ! -w "$file" ]]; then
-            sudo chmod u+w "$file" || die "chmod u+w fallito su $file"
-            log_debug "Impostato file: $file anche in scrittura"
-        fi
-    fi
+    [[ "$readonly" == "true" ]] && {
+        [[ -r "$file" ]] || sudo chmod a+r "$file" || die "chmod fallito su $file"
+    } || {
+        [[ -r "$file" ]] || sudo chmod u+r "$file" || die "chmod u+r fallito"
+        [[ -w "$file" ]] || sudo chmod u+w "$file" || die "chmod u+w fallito"
+    }
 }
 
-# Prepara dispositivi finali
-prepare_storage_arguments() {
-    log_debug "Validazione configurazione storage ..."
+# Configura dispositivo block generico
+setup_block_device() {
+    local -n p_ref=$1
+    local -n a_ref=$2
     
-    # Validazione tipi supportati
-    for key in "${!VM_STORAGE_DEVICES[@]}"; do
-        declare -A tmp_params
-        parse_params tmp_params "${VM_STORAGE_DEVICES[$key]}"
-        local type=${tmp_params["type"]}
+    local type=${p_ref["type"]}
+    local file=${p_ref["file"]}
+    local id=${p_ref["id"]}
+    
+    # Parametri con fallback
+    local format=$(get_storage_param p_ref "format" "$type")
+    local cache=$(get_storage_param p_ref "cache" "$type")
+    local aio=$(get_storage_param p_ref "aio" "$type")
+    local discard=$(get_storage_param p_ref "discard" "$type")
+    local detect_zeroes=$(get_storage_param p_ref "detect-zeroes" "$type")
+    local readonly_value=$(get_storage_param p_ref "readonly" "$type")
+    local readonly_opt=$([[ "$readonly_value" == "true" ]] && echo ",readonly=on")
+    
+    # Costruisci opzioni avanzate
+    local advanced_opts=""
+    [[ -n "$cache" ]] && advanced_opts+=",cache=$cache"
+    [[ -n "$aio" ]] && advanced_opts+=",aio=$aio"
+    [[ -n "$discard" ]] && advanced_opts+=",discard=$discard"
+    [[ -n "$detect_zeroes" ]] && advanced_opts+=",detect-zeroes=$detect_zeroes"
+    
+    a_ref+=("-drive" "file=$file,if=none,format=$format,id=$id$readonly_opt$advanced_opts")
+}
 
-        if [[ -z "${VM_STORAGE_TYPE_DEFAULTS["$type/driver"]+set}" ]]; then
-            valid_types=()
-            for k in "${!VM_STORAGE_TYPE_DEFAULTS[@]}"; do
-                [[ "$k" == */driver ]] && valid_types+=("${k%%/driver}")
-            done
-            die "Tipo dispositivo non supportato: '$type'. Tipi validi: ${valid_types[*]}"
-        fi
-    done
-    log_debug "Tipi dispositivo validi"
+# Configura dispositivi speciali (OVMF/CDROM)
+setup_special_device() {
+    local -n p_ref=$1
+    local -n a_ref=$2
+    
+    local type=${p_ref["type"]}
+    local file=${p_ref["file"]}
+    local readonly_value=${p_ref["readonly"]:-"false"}
+    local readonly_opt=$([[ "$readonly_value" == "true" ]] && echo ",readonly=on")
+    
+    case "$type" in
+        ovmf-vars|ovmf-code)
+            a_ref+=("-drive" "file=$file,format=raw,if=pflash$readonly_opt")
+            ;;
+        cdrom)
+            a_ref+=("-drive" "file=$file,media=cdrom,readonly=on")
+            ;;
+    esac
+}
 
-    log_debug "Elaborazione dispositivi ..."
+# Prepara dispositivi storage finali
+prepare_storage_arguments() {
     VM_STORAGE_FINAL=()
     VM_STORAGE_FINAL_KEYS=()
     local device_counter=0
+    
     while read -r key; do
-        local -A params=()
+        declare -A params
         parse_params params "${VM_STORAGE_DEVICES[$key]}"
         local type=${params["type"]}
-
-        # DEBUG
-        log_debug "--- Dispositivo: $key ---"
-        log_debug "Parametri RAW: ${VM_STORAGE_DEVICES[$key]}"
+        local profile=${params["profile"]:-"default"}
+        local enabled_value=$(get_storage_param params "enabled" "$type" "$profile")
         
-        # verifica se il dispositivo è abilitato
-        local enabled_value=""
-        if [[ -v params["enabled"] ]]; then
-            enabled_value="${params["enabled"]}"
-        else
-            enabled_value="${VM_STORAGE_TYPE_DEFAULTS[$type/enabled]}"
-        fi
-        if [[ "$enabled_value" != "true" ]]; then
-            log_debug "Dispositivo $key disabilitato"
-            continue
-        fi
-
-        # Integrazione dei parametri, di default solo se non definiti
-        for default_key in "${!VM_STORAGE_TYPE_DEFAULTS[@]}"; do
-            if [[ "$default_key" == "$type/"* ]]; then
-                local param="${default_key#*/}"
-                if [[ ! -v params["$param"] ]]; then
-                    params["$param"]="${VM_STORAGE_TYPE_DEFAULTS[$default_key]}"
-                    log_debug "Impostato (default) $param=${params[$param]}"
-                else
-                    log_debug "Parametro $param già impostato: ${params[$param]}"
-                fi
-            fi
+        [[ "$enabled_value" != "true" ]] && continue
+        
+        # Risolvi valori dinamici
+        for p in "${!params[@]}"; do
+            [[ "${params[$p]}" =~ {.*} ]] && 
+                params[$p]=$(resolve_dynamic_value "${params[$p]}" "$type" "$p")
         done
-
-        # controllo esistenza file
+        
         local pathfile=${params["file"]}
-        if [[ ! -e "$pathfile" ]]; then
-            die "File non trovato: $pathfile"
-        fi
-
-        # Lock se RW
-        local readonly=${params["readonly"]}
-        if [[ "${readonly,,}" != "true" ]]; then
-            check_file_lock "$pathfile" || die
-        fi
-
-        # Permessi
+        [[ -e "$pathfile" ]] || die "File non trovato: $pathfile"
+        
+        local readonly=${params["readonly"]:-"false"}
+        [[ "$readonly" != "true" ]] && check_file_lock "$pathfile"
         set_file_permissions "$pathfile" "$readonly"
-
+        
         device_counter=$((device_counter + 1))
-        local id_formatted="$(printf "%02d" "$device_counter")"
+        local id_formatted=$(printf "%02d" "$device_counter")
         local unique_key="$id_formatted/${params["type"]}/${key}"
-        params["id"]="${params["type"]}_${id_formatted}" 
-        # Aggiungi dispositivo finale
+        params["id"]="${params["type"]}_${id_formatted}"
+        
+        # Salva parametri finali
         local param_str=""
         for k in "${!params[@]}"; do
             param_str+="$k=${params[$k]} "
         done
         VM_STORAGE_FINAL["$unique_key"]="${param_str%% }"
         VM_STORAGE_FINAL_KEYS+=("$unique_key")
-
-        log_debug "Dispositivo abilitato: $key"
     done < <(get_ordered_keys)
-
-    log_debug "Dispositivi configurati:"
-    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
-        local -A params=()
-        parse_params params "${VM_STORAGE_FINAL[$key]}"
-        log_debug "  $key: type=${params["type"]}, file=${params["file"]}"
-
-        # DEBUG: mostra tutti i parametri
-        for param_key in "${!params[@]}"; do
-            log_debug "    $param_key=${params[$param_key]}"
-        done
-    done
-
-    log_debug "Configurazione storage completata"
 }
 
-
-# Costruisci argomenti QEMU per storage (solo i drive)
+# Costruisci argomenti QEMU per storage
 build_qemu_storage_args() {
     local -n args_ref=$1
     args_ref=()
     
-    log_debug "Generazione argomenti storage per ${#VM_STORAGE_FINAL_KEYS[@]} dispositivi"
-    
     for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
         declare -A params
         parse_params params "${VM_STORAGE_FINAL[$key]}"
-        
         local type=${params["type"]}
-        local file=${params["file"]}
-        local id=${params["id"]}
-        local format=${params["format"]:-raw}
-        local readonly=${params["readonly"]}
         
-        # Gestione readonly (QEMU usa "on" o "off")
-        local readonly_opt=""
-        [[ "${readonly,,}" == "true" ]] && readonly_opt=",readonly=on"
-        
-        # Genera solo parametri drive base
         case "$type" in
-            ovmf-vars | ovmf-code)
-                args_ref+=("-drive" "file=$file,format=raw,if=pflash$readonly_opt")
+            scsi|sata|nvme|virtio|ide)
+                setup_block_device params args_ref
                 ;;
-            cdrom)
-                args_ref+=("-drive" "file=$file,media=cdrom,readonly=on")
-                ;;
-            *)
-                # Per gli altri tipi creiamo un drive if=none
-                args_ref+=("-drive" "file=$file,if=none,format=$format,id=$id$readonly_opt")
+            ovmf-vars|ovmf-code|cdrom)
+                setup_special_device params args_ref
                 ;;
         esac
-        log_debug "Drive $type: file=$file, id=$id"
-    done
-}
-
-# Verifica validità parametri
-validate_storage_params() {
-    local -n _device_params=$1
-    for param in "${!_device_params[@]}"; do
-        if ! printf '%s\n' "${VALID_STORAGE_PARAMS[@]}" | grep -qx "$param"; then
-            die "Parametro non valido: '$param'. Valori accettati: ${VALID_STORAGE_PARAMS[*]}"
-        fi
-        
-        # Validazione valori booleani
-        if [[ "$param" == "enabled" || "$param" == "readonly" || "$param" == "iothread" ]]; then
-            local value="${_device_params[$param],,}"
-            if [[ "$value" != "true" && "$value" != "false" ]]; then
-                die "Valore non valido per '$param': ${_device_params[$param]}. Deve essere 'true' o 'false'."
-            fi
-        fi
     done
 }

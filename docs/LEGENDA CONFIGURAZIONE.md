@@ -68,7 +68,7 @@ VM_GRAPHIC_DEVICE="virtio-vga"
 SPICE_PORT=5900
 
 # Per abilitare il boot menu:
-QEMU_BOOT_MENU=true
+QEMU_BOOT_MENU_TIMEOUT=true
 
 # Per disabilitare completamente la grafica:
 VM_DISPLAY_MODE="none"
