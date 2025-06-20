@@ -222,14 +222,26 @@ build_qemu_device_args() {
 
             if [[ -z "${controller_map[$controller_key]:-}" ]]; then
                 log_debug "  Creazione controller key: $controller_key"
+                
+                # Genera ID basato su VM_CONTROLLER_BASE_IDS
+                local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
+                [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
+                local controller_id="${base_id}_${device_profile}"
+                
+                # Imposta l'ID nel dispositivo
+                register_device_param "$index" "$device_type" "$device_profile" "id" "$controller_id"
+                log_debug "  Generato ID controller: $controller_id"
+
+                # Crea il controller
                 case "$device_type" in
                     $DEVICE_TYPE_SCSI_NAME) scsi_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_SATA_NAME) sata_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_NVME_NAME) nvme_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_VIRTIO_NAME) virtio_create_controller "$index" args_ref ;;
                 esac
-                controller_map["$controller_key"]=$(get_device_param "$index" "id")
-                log_debug "  ID controller: ${controller_map[$controller_key]}"
+                
+                controller_map["$controller_key"]="$controller_id"
+                set_controller_id "$device_type" "$device_profile" "$controller_id"
             else
                 log_debug "  Controller $controller_key già creato"
             fi
@@ -269,6 +281,7 @@ build_qemu_device_args() {
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
     done
 
+    log_debug ""
     log_debug "Dispositivi collegati: $(get_device_count)"
     for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
         local count

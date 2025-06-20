@@ -1,10 +1,6 @@
 #!/bin/bash
 # File: modules/vm_config.sh
 
-# ========================================================================================
-# FUNZIONI HELPER PER ACCESSO A VM_CONFIG
-# ========================================================================================
-
 # Imposta un valore in VM_CONFIG con chiave formattata
 set_vm_config() {
     local key="$1"
@@ -120,5 +116,13 @@ get_device_count_by_type() {
 }
 
 
+get_controller_base_id() {
+    local type=$1
+    echo "${VM_CONTROLLER_BASE_IDS[$type]-}"
+}
 
+set_controller_base_id() {
+    local type=$1 id=$2
+    VM_CONTROLLER_BASE_IDS["$type"]="$id"
+}
 
