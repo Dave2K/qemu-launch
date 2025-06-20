@@ -84,6 +84,7 @@ _log() {
 }
 
 log_operation() { _log "operation" "${1:-}"; }
+log_trace()     { _log "trace" "    ${1:-}"; }
 log_debug()     { _log "debug" "    ${1:-}"; }
 log_info()      { _log "info" "     ${1:-}"; }
 log_warn()      { _log "warn" "     ${1:-}"; }

@@ -2,7 +2,7 @@
 
 # Verifica ambiente di lavoro
 check_environment() {
-    log_debug "Verifica ambiente e permessi ..."
+    log_operation "Verifica ambiente e permessi ..."
 
     log_debug " > Directory di lavoro: $WORKSPACE_PATH"
     if [[ ! -d "$WORKSPACE_PATH" ]]; then
@@ -27,7 +27,7 @@ check_environment() {
     fi
     log_debug "Verificato gruppo kvm: utente nel gruppo"
     
-    log_debug "Completata verifica ambiente e permessi"
+    log_success "Completata verifica ambiente e permessi"
 }
 
 # Pulizia finale

@@ -14,7 +14,7 @@ add_qemu_args_by_builder() {
 prepare_qemu_arguments() {
     local -n qemu_arguments_ref=$1
 
-    log_debug "Preparazione argomenti QEMU ..."
+    log_operation "Preparazione argomenti QEMU ..."
 
     local cpu_args="$VM_CPU_FEATURES"
     [[ -n "$HYPERV_FEATURES" ]] && cpu_args+=",$HYPERV_FEATURES"
@@ -80,6 +80,6 @@ prepare_qemu_arguments() {
     [ "$DISPLAY_SPICEAPP" = "true" ] && qemu_arguments_ref+=( -display spice-app)
     [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
 
-    log_debug "Preparazione argomenti QEMU completata" 
+    log_success "Preparazione argomenti QEMU completata" 
 }
 
