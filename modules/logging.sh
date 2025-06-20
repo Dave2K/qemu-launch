@@ -35,13 +35,34 @@ _log() {
     local log_msg="[$level] $message"
 
     # Filtra per livello di log
+    # case $SCRIPT_LOG_LEVEL in
+    #     debug) ;;
+    #     info) [[ "$level" == "debug" ]] && return ;;
+    #     warn) [[ "$level" == "debug" || "$level" == "info" ]] && return ;;
+    #     error) [[ "$level" != "error" ]] && return ;;
+    # esac
+    # Filtra per livello di log
     case $SCRIPT_LOG_LEVEL in
-        debug) ;;
-        info) [[ "$level" == "debug" ]] && return ;;
-        warn) [[ "$level" == "debug" || "$level" == "info" ]] && return ;;
+        trace) ;;  # mostra tutto
+        debug) [[ "$level" == "trace" ]] && return ;;
+        info)  [[ "$level" == "trace" || "$level" == "debug" ]] && return ;;
+        warn)  [[ "$level" =~ ^(trace|debug|info)$ ]] && return ;;
         error) [[ "$level" != "error" ]] && return ;;
     esac
 
+
+    # # Output su console
+    # if [[ "$SCRIPT_LOG_TO_CONSOLE" == true ]]; then
+    #     case $level in
+    #         debug) echo -e "\033[0;34m${log_msg}\033[0m" ;;
+    #         info) echo -e "\033[0;32m${log_msg}\033[0m" ;;
+    #         operation) echo -e "\033[0;36m${log_msg}\033[0m" ;;
+    #         warn) echo -e "\033[0;33m${log_msg}\033[0m" >&2 ;;
+    #         error) echo -e "\033[0;31m${log_msg}\033[0m" >&2 ;;
+    #         success) echo -e "\033[0;32m${log_msg}\033[0m" ;;
+    #         *) echo "$log_msg" ;;
+    #     esac
+    # fi
     # Output su console
     if [[ "$SCRIPT_LOG_TO_CONSOLE" == true ]]; then
         case $level in
@@ -54,6 +75,7 @@ _log() {
             *) echo "$log_msg" ;;
         esac
     fi
+
 
     # Scrittura su file
     if [[ "$SCRIPT_LOG_ENABLED" == true && -n "$SCRIPT_LOG_PATHFILE" ]]; then

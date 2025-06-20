@@ -1,7 +1,7 @@
 #!/bin/bash
 # File: modules/device_manager.sh
 # Sistema avanzato di gestione dispositivi con struttura dati gerarchica
-# Utilizza VM_CONFIG per memorizzare i parametri con chiavi nel formato: index|type|profile|param
+# Utilizza VM_CONFIG per memorizzare i parametri con chiavi nel formato: index::type::profile::param
 
 # Carica i moduli per la gestione specifica dei dispositivi
 load_device_modules() {
@@ -14,51 +14,103 @@ load_device_modules() {
     done
 }
 
-# Funzioni di accesso alla configurazione globale
+# ========================================================================================
+# FUNZIONI HELPER PER ACCESSO A VM_CONFIG
+# ========================================================================================
+
+# Imposta un valore in VM_CONFIG con chiave formattata
+set_vm_config() {
+    local key="$1"
+    local value="$2"
+    VM_CONFIG["$key"]="$value"
+}
+
+# Recupera un valore da VM_CONFIG
+get_vm_config() {
+    local key="$1"
+    echo "${VM_CONFIG[$key]-}"
+}
+
+# Recupera il conteggio globale dei dispositivi
 get_global_device_count() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    echo "${VM_CONFIG["${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT"]:-0}"
+    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" | default 0
 }
 
+# Imposta il conteggio globale dei dispositivi
 set_global_device_count() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    local count=$1
-    VM_CONFIG["${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT"]=$count
+    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" "$1"
 }
 
+# Recupera il conteggio per tipo dispositivo
 get_device_type_count() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
     local type=$1
-    echo "${VM_CONFIG["${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type"]:-0}"
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" | default 0
 }
 
+# Imposta il conteggio per tipo dispositivo
 set_device_type_count() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
     local type=$1
     local count=$2
-    VM_CONFIG["${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type"]=$count
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" "$count"
 }
 
+# Recupera l'ID controller
 get_controller_id() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
     local type=$1 profile=$2
-    local key="$type${cs}$profile"
-    echo "${VM_CONFIG["${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}$key"]}"
-}
-
-set_controller_id() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    local type=$1 profile=$2 id=$3
-    local key="$type${cs}$profile"
-    VM_CONFIG["${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}$key"]="$id"
-    log_debug "Controller registrato: $key -> $id"
+    get_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
 }
+
+# Imposta l'ID controller
+set_controller_id() {
+    local type=$1 profile=$2 id=$3
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}" "$id"
+    log_debug "Controller registrato: ${type}::${profile} -> $id"
+}
+
+# Recupera il tipo dispositivo per indice
+get_device_type() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${index}${cs}type"
+}
+
+# Imposta il tipo dispositivo per indice
+set_device_type() {
+    local index=$1 device_type=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${index}${cs}type" "$device_type"
+}
+
+# Recupera il profilo dispositivo per indice
+get_device_profile() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${index}${cs}profile"
+}
+
+# Imposta il profilo dispositivo per indice
+set_device_profile() {
+    local index=$1 profile=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${index}${cs}profile" "$profile"
+}
+
+# Funzione di default per valori mancanti
+default() {
+    local default_value="$1"
+    read -r input
+    [[ -n "$input" ]] && echo "$input" || echo "$default_value"
+}
+
+# ========================================================================================
+# FUNZIONI CORE
+# ========================================================================================
 
 # Verifica se un valore è presente in un array
 array_contains() {
@@ -71,25 +123,12 @@ array_contains() {
     return 1
 }
 
-get_device_type() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    local index=$1
-    echo "${VM_CONFIG["$index|type"]}"
-}
-
-get_device_profile() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    local index=$1
-    echo "${VM_CONFIG["$index|profile"]}"
-}
-
 # Restituisce il numero totale di dispositivi configurati
 get_device_count() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
     local count=0
     for key in "${!VM_CONFIG[@]}"; do
-        if [[ "$key" =~ ^[1-9][0-9]*\| ]]; then
+        if [[ "$key" =~ ^[1-9][0-9]*"$cs" ]]; then
             ((count++))
         fi
     done
@@ -98,20 +137,18 @@ get_device_count() {
 
 # Registra un parametro nella configurazione globale
 register_device_param() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
     local index=$1 type=$2 profile=$3 param=$4 value=$5
-    local key="$index|$type|$profile|$param"
-    VM_CONFIG["$key"]="$value"
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local key="${index}${cs}${type}${cs}${profile}${cs}${param}"
+    set_vm_config "$key" "$value"
     log_debug "Registrato parametro: $key = $value"
 }
 
 # Registra i valori di default globali per questo tipo dispositivo
 register_global_defaults() {
+    local index=$1 device_type=$2 profile=$3
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-    local index=$1 device_type=$2 profile=$3    
-    # Per ogni parametro supportato, registra il valore di default globale
+    
     for param in "${VM_DEVICES_PARAMS_SUPPORTED[@]}"; do
         local default_key="$device_type/$DEVICE_PROFILE_TYPE_DEFAULT_NAME/$param"
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$default_key"] ]]; then
@@ -124,10 +161,9 @@ register_global_defaults() {
 
 # Registra i valori di default per il profilo specifico
 register_profile_defaults() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-
     local index=$1 device_type=$2 profile=$3
-    # Per ogni parametro supportato, registra il valore di default per il profilo
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    
     for param in "${VM_DEVICES_PARAMS_SUPPORTED[@]}"; do
         local profile_key="$device_type/$profile/$param"
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
@@ -142,6 +178,7 @@ register_profile_defaults() {
 parse_and_register_device() {
     local params_str=$1
     local index=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
     
     log_debug "Analisi e registrazione dispositivo #$index"
 
@@ -184,13 +221,13 @@ parse_and_register_device() {
 
     # Validazione parametro 'type' obbligatorio
     [[ -z "$device_type" ]] && die "Dispositivo #$index: parametro 'type' mancante"
-    VM_CONFIG["$index|type"]="$device_type"
+    set_device_type "$index" "$device_type"
 
     # Validazione profilo
     if ! array_contains "$device_profile" "${VM_DEVICES_PROFILES_SUPPORTED[@]}"; then
         die "Dispositivo #$index: profilo '$device_profile' non supportato"
     fi
-    VM_CONFIG["$index|profile"]="$device_profile"
+    set_device_profile "$index" "$device_profile"
 
     # Validazione tipo dispositivo
     if ! array_contains "$device_type" "${VM_DEVICES_TYPES_SUPPORTED[@]}"; then
@@ -213,13 +250,10 @@ parse_and_register_device() {
     fi
 
     # Registra tutti i parametri con la corretta gerarchia
-    # 1. Prima registra i valori di default globali per questo tipo dispositivo
     register_global_defaults "$index" "$device_type" "$device_profile"
-    
-    # 2. Poi registra i valori di default per il profilo specifico
     register_profile_defaults "$index" "$device_type" "$device_profile"
     
-    # 3. Infine registra i parametri specifici del dispositivo (override finale)
+    # Registra parametri specifici del dispositivo
     for param in "${params[@]}"; do
         if [[ "$param" == *=* ]]; then
             local key="${param%%=*}"
@@ -238,31 +272,27 @@ parse_and_register_device() {
 # Ottieni il valore di un parametro con gerarchia di fallback
 get_device_param() {
     local index=$1 param=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
     
     # Ottieni tipo e profilo
     local device_type=$(get_device_type "$index")
     local device_profile=$(get_device_profile "$index")
     
-    # 1. Cerca parametro specifico del dispositivo (massima priorità)
-    local specific_key="$index|$device_type|$device_profile|$param"
-    if [[ -v VM_CONFIG["$specific_key"] ]]; then
-        echo "${VM_CONFIG["$specific_key"]}"
-        return 0
-    fi
+    # Cerca in ordine di priorità:
+    # 1. Parametro specifico del dispositivo
+    local specific_key="${index}${cs}${device_type}${cs}${device_profile}${cs}${param}"
+    local value=$(get_vm_config "$specific_key")
+    [[ -n "$value" ]] && { echo "$value"; return; }
     
-    # 2. Cerca default per profilo specifico
-    local profile_key="$device_type/$device_profile/$param"
-    if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
-        echo "${VM_DEVICE_TYPE_DEFAULTS["$profile_key"]}"
-        return 0
-    fi
+    # 2. Default per profilo specifico
+    local profile_key="${device_type}/${device_profile}/${param}"
+    value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]-}"
+    [[ -n "$value" ]] && { echo "$value"; return; }
     
-    # 3. Cerca default globale per tipo dispositivo
-    local default_key="$device_type/$DEVICE_PROFILE_TYPE_DEFAULT_NAME/$param"
-    if [[ -v VM_DEVICE_TYPE_DEFAULTS["$default_key"] ]]; then
-        echo "${VM_DEVICE_TYPE_DEFAULTS["$default_key"]}"
-        return 0
-    fi
+    # 3. Default globale per tipo dispositivo
+    local default_key="${device_type}/${DEVICE_PROFILE_TYPE_DEFAULT_NAME}/${param}"
+    value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]-}"
+    [[ -n "$value" ]] && { echo "$value"; return; }
     
     die "Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
 }
@@ -292,7 +322,6 @@ build_qemu_device_args() {
     
     # Fase 2: Creazione controller
     log_debug "🔧 FASE 2: Creazione controller"
-    # Mappa per tracciare i controller creati
     declare -A controller_map
 
     for ((index=1; index<=device_count; index++)); do
@@ -322,15 +351,14 @@ build_qemu_device_args() {
         fi
     done
 
-    # DEBUG: Visualizzazione struttura completa ordinata per indice
+    # DEBUG: Visualizzazione struttura completa ordinata
     if [[ "$SCRIPT_LOG_LEVEL" == "debug" ]]; then
+        log_debug ""
         log_debug "=== STRUTTURA COMPLETA CONFIGURAZIONE (ordinata) ==="
-        # Ordina le chiavi numericamente per indice dispositivo
-        for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort -t'|' -k1n); do
+        for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
             log_debug "  $key = ${VM_CONFIG[$key]}"
         done
     fi
-
 
     # Fase 3: Collegamento dispositivi
     log_debug "🔌 FASE 3: Collegamento dispositivi"
