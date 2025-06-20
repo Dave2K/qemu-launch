@@ -3,7 +3,8 @@
 
 # Funzione per terminazione immediata
 die() {
-    log_error "$1"
+    REQUEST_DIE=true
+    log_error "DIE: $1"
     # Disabilita temporaneamente gli handler di trap
     # trap - EXIT INT TERM
     exit 1

@@ -95,7 +95,7 @@ function show_host_info() {
 function show_vm_info() {
     log_operation "=== CONFIGURAZIONE FINALE ==="
     log_info "Nome VM: $VM_NAME"
-    log_info "Platform; $VM_PLATFORM" 
+    log_info "Platform; $VM_OS_TYPE" 
     log_info "vCPUs: $(get_total_vcpus), $VM_SMP_CORES core, $VM_SMP_THREADS thread, $VM_SMP_SOCKETS socket"
 
     local mem_kb_allocated=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
@@ -119,12 +119,7 @@ function show_vm_info() {
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
     log_info "VM_HAS_VIRTIO: $VM_HAS_VIRTIO"
     
-    log_operation "Storage collegati ${#VM_STORAGE_FINAL_KEYS[@]} : "
-    for key in "${VM_STORAGE_FINAL_KEYS[@]}"; do
-        declare -A params
-        parse_params params "${VM_STORAGE_FINAL[$key]}"
-        log_info "  - $key: tipo:${params["type"]} file:${params["file"]}"
-    done
+    log_operation "Storage collegati $(get_device_count) : "
 
     log_operation "Utilizzo : "
     # da cocnludere per i prossimi options

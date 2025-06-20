@@ -47,6 +47,8 @@ build_qemu_device_args() {
     # Contatore per ID dispositivi (come nel tuo codice originale)
     local device_counter=0
     
+    # Validazione e creazione liste associative
+
     # Fase 1: Crea controller per ogni profilo unico
     declare -A profile_controllers
     for key in "${!VM_STORAGE_DEVICES[@]}"; do
@@ -56,14 +58,14 @@ build_qemu_device_args() {
         local profile=${params["profile"]:-"default"}
         local controller_key="${type}_${profile}"
         
-        [[ "$type" =~ ^(scsi|sata|nvme|virtio)$ ]] || continue
+        [[ "$type" =~ ^(scsi|$DEVICE_TYPE_SATA_NAME|$DEVICE_TYPE_NVME_NAME|virtio)$ ]] || continue
         [[ -v profile_controllers["$controller_key"] ]] && continue
         
         case "$type" in
-            scsi) scsi_create_controller params args_ref "$profile" ;;
-            sata) sata_create_controller params args_ref "$profile" ;;
-            nvme) nvme_create_controller params args_ref "$profile" ;;
-            virtio) virtio_create_controller params args_ref "$profile" ;;
+            $DEVICE_TYPE_SCSI_NAME) scsi_create_controller params args_ref "$profile" ;;
+            $DEVICE_TYPE_SATA_NAME) sata_create_controller params args_ref "$profile" ;;
+            $DEVICE_TYPE_NVME_NAME) nvme_create_controller params args_ref "$profile" ;;
+            $DEVICE_TYPE_VIRTO_NAME) virtio_create_controller params args_ref "$profile" ;;
         esac
         
         profile_controllers["$controller_key"]=1
@@ -84,12 +86,12 @@ build_qemu_device_args() {
         
         # Gestione specifica per tipo dispositivo
         case "$type" in
-            scsi) scsi_attach_device params args_ref "$profile" ;;
-            sata) sata_attach_device params args_ref "$profile" ;;
-            nvme) nvme_attach_device params args_ref "$profile" ;;
+            DEVICE_TYPE_SCSI_NAME) scsi_attach_device params args_ref "$profile" ;;
+            $DEVICE_TYPE_SATA_NAME) sata_attach_device params args_ref "$profile" ;;
+            $DEVICE_TYPE_NVME_NAME) nvme_attach_device params args_ref "$profile" ;;
             virtio) virtio_attach_device params args_ref ;;
             ide) ide_attach_device params args_ref ;;
-            cdrom) cdrom_attach_device params args_ref ;;
+            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device params args_ref ;;
             ovmf-code|ovmf-vars) ovmf_handler params args_ref "$profile" ;;
         esac
         

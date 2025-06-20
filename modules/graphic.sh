@@ -4,7 +4,7 @@ build_qemu_graphic_args() {
     local -n args_ref=$1
     args_ref=()
 
-    case "$VM_PLATFORM" in
+    case "$VM_OS_TYPE" in
         MACOS)
             args_ref+=(
                 -vga vmware
@@ -43,7 +43,7 @@ build_qemu_graphic_args() {
             # )
             ;;
         *)
-            die "OS $VM_PLATFORM non riconosciuto (grafica)"
+            die "OS $VM_OS_TYPE non riconosciuto (grafica)"
             ;;
     esac
 }

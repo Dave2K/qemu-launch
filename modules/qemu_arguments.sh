@@ -6,6 +6,7 @@ add_qemu_args_by_builder() {
     local -n args_ref=$2
     local temp_args=()
 
+    log_debug "Chiamo : $builder_func" 
     "$builder_func" temp_args
     args_ref+=("${temp_args[@]}")
 }
@@ -36,18 +37,11 @@ prepare_qemu_arguments() {
     fi
     
     # disabilita suspend hibernity
-    qemu_arguments_ref+=(
-        -global ICH9-LPC.disable_s3=1
-        -global ICH9-LPC.disable_s4=1
-    )
+    qemu_arguments_ref+=( -global ICH9-LPC.disable_s3=1 -global ICH9-LPC.disable_s4=1 )
     # seleziono tastiera italiana
-    qemu_arguments_ref+=(
-        -k it
-    )
+    qemu_arguments_ref+=( -k it )
     # abilito SPICE
-    qemu_arguments_ref+=(
-        -spice $SPICE_PARAMS
-    )
+    qemu_arguments_ref+=( -spice $SPICE_PARAMS )
 
     # aggiungo controller USB
     qemu_arguments_ref+=(

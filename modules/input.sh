@@ -4,12 +4,11 @@ build_qemu_input_args() {
     local -n args_ref=$1
     args_ref=()
 
-    case "$VM_PLATFORM" in
+    case "$VM_OS_TYPE" in
         WINDOWS | LINUX)
             args_ref+=(
                 -device usb-tablet,bus=$XHCI_QEMU_USB_ID.0
                 -device usb-kbd,bus=$XHCI_QEMU_USB_ID.0
-                -spice agent-mouse=on
             )
             ;;
         MACOS)
@@ -23,7 +22,7 @@ build_qemu_input_args() {
             )
             ;;
         *)
-            die "OS $VM_PLATFORM non riconosciuto (input)"
+            die "OS $VM_OS_TYPE non riconosciuto (input)"
             ;;
     esac
 }

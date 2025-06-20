@@ -124,12 +124,12 @@ setup_block_device() {
     local id=${p_ref["id"]}
     
     # Parametri con fallback
-    local format=$(get_storage_param p_ref "format" "$type")
-    local cache=$(get_storage_param p_ref "cache" "$type")
-    local aio=$(get_storage_param p_ref "aio" "$type")
+    local format=$(get_storage_param p_ref "$DEVICE_PARAM_FORMAT_NAME" "$type")
+    local cache=$(get_storage_param p_ref "$DEVICE_PARAM_CACHE_NAME" "$type")
+    local aio=$(get_storage_param p_ref "$DEVICE_PARAM_AIO_NAME" "$type")
     local discard=$(get_storage_param p_ref "discard" "$type")
     local detect_zeroes=$(get_storage_param p_ref "detect-zeroes" "$type")
-    local readonly_value=$(get_storage_param p_ref "readonly" "$type")
+    local readonly_value=$(get_storage_param p_ref "$DEVICE_PARAM_READONLY_NAME" "$type")
     local readonly_opt=$([[ "$readonly_value" == "true" ]] && echo ",readonly=on")
     
     # Costruisci opzioni avanzate
@@ -156,7 +156,7 @@ setup_special_device() {
         ovmf-vars|ovmf-code)
             a_ref+=("-drive" "file=$file,format=raw,if=pflash$readonly_opt")
             ;;
-        cdrom)
+        $DEVICE_TYPE_CDROM_NAME)
             a_ref+=("-drive" "file=$file,media=cdrom,readonly=on")
             ;;
     esac
@@ -216,10 +216,10 @@ build_qemu_storage_args() {
         local type=${params["type"]}
         
         case "$type" in
-            scsi|sata|nvme|virtio|ide)
+            DEVICE_TYPE_SCSI_NAME|sata|nvme|virtio|ide)
                 setup_block_device params args_ref
                 ;;
-            ovmf-vars|ovmf-code|cdrom)
+            ovmf-vars|ovmf-code|$DEVICE_TYPE_CDROM_NAME)
                 setup_special_device params args_ref
                 ;;
         esac

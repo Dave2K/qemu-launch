@@ -1,0 +1,26 @@
+#!/bin/bash
+# File: modules/device/ovmf-vars.sh
+# Gestione variabili OVMF
+
+ovmfvars_attach_device() {
+    local index=$1
+    local -n a_ref=$2
+    
+    log_debug "Configurazione OVMF-VARS per dispositivo #$index"
+    
+    # Ottieni parametri
+    local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
+    local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME")
+    local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
+    local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+    
+    log_debug "  Driver: $driver"
+    log_debug "  Format: $format"
+    log_debug "  File: $file"
+    log_debug "  ID: $id"
+    
+    a_ref+=(
+        "-drive"
+        "file=$file,if=pflash,format=$format,id=$id"
+    )
+}
