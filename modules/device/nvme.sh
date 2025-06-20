@@ -94,6 +94,6 @@ nvme_attach_device() {
         "-drive"
         "file=$file,if=none,format=$format,id=$id,cache=$cache,discard=$discard$advanced_options"
         "-device"
-        "nvme-ns,drive=$id,bus=$controller_id,namespace=$ns_id"  # Rimosso ".0" dal bus
+        "nvme-ns,drive=$id,bus=$controller_id,namespace=$ns_id"  
     )
 }

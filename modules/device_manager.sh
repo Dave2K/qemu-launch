@@ -207,7 +207,7 @@ get_device_param() {
     value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]-}"
     [[ -n "$value" ]] && { echo "$value"; return; }
     
-    die "Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
+    die "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
 }
 
 # Costruisce gli argomenti QEMU per tutti i dispositivi
@@ -232,7 +232,15 @@ build_qemu_device_args() {
     for ((i=0; i<device_count; i++)); do
         parse_and_register_device "${VM_DEVICES[$i]}" "$((i+1))"
     done
-    
+
+    if [[ "$SCRIPT_LOG_LEVEL" == "trace" ]]; then
+        log_trace ""
+        log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 1 (ordinata) ==="
+        for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
+            log_trace "  $key = ${VM_CONFIG[$key]}"
+        done
+    fi
+
     # Fase 2: Creazione controller
     log_debug "🔧 FASE 2: Creazione controller"
     declare -A controller_map
@@ -265,11 +273,11 @@ build_qemu_device_args() {
     done
 
     # DEBUG: Visualizzazione struttura completa ordinata
-    if [[ "$SCRIPT_LOG_LEVEL" == "debug" ]]; then
-        log_debug ""
-        log_debug "=== STRUTTURA COMPLETA CONFIGURAZIONE (ordinata) ==="
+    if [[ "$SCRIPT_LOG_LEVEL" == "trace" ]]; then
+        log_trace ""
+        log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
         for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
-            log_debug "  $key = ${VM_CONFIG[$key]}"
+            log_trace "  $key = ${VM_CONFIG[$key]}"
         done
     fi
 
@@ -300,14 +308,3 @@ build_qemu_device_args() {
     log_debug "✅ FINE costruzione argomenti dispositivi"
 }
 
-# Funzione per verificare se un file esiste
-device_file_exists() {
-    local file=$1
-    [[ -f "$file" ]] && return 0 || return 1
-}
-
-# Funzione per verificare se un file è scrivibile
-device_file_writable() {
-    local file=$1
-    [[ -w "$file" ]] && return 0 || return 1
-}

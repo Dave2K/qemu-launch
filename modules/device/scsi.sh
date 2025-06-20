@@ -1,22 +1,18 @@
-#!/bin/bash
 # File: modules/device/scsi.sh
-# Gestione controller e dispositivi SCSI
+
 
 scsi_create_controller() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Creazione controller SCSI per dispositivo #$index"
+    log_trace "Creazione controller SCSI per dispositivo #$index"
     
-    # Ottieni parametri
+    # Ottieni parametri con valori di default
     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
-    local device_profile=$(get_device_param "$index" "$DEVICE_PARAM_PROFILE_NAME")
-
-    local type=$(get_device_type "$index")
-    local profile=$(get_device_profile "$index")
+    local device_profile=$(get_device_profile "$index")
     
     # Gestione valore speciale {auto}
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
@@ -24,15 +20,15 @@ scsi_create_controller() {
         log_debug "  Auto-calcolo code SCSI: $queues"
     fi
     
-    log_debug "  Driver: $driver"
-    log_debug "  Queues: $queues"
-    log_debug "  ID: $id"
-    log_debug "  Iothread: $iothread"
+    log_trace "  Driver: $driver"
+    log_trace "  Queues: $queues"
+    log_trace "  ID: $id"
+    log_trace "  Iothread: $iothread"
     
     # Creazione iothread se necessario
     local iothread_option=""
     if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$type$profile"
+        local iothread_id="iothread_${DEVICE_TYPE_SCSI_NAME}_${device_profile}"
         a_ref+=(
             "-object" "iothread,id=$iothread_id"
         )
@@ -52,7 +48,7 @@ scsi_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Collegamento dispositivo SCSI #$index"
+    log_trace "Collegamento dispositivo SCSI #$index"
     
     # Ottieni parametri
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
@@ -60,24 +56,22 @@ scsi_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local device_profile=$(get_device_param "$index" "$DEVICE_PARAM_PROFILE_NAME")
+    local device_profile=$(get_device_profile "$index")  # MODIFICATO: usa get_device_profile
     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
     
     # Ottieni l'ID del controller dalla mappa globale
     local controller_id=$(get_controller_id "$DEVICE_TYPE_SCSI_NAME" "$device_profile")
-    if [[ -z "$controller_id" ]]; then
-        die "Controller SCSI non trovato per il profilo: $device_profile"
-    fi
+    [[ -z "$controller_id" ]] && die "Controller SCSI non trovato per: $device_profile"
     
-    log_debug "  File: $file"
-    log_debug "  Format: $format"
-    log_debug "  Cache: $cache"
-    log_debug "  Discard: $discard"
-    log_debug "  ID: $id"
-    log_debug "  Controller ID: $controller_id"
-    log_debug "  AIO: $aio"
-    log_debug "  Detect-zeroes: $detect_zeroes"
+    log_trace "  File: $file"
+    log_trace "  Format: $format"
+    log_trace "  Cache: $cache"
+    log_trace "  Discard: $discard"
+    log_trace "  ID: $id"
+    log_trace "  Controller ID: $controller_id"
+    log_trace "  AIO: $aio"
+    log_trace "  Detect-zeroes: $detect_zeroes"
     
     # Costruisci opzioni avanzate
     local advanced_options=""

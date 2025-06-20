@@ -40,7 +40,7 @@ if [ -f "$QEMU_PID_PATHFILE" ]; then
   fi
 fi
 source "${MODULES_PATH}/hugepages.sh"
-source "${MODULES_PATH}/enviroment.sh"
+source "${MODULES_PATH}/misc.sh"
 source "${MODULES_PATH}/host_info.sh"
 source "${MODULES_PATH}/sw_support.sh"
 source "${MODULES_PATH}/device_manager.sh"

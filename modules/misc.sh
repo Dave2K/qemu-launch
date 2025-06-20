@@ -68,6 +68,51 @@ function fix_kvm_perms() {
     log_success "Permessi KVM corretti"
 }
 
+# converte una stringa con G B K in kb
+convert_to_kb() {
+    local val="${1}"
+    local num unit
+    num=$(echo "$val" | grep -Eo '^[0-9]+')
+    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
+
+    case "$unit" in
+        k) echo "$num" ;;
+        m) echo $((num * 1024)) ;;
+        g) echo $((num * 1024 * 1024)) ;;
+        *) die "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G" ;;
+    esac
+}
+# converte da kb a mb
+kb_to_mb() {
+    local kb="$1"
+    echo $((kb / 1024))
+}
+# converte da kb a gb
+kb_to_gb() {
+    local kb="$1"
+    echo $((kb / 1024 / 1024))
+}
+
+# uso: total_vcpus=$(get_total_vcpus)
+get_total_vcpus() {
+  local cores="${VM_SMP_CORES:-1}"
+  local threads="${VM_SMP_THREADS:-1}"
+  local sockets="${VM_SMP_SOCKETS:-1}"
+  echo $(( cores * threads * sockets ))
+}
+
+# Funzione per verificare se un file esiste
+device_file_exists() {
+    local file=$1
+    [[ -f "$file" ]] && return 0 || return 1
+}
+
+# Funzione per verificare se un file è scrivibile
+device_file_writable() {
+    local file=$1
+    [[ -w "$file" ]] && return 0 || return 1
+}
+
 # Funzione di utilità: mostra in modo leggibile tutte le info nell'array associativo
 function show_host_info() {
     log_info "=== Informazioni Sistema Operativo ==="
@@ -149,37 +194,4 @@ format_args() {
         fi
     done
     echo
-}
-
-# converte una stringa con G B K in kb
-convert_to_kb() {
-    local val="${1}"
-    local num unit
-    num=$(echo "$val" | grep -Eo '^[0-9]+')
-    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
-
-    case "$unit" in
-        k) echo "$num" ;;
-        m) echo $((num * 1024)) ;;
-        g) echo $((num * 1024 * 1024)) ;;
-        *) die "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G" ;;
-    esac
-}
-# converte da kb a mb
-kb_to_mb() {
-    local kb="$1"
-    echo $((kb / 1024))
-}
-# converte da kb a gb
-kb_to_gb() {
-    local kb="$1"
-    echo $((kb / 1024 / 1024))
-}
-
-# uso: total_vcpus=$(get_total_vcpus)
-get_total_vcpus() {
-  local cores="${VM_SMP_CORES:-1}"
-  local threads="${VM_SMP_THREADS:-1}"
-  local sockets="${VM_SMP_SOCKETS:-1}"
-  echo $(( cores * threads * sockets ))
 }
