@@ -196,3 +196,21 @@ format_args() {
     echo
 }
 
+# Funzione di default per valori mancanti
+default() {
+    local default_value="$1"
+    read -r input
+    [[ -n "$input" ]] && echo "$input" || echo "$default_value"
+}
+
+
+# Verifica se un valore è presente in un array
+array_contains() {
+    local value="$1"
+    shift
+    local array=("$@")
+    for item in "${array[@]}"; do
+        [[ "$item" == "$value" ]] && return 0
+    done
+    return 1
+}

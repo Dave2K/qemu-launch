@@ -14,25 +14,6 @@ load_device_modules() {
     done
 }
 
-# Funzione di default per valori mancanti
-default() {
-    local default_value="$1"
-    read -r input
-    [[ -n "$input" ]] && echo "$input" || echo "$default_value"
-}
-
-
-# Verifica se un valore è presente in un array
-array_contains() {
-    local value="$1"
-    shift
-    local array=("$@")
-    for item in "${array[@]}"; do
-        [[ "$item" == "$value" ]] && return 0
-    done
-    return 1
-}
-
 # Registra un parametro nella configurazione globale
 register_device_param() {
     local index=$1 type=$2 profile=$3 param=$4 value=$5
@@ -134,13 +115,16 @@ parse_and_register_device() {
 
     # Genera ID univoco se necessario
     if [[ "$has_id" == false ]]; then
-        local global_count=$(get_global_device_count)
-        global_count=$((global_count + 1))
+        # local global_count=$(get_global_device_count)
+        # global_count=$((global_count + 1))
         # set_global_device_count "$global_count"
-        
-        local type_count=$(get_device_type_count "$device_type")
+        global_count=$(get_device_count)
+        global_count=$((global_count + 1))
+
+        # local type_count=$(get_device_type_count "$device_type")
+        local type_count=$(get_device_count_by_type "$device_type")
         type_count=$((type_count + 1))
-        set_device_type_count "$device_type" "$type_count"
+        # set_device_type_count "$device_type" "$type_count"
         
         local device_id="dev_${global_count}_${device_type}_${type_count}"
         register_device_param "$index" "$device_type" "$device_profile" "id" "$device_id"
@@ -203,11 +187,11 @@ build_qemu_device_args() {
     log_debug "🚀 INIZIO costruzione argomenti dispositivi"
     load_device_modules
 
-    # Inizializza stato globale
-    # set_global_device_count 0
-    for type in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
-        set_device_type_count "$type" 0
-    done
+    # # Inizializza stato globale
+    # # set_global_device_count 0
+    # for type in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
+    #     set_device_type_count "$type" 0
+    # done
 
     # Mappa per tracciare i controller creati
     local device_count=${#VM_DEVICES[@]}
@@ -218,13 +202,11 @@ build_qemu_device_args() {
         parse_and_register_device "${VM_DEVICES[$i]}" "$((i+1))"
     done
 
-    if [[ "$SCRIPT_LOG_LEVEL" == "trace" ]]; then
-        log_trace ""
-        log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 1 (ordinata) ==="
-        for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
-            log_trace "  $key = ${VM_CONFIG[$key]}"
-        done
-    fi
+    log_trace ""
+    log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 1 (ordinata) ==="
+    for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
+        log_trace "  $key = ${VM_CONFIG[$key]}"
+    done
 
     # Fase 2: Creazione controller
     log_debug "🔧 FASE 2: Creazione controller"
@@ -257,14 +239,11 @@ build_qemu_device_args() {
         fi
     done
 
-    # DEBUG: Visualizzazione struttura completa ordinata
-    if [[ "$SCRIPT_LOG_LEVEL" == "trace" ]]; then
-        log_trace ""
-        log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
-        for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
-            log_trace "  $key = ${VM_CONFIG[$key]}"
-        done
-    fi
+    log_trace ""
+    log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
+    for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
+        log_trace "  $key = ${VM_CONFIG[$key]}"
+    done
 
     # Fase 3: Collegamento dispositivi
     log_debug "🔌 FASE 3: Collegamento dispositivi"
@@ -291,6 +270,11 @@ build_qemu_device_args() {
     done
 
     log_debug "Dispositivi collegati: $(get_device_count)"
+    for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
+        local count
+        count=$(get_device_count_by_type "$dtype")
+        log_debug "  $dtype: $count"
+    done
 
     log_debug "✅ FINE costruzione argomenti dispositivi"
 }

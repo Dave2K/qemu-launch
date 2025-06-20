@@ -31,19 +31,19 @@ get_vm_config() {
 # }
 
 # Recupera il conteggio per tipo dispositivo
-get_device_type_count() {
-    local type=$1
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    get_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" | default 0
-}
+# get_device_type_count() {
+#     local type=$1
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     get_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" | default 0
+# }
 
-# Imposta il conteggio per tipo dispositivo
-set_device_type_count() {
-    local type=$1
-    local count=$2
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" "$count"
-}
+# # Imposta il conteggio per tipo dispositivo
+# set_device_type_count() {
+#     local type=$1
+#     local count=$2
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" "$count"
+# }
 
 # Recupera l'ID controller
 get_controller_id() {
@@ -99,5 +99,26 @@ get_device_count() {
     done
     echo "${#seen[@]}"
 }
+
+# Restituisce il numero totale di dispositivi configurati in base al tipo
+get_device_count_by_type() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local type_filter="$1"
+    local -A seen=()
+
+    local regex="^([1-9][0-9]*)${cs}type\$"
+
+    for key in "${!VM_CONFIG[@]}"; do
+        if [[ "$key" =~ $regex ]]; then
+            local id="${BASH_REMATCH[1]}"
+            local type="${VM_CONFIG[$key]}"
+            [[ "$type" == "$type_filter" ]] && seen["$id"]=1
+        fi
+    done
+
+    echo "${#seen[@]}"
+}
+
+
 
 
