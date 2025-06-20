@@ -18,23 +18,23 @@ get_vm_config() {
     echo "${VM_CONFIG[$key]-}"
 }
 
-# Recupera il conteggio globale dei dispositivi
-get_global_device_count() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" | default 0
-}
+# # Recupera il conteggio globale dei dispositivi
+# get_global_device_count() {
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     get_vm_config "${VM_CONFIG_INDEX}${cs}devices{cs}all" | default 0
+# }
 
-# Imposta il conteggio globale dei dispositivi
-set_global_device_count() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" "$1"
-}
+# # Imposta il conteggio globale dei dispositivi
+# set_global_device_count() {
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}all" "$1"
+# }
 
 # Recupera il conteggio per tipo dispositivo
 get_device_type_count() {
     local type=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" | default 0
+    get_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" | default 0
 }
 
 # Imposta il conteggio per tipo dispositivo
@@ -42,7 +42,7 @@ set_device_type_count() {
     local type=$1
     local count=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" "$count"
+    set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" "$count"
 }
 
 # Recupera l'ID controller
@@ -87,4 +87,17 @@ set_device_profile() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     set_vm_config "${index}${cs}profile" "$profile"
 }
+
+# Restituisce il numero totale di dispositivi configurati
+get_device_count() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local -A seen=()
+    for key in "${!VM_CONFIG[@]}"; do
+        if [[ "$key" =~ ^([1-9][0-9]*)"$cs" ]]; then
+            seen["${BASH_REMATCH[1]}"]=1
+        fi
+    done
+    echo "${#seen[@]}"
+}
+
 

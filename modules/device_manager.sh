@@ -21,9 +21,6 @@ default() {
     [[ -n "$input" ]] && echo "$input" || echo "$default_value"
 }
 
-# ========================================================================================
-# FUNZIONI CORE
-# ========================================================================================
 
 # Verifica se un valore è presente in un array
 array_contains() {
@@ -34,18 +31,6 @@ array_contains() {
         [[ "$item" == "$value" ]] && return 0
     done
     return 1
-}
-
-# Restituisce il numero totale di dispositivi configurati
-get_device_count() {
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    local count=0
-    for key in "${!VM_CONFIG[@]}"; do
-        if [[ "$key" =~ ^[1-9][0-9]*"$cs" ]]; then
-            ((count++))
-        fi
-    done
-    echo $count
 }
 
 # Registra un parametro nella configurazione globale
@@ -151,7 +136,7 @@ parse_and_register_device() {
     if [[ "$has_id" == false ]]; then
         local global_count=$(get_global_device_count)
         global_count=$((global_count + 1))
-        set_global_device_count "$global_count"
+        # set_global_device_count "$global_count"
         
         local type_count=$(get_device_type_count "$device_type")
         type_count=$((type_count + 1))
@@ -219,7 +204,7 @@ build_qemu_device_args() {
     load_device_modules
 
     # Inizializza stato globale
-    set_global_device_count 0
+    # set_global_device_count 0
     for type in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
         set_device_type_count "$type" 0
     done
@@ -304,6 +289,8 @@ build_qemu_device_args() {
         
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
     done
+
+    log_debug "Dispositivi collegati: $(get_device_count)"
 
     log_debug "✅ FINE costruzione argomenti dispositivi"
 }

@@ -164,7 +164,7 @@ function show_vm_info() {
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
     log_info "VM_HAS_VIRTIO: $VM_HAS_VIRTIO"
     
-    log_operation "Storage collegati $(get_device_count) : "
+    log_operation "Dispositivi collegati $(get_device_count) : "
 
     log_operation "Utilizzo : "
     # da cocnludere per i prossimi options
@@ -195,3 +195,4 @@ format_args() {
     done
     echo
 }
+
