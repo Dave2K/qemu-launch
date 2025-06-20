@@ -1,0 +1,90 @@
+#!/bin/bash
+# File: modules/vm_config.sh
+
+# ========================================================================================
+# FUNZIONI HELPER PER ACCESSO A VM_CONFIG
+# ========================================================================================
+
+# Imposta un valore in VM_CONFIG con chiave formattata
+set_vm_config() {
+    local key="$1"
+    local value="$2"
+    VM_CONFIG["$key"]="$value"
+}
+
+# Recupera un valore da VM_CONFIG
+get_vm_config() {
+    local key="$1"
+    echo "${VM_CONFIG[$key]-}"
+}
+
+# Recupera il conteggio globale dei dispositivi
+get_global_device_count() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" | default 0
+}
+
+# Imposta il conteggio globale dei dispositivi
+set_global_device_count() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}GLOBAL_DEVICE_COUNT" "$1"
+}
+
+# Recupera il conteggio per tipo dispositivo
+get_device_type_count() {
+    local type=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" | default 0
+}
+
+# Imposta il conteggio per tipo dispositivo
+set_device_type_count() {
+    local type=$1
+    local count=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${VM_CONFIG_INDEX}${cs}global${cs}DEVICE_TYPE_COUNTS${cs}$type" "$count"
+}
+
+# Recupera l'ID controller
+get_controller_id() {
+    local type=$1 profile=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+}
+
+# Imposta l'ID controller
+set_controller_id() {
+    local type=$1 profile=$2 id=$3
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}" "$id"
+    log_debug "Controller registrato: ${type}::${profile} -> $id"
+}
+
+# Recupera il tipo dispositivo per indice
+get_device_type() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${index}${cs}type"
+}
+
+# Imposta il tipo dispositivo per indice
+set_device_type() {
+    local index=$1 device_type=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${index}${cs}type" "$device_type"
+}
+
+# Recupera il profilo dispositivo per indice
+get_device_profile() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    get_vm_config "${index}${cs}profile"
+}
+
+# Imposta il profilo dispositivo per indice
+set_device_profile() {
+    local index=$1 profile=$2
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    set_vm_config "${index}${cs}profile" "$profile"
+}
+

@@ -1,7 +1,7 @@
 # File: tools.sh
 # Tool interattivo QEMU - solo menu e logica contestuale
 
-source "./tools_qemu_utils.sh"
+source "./tools_utils.sh"
 
 config_file="windows.conf"
 

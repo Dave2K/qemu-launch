@@ -53,6 +53,7 @@ source "${MODULES_PATH}/usb.sh"
 source "${MODULES_PATH}/network.sh"
 source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
+source "${MODULES_PATH}/vm_config.sh"
 
 init_logging
 
