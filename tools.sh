@@ -41,58 +41,6 @@ main_menu() {
   done
 }
 
-# menu_usb() {
-#   while true; do
-#     clear
-#     check_qemu_pid
-
-#     echo "====== HOTPLUG USB DISPOSITIVI ======"
-#     echo
-
-#     mapfile -t usb_host_list < <(lsusb)
-#     echo "===== Dispositivi USB HOST ====="
-#     for i in "${!usb_host_list[@]}"; do
-#       printf " [%02d] %s\n" "$i" "${usb_host_list[$i]}"
-#     done
-
-#     usb_vm_list=()
-#     usb_output="$($SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" <<< 'info usb' 2>/dev/null)"
-#     while IFS= read -r line; do
-#       [[ "$line" =~ ^[[:space:]]*Device ]] && usb_vm_list+=("$line")
-#     done <<< "$usb_output"
-
-#     echo
-#     echo "===== Dispositivi USB VM ====="
-#     for i in "${!usb_vm_list[@]}"; do
-#       idx=$(( ${#usb_host_list[@]} + i ))
-#       printf " [%02d] %s\n" "$idx" "${usb_vm_list[$i]}"
-#     done
-
-#     echo
-#     echo " [r] Refresh   [Esc] Indietro   [q] Esci"
-#     read -rsn1 key
-#     case "$key" in
-#       $'\e') return ;;
-#       q) return ;;
-#       r) continue ;;
-#       [0-9])
-#         num=$((10#$key))
-#         total_host=${#usb_host_list[@]}
-#         total_vm=${#usb_vm_list[@]}
-
-#         if (( num < total_host )); then
-#           handle_usb_select "host" "${usb_host_list[$num]}"
-#         elif (( num < total_host + total_vm )); then
-#           idx=$(( num - total_host ))
-#           handle_usb_select "vm" "${usb_vm_list[$idx]}"
-#         else
-#           echo "Indice non valido."
-#         fi
-#         read -rsn1 -p "Premi un tasto per continuare…"
-#         ;;
-#     esac
-#   done
-# }
 # Mostra il menu interattivo per collegare/rimuovere dispositivi USB
 menu_usb() {
   while true; do
@@ -152,24 +100,6 @@ menu_usb() {
   done
 }
 
-
-# handle_usb_select() {
-#   check_qemu_pid
-#   local type="$1" line="$2"
-
-#   if [[ "$type" == "host" ]]; then
-#     if [[ "$line" =~ Bus[[:space:]]+([0-9]{3})[[:space:]]+Device[[:space:]]+([0-9]{3}): ]]; then
-#       local bus="${BASH_REMATCH[1]}"
-#       local device="${BASH_REMATCH[2]}"
-#       echo "Hotplug USB: Bus=$bus Device=$device"
-#       qemu_monitor_cmd "device_add usb-host,hostbus=$bus,hostaddr=$device"
-#     else
-#       echo "Formato linea USB host non riconosciuto."
-#     fi
-#   else
-#     echo "Operazioni su dispositivi USB VM non implementate."
-#   fi
-# }
 # Gestisce hotplug da host o rimozione da VM dei dispositivi USB selezionati
 handle_usb_select() {
   check_qemu_pid
@@ -220,17 +150,68 @@ handle_usb_select() {
   fi
 }
 
-
+# guest_shutdown() {
+#   check_qemu_pid
+#   echo "Invio comando di spegnimento guest..."
+#   qemu_monitor_cmd "system_powerdown"
+# }
 guest_shutdown() {
   check_qemu_pid
   echo "Invio comando di spegnimento guest..."
   qemu_monitor_cmd "system_powerdown"
+  
+  # Attesa effettiva con timeout
+  local timeout=60
+  echo -n "In attesa dello spegnimento per $timeout secondi"
+  while kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+    echo -n "."
+    sleep 1
+    ((timeout--))
+  done
+  echo
+  
+  if [ $timeout -eq 0 ]; then
+    echo "Timeout scaduto, guest non spento"
+    return 1
+  else
+    echo "Guest spento con successo"
+    return 0
+  fi
 }
 
+
+# terminate_qemu() {
+#   check_qemu_pid
+#   echo "Terminazione processo QEMU PID $qemu_pid..."
+#   $SUDO_CMD kill -SIGTERM "$qemu_pid"
+# }
 terminate_qemu() {
   check_qemu_pid
+  echo -n "ATTENZIONE: Terminazione forzata in corso... sei sicuro? (S/n) "
+  read -r answer
+  if [ "$answer" != "S" ]; then
+    echo "Operazione annullata"
+    return 1
+  fi
+
   echo "Terminazione processo QEMU PID $qemu_pid..."
   $SUDO_CMD kill -SIGTERM "$qemu_pid"
+  
+  # Attesa effettiva della terminazione
+  echo -n "Attesa terminazione processo"
+  local timeout=15
+  while kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+    sleep 1
+    echo -n "."
+    ((timeout--))
+  done
+  echo
+  
+  if kill -0 "$qemu_pid" 2>/dev/null; then
+    echo "Forzatura terminazione con SIGKILL"
+    $SUDO_CMD kill -SIGKILL "$qemu_pid"
+  fi
+  return 0
 }
 
 info_qemu_menu() {

@@ -2,7 +2,7 @@
 # File: launch.sh
 # Descrizione: Script principale per avviare la VM. Carica tutti i moduli e gestisce il ciclo di vita.
 
-set -euo pipefail
+# set -euo pipefail
 
 # Defaults
 config_file="windows.conf"
