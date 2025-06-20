@@ -226,24 +226,21 @@ build_qemu_device_args() {
             else
                 log_debug "  Creazione nuovo controller: $device_type/$device_profile"
                 
-                # Genera ID controller
+                # Genera SOLO ID controller (non modificare device_id)
                 local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
                 [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
                 local controller_id="${base_id}_${device_profile}"
                 
-                # Genera ID dispositivo sequenziale per tipo
-                local type_count=$(get_device_count_by_type "$device_type")
-                type_count=$((type_count + 1))
-                local device_id="dev_${index}_${device_type}_${type_count}"
-
-                # Registra gli ID
-                register_device_param "$index" "$device_type" "$device_profile" "id" "$device_id"
+                # Recupera l'ID dispositivo GIÀ ESISTENTE dalla fase 1
+                local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+                
+                # Registra SOLO il controller_id
                 set_controller_id "$device_type" "$device_profile" "$controller_id"
                 register_device_param "$index" "$device_type" "$device_profile" "$VM_CONFIG_CONTROLLER_KEY" "$controller_id"
                 log_debug "  ID controller: $controller_id"
-                log_debug "  ID dispositivo: $device_id"
+                log_debug "  ID dispositivo (fase1): $device_id"
 
-                # Crea il controller
+                # Crea il controller utilizzando device_id
                 case "$device_type" in
                     $DEVICE_TYPE_SCSI_NAME) scsi_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_SATA_NAME) sata_create_controller "$index" args_ref ;;
