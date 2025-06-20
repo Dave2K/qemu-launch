@@ -13,6 +13,10 @@ scsi_create_controller() {
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
+    local device_profile=$(get_device_param "$index" "$DEVICE_PARAM_PROFILE_NAME")
+
+    local type=$(get_device_type "$index")
+    local profile=$(get_device_profile "$index")
     
     # Gestione valore speciale {auto}
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
@@ -28,7 +32,7 @@ scsi_create_controller() {
     # Creazione iothread se necessario
     local iothread_option=""
     if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$id"
+        local iothread_id="iothread_$type$profile"
         a_ref+=(
             "-object" "iothread,id=$iothread_id"
         )
@@ -39,6 +43,9 @@ scsi_create_controller() {
         "-device"
         "$driver,id=$id,num_queues=$queues$iothread_option"
     )
+    
+    # Registra il controller nella mappa globale
+    set_controller_id "$DEVICE_TYPE_SCSI_NAME" "$device_profile" "$id"
 }
 
 scsi_attach_device() {
@@ -53,9 +60,15 @@ scsi_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+    local device_profile=$(get_device_param "$index" "$DEVICE_PARAM_PROFILE_NAME")
     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    
+    # Ottieni l'ID del controller dalla mappa globale
+    local controller_id=$(get_controller_id "$DEVICE_TYPE_SCSI_NAME" "$device_profile")
+    if [[ -z "$controller_id" ]]; then
+        die "Controller SCSI non trovato per il profilo: $device_profile"
+    fi
     
     log_debug "  File: $file"
     log_debug "  Format: $format"
