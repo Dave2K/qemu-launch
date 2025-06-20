@@ -210,27 +210,38 @@ build_qemu_device_args() {
 
     # Fase 2: Creazione controller
     log_debug "🔧 FASE 2: Creazione controller"
-    declare -A controller_map
 
     for ((index=1; index<=device_count; index++)); do
         local device_type=$(get_device_type "$index")
+        local device_profile=$(get_device_profile "$index")
         
-        # Crea SOLO i controller
+        # Processa solo i dispositivi controller
         if [[ "$device_type" =~ ^($DEVICE_TYPE_SCSI_NAME|$DEVICE_TYPE_SATA_NAME|$DEVICE_TYPE_NVME_NAME|$DEVICE_TYPE_VIRTIO_NAME)$ ]]; then
-            local device_profile=$(get_device_profile "$index")
-            local controller_key="${device_type}_${device_profile}"
-
-            if [[ -z "${controller_map[$controller_key]:-}" ]]; then
-                log_debug "  Creazione controller key: $controller_key"
+            # Controlla se il controller è già stato creato
+            local existing_id=$(get_controller_id "$device_type" "$device_profile")
+            if [[ -n "$existing_id" ]]; then
+                log_debug "  Controller già creato: $device_type/$device_profile ($existing_id)"
+                # Collega il dispositivo al controller esistente
+                register_device_param "$index" "$device_type" "$device_profile" "$VM_CONFIG_CONTROLLER_KEY" "$existing_id"
+            else
+                log_debug "  Creazione nuovo controller: $device_type/$device_profile"
                 
-                # Genera ID basato su VM_CONTROLLER_BASE_IDS
+                # Genera ID controller
                 local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
                 [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
                 local controller_id="${base_id}_${device_profile}"
                 
-                # Imposta l'ID nel dispositivo
-                register_device_param "$index" "$device_type" "$device_profile" "id" "$controller_id"
-                log_debug "  Generato ID controller: $controller_id"
+                # Genera ID dispositivo sequenziale per tipo
+                local type_count=$(get_device_count_by_type "$device_type")
+                type_count=$((type_count + 1))
+                local device_id="dev_${index}_${device_type}_${type_count}"
+
+                # Registra gli ID
+                register_device_param "$index" "$device_type" "$device_profile" "id" "$device_id"
+                set_controller_id "$device_type" "$device_profile" "$controller_id"
+                register_device_param "$index" "$device_type" "$device_profile" "$VM_CONFIG_CONTROLLER_KEY" "$controller_id"
+                log_debug "  ID controller: $controller_id"
+                log_debug "  ID dispositivo: $device_id"
 
                 # Crea il controller
                 case "$device_type" in
@@ -239,15 +250,7 @@ build_qemu_device_args() {
                     $DEVICE_TYPE_NVME_NAME) nvme_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_VIRTIO_NAME) virtio_create_controller "$index" args_ref ;;
                 esac
-                
-                controller_map["$controller_key"]="$controller_id"
-                set_controller_id "$device_type" "$device_profile" "$controller_id"
-            else
-                log_debug "  Controller $controller_key già creato"
             fi
-            
-            # Registra l'ID controller per i dispositivi associati
-            register_device_param "$index" "$device_type" "$device_profile" "$VM_CONFIG_CONTROLLER_KEY" "${controller_map[$controller_key]}"
         fi
     done
 

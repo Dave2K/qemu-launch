@@ -1,41 +1,49 @@
 #!/bin/bash
-# File: modules/scsi.sh
+# File: modules/device/scsi.sh
+# Gestione controller e dispositivi SCSI
 
 scsi_create_controller() {
     local index=$1
     local -n a_ref=$2
     
-    # Ottieni parametri
+    # Recupera informazioni dispositivo
+    local device_type=$(get_device_type "$index")
+    local device_profile=$(get_device_profile "$index")
+    local controller_id=$(get_controller_id "$device_type" "$device_profile")
+    local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+    
+    # Recupera parametri configurazione
     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
-    local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
-    local device_profile=$(get_device_profile "$index")
     
-    log_debug "Creazione controller SCSI: $id (profilo: $device_profile)"
+    log_debug "Creazione controller SCSI"
+    log_debug "  Tipo dispositivo: $device_type"
+    log_debug "  Profilo: $device_profile"
+    log_debug "  ID controller: $controller_id"
+    log_debug "  ID dispositivo: $device_id"
     log_debug "  Driver: $driver"
-    log_debug "  Queues: $queues"
-    log_debug "  Iothread: $iothread"
+    log_debug "  Code: $queues"
+    log_debug "  I/O thread: $iothread"
     
-    # Gestione valore speciale {auto}
+    # Gestione valore speciale {auto} per le code
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
         queues=$((VM_SMP_CORES > 4 ? 4 : VM_SMP_CORES))
-        log_debug "  Auto-calcolo code SCSI: $queues"
+        log_debug "  Code calcolate automaticamente: $queues"
     fi
     
-    # Creazione iothread se necessario
+    # Configurazione I/O thread se necessario
     local iothread_option=""
     if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$id"
-        a_ref+=(
-            "-object" "iothread,id=$iothread_id"
-        )
+        local iothread_id="iothread_$controller_id"
+        a_ref+=("-object" "iothread,id=$iothread_id")
         iothread_option=",iothread=$iothread_id"
     fi
     
+    # Aggiungi argomenti QEMU per il controller
     a_ref+=(
         "-device"
-        "$driver,id=$id,num_queues=$queues$iothread_option"
+        "$driver,id=$controller_id,num_queues=$queues$iothread_option"
     )
 }
 
@@ -45,7 +53,7 @@ scsi_attach_device() {
     
     log_debug "Collegamento dispositivo SCSI #$index"
     
-    # Ottieni parametri
+    # Recupera parametri dispositivo
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
     local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME")
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
@@ -60,6 +68,7 @@ scsi_attach_device() {
     [[ -n "$aio" ]] && advanced_options+=",aio=$aio"
     [[ -n "$detect_zeroes" ]] && advanced_options+=",detect-zeroes=$detect_zeroes"
     
+    # Aggiungi argomenti QEMU per il dispositivo
     a_ref+=(
         "-drive"
         "file=$file,if=none,format=$format,id=$id,cache=$cache,discard=$discard$advanced_options"

@@ -45,15 +45,16 @@ get_vm_config() {
 get_controller_id() {
     local type=$1 profile=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    get_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    get_vm_config "$key"
 }
 
 # Imposta l'ID controller
 set_controller_id() {
     local type=$1 profile=$2 id=$3
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    set_vm_config "${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}" "$id"
-    log_debug "Controller registrato: ${type}::${profile} -> $id"
+    local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    set_vm_config "$key" "$id"
 }
 
 # Recupera il tipo dispositivo per indice
