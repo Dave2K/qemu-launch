@@ -14,11 +14,11 @@ ide_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
-    log_debug "  File: $file"
-    log_debug "  Format: $format"
-    log_debug "  Cache: $cache"
-    log_debug "  ID: $id"
-    
+    log_trace "  File: $file"
+    log_trace "  Format: $format"
+    log_trace "  Cache: $cache"
+    log_trace "  ID: $id"
+
     a_ref+=(
         "-drive"
         "file=$file,if=ide,format=$format,id=$id,cache=$cache"

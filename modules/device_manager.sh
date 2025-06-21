@@ -10,7 +10,7 @@ load_device_modules() {
     for module in "$devices_dir"/*.sh; do
         [[ -f "$module" ]] || continue
         source "$module"
-        log_debug "Caricato modulo dispositivo: $(basename "$module")"
+        log_trace "Caricato modulo dispositivo: $(basename "$module")"
     done
 }
 
@@ -20,7 +20,7 @@ register_device_param() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local key="${index}${cs}${type}${cs}${profile}${cs}${param}"
     set_vm_config "$key" "$value"
-    log_debug "Registrato parametro: $key = $value"
+    log_trace "Registrato parametro: $key = $value"
 }
 
 # Registra i valori di default globali per questo tipo dispositivo
@@ -33,7 +33,7 @@ register_global_defaults() {
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$default_key"] ]]; then
             local value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]}"
             register_device_param "$index" "$device_type" "$profile" "$param" "$value"
-            log_debug "Registrato default globale: $param = $value"
+            log_trace "Registrato default globale: $param = $value"
         fi
     done
 }
@@ -48,7 +48,7 @@ register_profile_defaults() {
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
             local value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]}"
             register_device_param "$index" "$device_type" "$profile" "$param" "$value"
-            log_debug "Registrato default profilo: $param = $value"
+            log_trace "Registrato default profilo: $param = $value"
         fi
     done
 }
@@ -59,7 +59,7 @@ parse_and_register_device() {
     local index=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     
-    log_debug "Analisi e registrazione dispositivo #$index"
+    log_trace "Analisi e registrazione dispositivo #$index"
 
     # Variabili temporanee per i parametri principali
     local device_type=""
@@ -108,27 +108,30 @@ parse_and_register_device() {
     fi
     set_device_profile "$index" "$device_profile"
 
-    # Validazione tipo dispositivo
+     # Validazione tipo dispositivo
     if ! array_contains "$device_type" "${VM_DEVICES_TYPES_SUPPORTED[@]}"; then
         die "Dispositivo #$index: tipo '$device_type' non supportato"
     fi
 
     # Genera ID univoco se necessario
     if [[ "$has_id" == false ]]; then
-        # local global_count=$(get_global_device_count)
-        # global_count=$((global_count + 1))
-        # set_global_device_count "$global_count"
+        # Ottieni conteggi PRIMA di registrare il dispositivo corrente
         global_count=$(get_device_count)
-        global_count=$((global_count + 1))
-
-        # local type_count=$(get_device_type_count "$device_type")
-        local type_count=$(get_device_count_by_type "$device_type")
-        type_count=$((type_count + 1))
-        # set_device_type_count "$device_type" "$type_count"
+        type_count=$(get_device_count_by_type "$device_type")
         
+        # Incrementa contatori per il nuovo dispositivo
+        # global_count=$((global_count + 1))
+        # type_count=$((type_count + 1))
+
         local device_id="dev_${global_count}_${device_type}_${type_count}"
+        log_trace "Generato ID automatico: $device_id"
+    fi
+
+    set_device_type "$index" "$device_type"
+    set_device_profile "$index" "$device_profile"
+
+    if [[ "$has_id" == false ]]; then
         register_device_param "$index" "$device_type" "$device_profile" "id" "$device_id"
-        log_debug "Generato ID automatico: $device_id"
     fi
 
     # Registra tutti i parametri con la corretta gerarchia
@@ -141,10 +144,10 @@ parse_and_register_device() {
             local key="${param%%=*}"
             local value="${param#*=}"
             register_device_param "$index" "$device_type" "$device_profile" "$key" "$value"
-            log_debug "Registrato parametro specifico: $key = $value"
+            log_trace "Registrato parametro specifico: $key = $value"
         else
             register_device_param "$index" "$device_type" "$device_profile" "$param" "true"
-            log_debug "Registrato flag specifico: $param = true"
+            log_trace "Registrato flag specifico: $param = true"
         fi
     done
 
@@ -263,7 +266,7 @@ build_qemu_device_args() {
         local device_type=$(get_device_type "$index")
         local device_profile=$(get_device_profile "$index")
         
-        log_debug "  Collegamento dispositivo #$index: type=$device_type, profile=$device_profile"
+        # log_debug "Collegamento dispositivo #$index: type=$device_type, profile=$device_profile"
 
         # Instradamento alla funzione specifica
         case "$device_type" in

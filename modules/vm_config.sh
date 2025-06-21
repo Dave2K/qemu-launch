@@ -14,38 +14,12 @@ get_vm_config() {
     echo "${VM_CONFIG[$key]-}"
 }
 
-# # Recupera il conteggio globale dei dispositivi
-# get_global_device_count() {
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     get_vm_config "${VM_CONFIG_INDEX}${cs}devices{cs}all" | default 0
-# }
-
-# # Imposta il conteggio globale dei dispositivi
-# set_global_device_count() {
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}all" "$1"
-# }
-
-# Recupera il conteggio per tipo dispositivo
-# get_device_type_count() {
-#     local type=$1
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     get_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" | default 0
-# }
-
-# # Imposta il conteggio per tipo dispositivo
-# set_device_type_count() {
-#     local type=$1
-#     local count=$2
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     set_vm_config "${VM_CONFIG_INDEX}${cs}devices${cs}${type}" "$count"
-# }
-
 # Recupera l'ID controller
 get_controller_id() {
     local type=$1 profile=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    # local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    local key="${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
     get_vm_config "$key"
 }
 
@@ -53,7 +27,8 @@ get_controller_id() {
 set_controller_id() {
     local type=$1 profile=$2 id=$3
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    # local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    local key="${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
     set_vm_config "$key" "$id"
 }
 

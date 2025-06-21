@@ -18,10 +18,10 @@ sata_create_controller() {
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
     
-    log_debug "  Driver: $driver"
-    log_debug "  Max ports: $max_ports"
-    log_debug "  ID: $id"
-    log_debug "  Iothread: $iothread"
+    log_trace "  Driver: $driver"
+    log_trace "  Max ports: $max_ports"
+    log_trace "  ID: $id"
+    log_trace "  Iothread: $iothread"
     
     # Inizializza l'array di allocazione porte per questo controller
     local port_statuses
@@ -29,7 +29,7 @@ sata_create_controller() {
         port_statuses+="false,"
     done
     SATA_PORT_ALLOCATIONS["$id"]="${port_statuses%,}"
-    log_debug "  Porte inizializzate: ${SATA_PORT_ALLOCATIONS[$id]}"
+    log_trace "  Porte inizializzate: ${SATA_PORT_ALLOCATIONS[$id]}"
     
     # Creazione iothread se necessario
     local iothread_option=""
@@ -65,16 +65,16 @@ sata_attach_device() {
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
     local max_ports=$(get_device_param "$index" "$DEVICE_PARAM_MAXPORTS_NAME")
     
-    log_debug "  File: $file"
-    log_debug "  Format: $format"
-    log_debug "  Cache: $cache"
-    log_debug "  Discard: $discard"
-    log_debug "  ID: $id"
-    log_debug "  Controller ID: $controller_id"
-    log_debug "  Max ports: $max_ports"
-    log_debug "  Port: $port"
-    log_debug "  AIO: $aio"
-    log_debug "  Detect-zeroes: $detect_zeroes"
+    log_trace "  File: $file"
+    log_trace "  Format: $format"
+    log_trace "  Cache: $cache"
+    log_trace "  Discard: $discard"
+    log_trace "  ID: $id"
+    log_trace "  Controller ID: $controller_id"
+    log_trace "  Port: $port"
+    log_trace "  AIO: $aio"
+    log_trace "  Detect-zeroes: $detect_zeroes"
+    log_trace "  Max ports: $max_ports"
     
     # Recupera lo stato delle porte per questo controller
     local port_statuses="${SATA_PORT_ALLOCATIONS[$controller_id]}"

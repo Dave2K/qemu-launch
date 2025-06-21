@@ -19,9 +19,9 @@ virtio_create_controller() {
         log_debug "  Auto-calcolo code VirtIO: $queues"
     fi
     
-    log_debug "  Driver: $driver"
-    log_debug "  Queues: $queues"
-    log_debug "  ID: $id"
+    log_trace "  Driver: $driver"
+    log_trace "  Queues: $queues"
+    log_trace "  ID: $id"
     
     a_ref+=(
         "-device"
@@ -42,11 +42,11 @@ virtio_attach_device() {
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
-    log_debug "  File: $file"
-    log_debug "  Format: $format"
-    log_debug "  Cache: $cache"
-    log_debug "  Discard: $discard"
-    log_debug "  ID: $id"
+    log_trace "  File: $file"
+    log_trace "  Format: $format"
+    log_trace "  Cache: $cache"
+    log_trace "  Discard: $discard"
+    log_trace "  ID: $id"
     
     a_ref+=(
         "-drive"

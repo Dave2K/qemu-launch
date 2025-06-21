@@ -17,14 +17,14 @@ scsi_create_controller() {
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
     
-    log_debug "Creazione controller SCSI"
-    log_debug "  Tipo dispositivo: $device_type"
-    log_debug "  Profilo: $device_profile"
-    log_debug "  ID controller: $controller_id"
-    log_debug "  ID dispositivo: $device_id"
-    log_debug "  Driver: $driver"
-    log_debug "  Code: $queues"
-    log_debug "  I/O thread: $iothread"
+    log_trace "Creazione controller SCSI"
+    log_trace "  Tipo dispositivo: $device_type"
+    log_trace "  Profilo: $device_profile"
+    log_trace "  ID controller: $controller_id"
+    log_trace "  ID dispositivo: $device_id"
+    log_trace "  Driver: $driver"
+    log_trace "  Code: $queues"
+    log_trace "  I/O thread: $iothread"
     
     # Gestione valore speciale {auto} per le code
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
@@ -62,6 +62,15 @@ scsi_attach_device() {
     local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    
+    log_trace "  File: $file"
+    log_trace "  Format: $format"
+    log_trace "  Cache: $cache"
+    log_trace "  Discard: $discard"
+    log_trace "  ID: $id"
+    log_trace "  Controller ID: $id"
+    log_trace "  AIO: $aio"
+    log_trace "  detect_zeroes: $detect_zeroes"
     
     # Costruisci opzioni avanzate
     local advanced_options=""

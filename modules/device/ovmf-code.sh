@@ -15,11 +15,11 @@ ovmfcode_attach_device() {
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
-    log_debug "  Driver: $driver"
-    log_debug "  Format: $format"
-    log_debug "  Readonly: $readonly"
-    log_debug "  File: $file"
-    log_debug "  ID: $id"
+    log_trace "  Driver: $driver"
+    log_trace "  Format: $format"
+    log_trace "  Readonly: $readonly"
+    log_trace "  File: $file"
+    log_trace "  ID: $id"
     
     a_ref+=(
         "-drive"
