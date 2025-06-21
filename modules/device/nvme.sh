@@ -16,7 +16,7 @@ nvme_create_controller() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Creazione controller NVMe per dispositivo #$index"
+    log_trace " Configurazione controller NVME richiesta dal dispositivo #$index"
     
     # Ottieni parametri essenziali dal device manager
     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
@@ -30,24 +30,22 @@ nvme_create_controller() {
     
     # Inizializza l'array di allocazione namespace per questo controller
     NVME_NS_ALLOCATIONS["$controller_id"]=""
-    log_trace "  Serial: $serial"
-    log_trace "  Max IO qpairs: $max_ioqpairs"
-    log_trace "  Controller ID: $controller_id"
+    log_trace "    Serial: $serial"
+    log_trace "    Max IO qpairs: $max_ioqpairs"
+    log_trace "    Controller ID: $controller_id"
     
     # Aggiungi il dispositivo controller a QEMU
     a_ref+=(
         "-device"
         "$driver,id=$controller_id,serial=$serial,max_ioqpairs=$max_ioqpairs"
     )
-    
-    log_debug "Controller NVMe creato con successo"
 }
 
 nvme_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Collegamento dispositivo NVMe #$index"
+    log_trace "  Configurazione NVMe per dispositivo #$index"
     
     # Ottieni parametri
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
@@ -56,17 +54,17 @@ nvme_attach_device() {
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
-    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
-    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     
-    log_trace "  File: $file"
-    log_trace "  Format: $format"
-    log_trace "  Cache: $cache"
-    log_trace "  Discard: $discard"
-    log_trace "  ID: $id"
-    log_trace "  Controller ID: $controller_id"
-    log_trace "  aio: $aio"
-    log_trace "  detect_zeroes: $detect_zeroes"
+    log_trace "    File: $file"
+    log_trace "    Format: $format"
+    log_trace "    ID: $id"
+    log_trace "    Cache: $cache"
+    log_trace "    Discard: $discard"
+    log_trace "    Controller ID: $controller_id"
+    log_trace "    [optional] aio: $aio"
+    log_trace "    [optional] detect_zeroes: $detect_zeroes"
     
     # Assegnazione namespace automatica
     local ns_id=1
@@ -93,8 +91,8 @@ nvme_attach_device() {
     
     # Costruisci opzioni avanzate
     local advanced_options=""
-    advanced_options+=",aio=$aio"
-    advanced_options+=",detect-zeroes=$detect_zeroes"
+    [[ -n "$aio" ]]           && advanced_options+=",aio=$aio"
+    [[ -n "$detect_zeroes" ]] && advanced_options+=",detect-zeroes=$detect_zeroes"
     
     # Crea il drive e collega il namespace al controller
     a_ref+=(

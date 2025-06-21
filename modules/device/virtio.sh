@@ -2,19 +2,11 @@
 # File: modules/device/virtio.sh
 # Gestione dispositivi VirtIO Block
 
-virtio_create_controller() {
-    local index=$1
-    local -n a_ref=$2
-    
-    # Funzione vuota - VirtIO non richiede controller separato
-    : 
-}
-
 virtio_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Collegamento dispositivo VirtIO Block #$index"
+    log_trace "  Configurazione VirtIO Block per dispositivo #$index"
     
     # Recupera parametri
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
@@ -22,11 +14,21 @@ virtio_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
-    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
+    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
-    local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
+    local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME" true)
     
+    log_trace "    File: $file"
+    log_trace "    Format: $format"
+    log_trace "    Cache: $cache"
+    log_trace "    Discard: $discard"
+    log_trace "    ID: $id"
+    log_trace "    Code: $queues"
+    log_trace "    [optional I/O thread: $iothread"
+    log_trace "    [optional aio: $aio"
+    log_trace "    [optional detect_zeroes: $detect_zeroes"
+
     # Opzioni avanzate
     local advanced_options=""
     [[ -n "$aio" ]] && advanced_options+=",aio=$aio"

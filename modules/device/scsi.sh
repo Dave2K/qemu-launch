@@ -6,6 +6,8 @@ scsi_create_controller() {
     local index=$1
     local -n a_ref=$2
     
+    log_trace " Configurazione controller SCSI richiesta dal dispositivo #$index"
+
     # Recupera informazioni dispositivo
     local device_type=$(get_device_type "$index")
     local device_profile=$(get_device_profile "$index")
@@ -17,14 +19,13 @@ scsi_create_controller() {
     local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
     local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
     
-    log_trace "Creazione controller SCSI"
-    log_trace "  Tipo dispositivo: $device_type"
-    log_trace "  Profilo: $device_profile"
-    log_trace "  ID controller: $controller_id"
-    log_trace "  ID dispositivo: $device_id"
-    log_trace "  Driver: $driver"
-    log_trace "  Code: $queues"
-    log_trace "  I/O thread: $iothread"
+    log_trace "    Tipo dispositivo: $device_type"
+    log_trace "    Profilo: $device_profile"
+    log_trace "    ID controller: $controller_id"
+    log_trace "    ID dispositivo: $device_id"
+    log_trace "    Driver: $driver"
+    log_trace "    Code: $queues"
+    log_trace "    [optional I/O thread: $iothread"
     
     # Gestione valore speciale {auto} per le code
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
@@ -51,7 +52,7 @@ scsi_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Collegamento dispositivo SCSI #$index"
+    log_trace " Configurazione SCSI per dispositivo #$index"
     
     # Recupera parametri dispositivo
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
@@ -60,17 +61,17 @@ scsi_attach_device() {
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
-    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
-    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     
-    log_trace "  File: $file"
-    log_trace "  Format: $format"
-    log_trace "  Cache: $cache"
-    log_trace "  Discard: $discard"
-    log_trace "  ID: $id"
-    log_trace "  Controller ID: $id"
-    log_trace "  AIO: $aio"
-    log_trace "  detect_zeroes: $detect_zeroes"
+    log_trace "    File: $file"
+    log_trace "    Format: $format"
+    log_trace "    Cache: $cache"
+    log_trace "    Discard: $discard"
+    log_trace "    ID: $id"
+    log_trace "    Controller ID: $controller_id"
+    log_trace "    [optional] AIO: $aio"
+    log_trace "    [optional] detect_zeroes: $detect_zeroes"
     
     # Costruisci opzioni avanzate
     local advanced_options=""

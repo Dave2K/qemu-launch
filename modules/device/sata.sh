@@ -8,20 +8,18 @@ sata_create_controller() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Creazione controller SATA per dispositivo #$index"
+    log_trace "  Configurazione controller SATA richiesta dal dispositivo #$index"
     
     # Ottieni parametri
     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
     local max_ports=$(get_device_param "$index" "$DEVICE_PARAM_MAXPORTS_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
-    local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
     
-    log_trace "  Driver: $driver"
-    log_trace "  Max ports: $max_ports"
-    log_trace "  ID: $id"
-    log_trace "  Controller ID: $controller_id"
-    log_trace "  I/O thread: $iothread"
+    log_trace "    Driver: $driver"
+    log_trace "    Max ports: $max_ports"
+    log_trace "    ID: $id"
+    log_trace "    Controller ID: $controller_id"
     
     # Inizializza porte
     local port_statuses
@@ -29,22 +27,19 @@ sata_create_controller() {
         port_statuses+="false,"
     done
     SATA_PORT_ALLOCATIONS["$controller_id"]="${port_statuses%,}"
-    log_trace "  Porte inizializzate: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
+    log_trace "    Porte inizializzate: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
     
-    # Creazione controller senza IOThread (non supportato)
     a_ref+=(
         "-device"
         "$driver,id=$controller_id"
     )
-    
-    log_debug "Controller SATA creato"
 }
 
 sata_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_debug "Collegamento dispositivo SATA #$index"
+    log_trace "  Configurazione SATA per dispositivo #$index"
     
     # Recupera parametri
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
@@ -54,20 +49,20 @@ sata_attach_device() {
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
     local port=$(get_device_param "$index" "$DEVICE_PARAM_PORT_NAME")
-    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME")
-    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     local max_ports=$(get_device_param "$index" "$DEVICE_PARAM_MAXPORTS_NAME")
     
-    log_trace "  File: $file"
-    log_trace "  Format: $format"
-    log_trace "  Cache: $cache"
-    log_trace "  Discard: $discard"
-    log_trace "  ID: $id"
-    log_trace "  Controller ID: $controller_id"
-    log_trace "  Port: $port"
-    log_trace "  AIO: $aio"
-    log_trace "  Detect-zeroes: $detect_zeroes"
-    log_trace "  Max ports: $max_ports"
+    log_trace "    File: $file"
+    log_trace "    Format: $format"
+    log_trace "    Cache: $cache"
+    log_trace "    Discard: $discard"
+    log_trace "    ID: $id"
+    log_trace "    Controller ID: $controller_id"
+    log_trace "    Port: $port"
+    log_trace "    [optional] AIO: $aio"
+    log_trace "    [optional] Detect-zeroes: $detect_zeroes"
+    log_trace "    Max ports: $max_ports"
     
     # Recupera stato porte
     local port_statuses="${SATA_PORT_ALLOCATIONS[$controller_id]}"
@@ -109,7 +104,7 @@ sata_attach_device() {
     
     # Aggiorna stato porte
     SATA_PORT_ALLOCATIONS["$controller_id"]=$(IFS=','; echo "${ports[*]}")
-    log_trace "  Stato porte aggiornato: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
+    log_trace "    Stato porte aggiornato: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
     
     # Opzioni avanzate
     local advanced_options=""
@@ -122,6 +117,4 @@ sata_attach_device() {
         "-device"
         "ide-hd,drive=$id,bus=$controller_id.$port"
     )
-    
-    log_debug "Dispositivo SATA collegato alla porta $port"
 }

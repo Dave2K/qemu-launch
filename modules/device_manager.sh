@@ -155,30 +155,61 @@ parse_and_register_device() {
 }
 
 # Ottieni il valore di un parametro con gerarchia di fallback
-get_device_param() {
-    local index=$1 param=$2
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
+# get_device_param() {
+#     local index=$1 param=$2
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
     
+#     # Ottieni tipo e profilo
+#     local device_type=$(get_device_type "$index")
+#     local device_profile=$(get_device_profile "$index")
+    
+#     # Cerca in ordine di priorità:
+#     # 1. Parametro specifico del dispositivo
+#     local specific_key="${index}${cs}${device_type}${cs}${device_profile}${cs}${param}"
+#     local value=$(get_vm_config "$specific_key")
+#     [[ -n "$value" ]] && { echo "$value"; return; }
+    
+#     # 2. Default per profilo specifico
+#     local profile_key="${device_type}/${device_profile}/${param}"
+#     value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]-}"
+#     [[ -n "$value" ]] && { echo "$value"; return; }
+    
+#     # 3. Default globale per tipo dispositivo
+#     local default_key="${device_type}/${DEVICE_PROFILE_TYPE_DEFAULT_NAME}/${param}"
+#     value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]-}"
+#     [[ -n "$value" ]] && { echo "$value"; return; }
+    
+#     die "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
+# }
+get_device_param() {
+    local index=$1 param=$2 optional=${3:-false}
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+
     # Ottieni tipo e profilo
     local device_type=$(get_device_type "$index")
     local device_profile=$(get_device_profile "$index")
-    
-    # Cerca in ordine di priorità:
+
     # 1. Parametro specifico del dispositivo
     local specific_key="${index}${cs}${device_type}${cs}${device_profile}${cs}${param}"
     local value=$(get_vm_config "$specific_key")
     [[ -n "$value" ]] && { echo "$value"; return; }
-    
+
     # 2. Default per profilo specifico
     local profile_key="${device_type}/${device_profile}/${param}"
     value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]-}"
     [[ -n "$value" ]] && { echo "$value"; return; }
-    
+
     # 3. Default globale per tipo dispositivo
     local default_key="${device_type}/${DEVICE_PROFILE_TYPE_DEFAULT_NAME}/${param}"
     value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]-}"
     [[ -n "$value" ]] && { echo "$value"; return; }
-    
+
+    # Se opzionale, restituisci stringa vuota (cioè "null" semantico in Bash)
+    if [[ "$optional" == true ]]; then
+        echo ""
+        return
+    fi
+
     die "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
 }
 
@@ -248,7 +279,6 @@ build_qemu_device_args() {
                     $DEVICE_TYPE_SCSI_NAME) scsi_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_SATA_NAME) sata_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_NVME_NAME) nvme_create_controller "$index" args_ref ;;
-                    # $DEVICE_TYPE_VIRTIO_NAME) virtio_create_controller "$index" args_ref ;;
                 esac
             fi
         fi
@@ -266,7 +296,7 @@ build_qemu_device_args() {
         local device_type=$(get_device_type "$index")
         local device_profile=$(get_device_profile "$index")
         
-        # log_debug "Collegamento dispositivo #$index: type=$device_type, profile=$device_profile"
+        log_debug "Collegamento dispositivo #$index: type=$device_type, profile=$device_profile"
 
         # Instradamento alla funzione specifica
         case "$device_type" in
