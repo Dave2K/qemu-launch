@@ -230,7 +230,7 @@ info_qemu_menu() {
     echo " [5] Monitor / SPICE / TPM"
     echo " [a] Visualizza tutte le sezioni"
     echo
-    echo " [q] Indietro"
+    echo " [Esc] Indietro"
     read -rsn1 key
 
     case "$key" in
@@ -324,7 +324,7 @@ info_qemu_menu() {
           esac
         done
         ;;
-      q) return ;;
+      $'\e') return ;;
     esac
   done
 }

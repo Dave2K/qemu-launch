@@ -248,7 +248,7 @@ build_qemu_device_args() {
                     $DEVICE_TYPE_SCSI_NAME) scsi_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_SATA_NAME) sata_create_controller "$index" args_ref ;;
                     $DEVICE_TYPE_NVME_NAME) nvme_create_controller "$index" args_ref ;;
-                    $DEVICE_TYPE_VIRTIO_NAME) virtio_create_controller "$index" args_ref ;;
+                    # $DEVICE_TYPE_VIRTIO_NAME) virtio_create_controller "$index" args_ref ;;
                 esac
             fi
         fi
