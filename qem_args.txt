@@ -49,10 +49,12 @@ file=/My_Disk/QEMU-WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format
 file=/My_Disk/QEMU-WorkSpace/storage/windows/scsi_windows_11_pro.qcow2,if=none,format=qcow2,id=dev_3_scsi_1,cache=none,discard=unmap,aio=io_uring,detect-zeroes=off
 -device
 scsi-hd,drive=dev_3_scsi_1,bus=ctrl_scsi_extreme.0
+-object
+iothread,id=iothread_dev_4_virtio_1
 -drive
 file=/My_Disk/QEMU-WorkSpace/storage/windows/app_windows.qcow2,if=none,format=qcow2,id=drive_dev_4_virtio_1,cache=none,discard=unmap,aio=io_uring,detect-zeroes=unmap
 -device
-virtio-blk-pci,drive=drive_dev_4_virtio_1,id=dev_4_virtio_1,num-queues=4
+virtio-blk-pci,drive=drive_dev_4_virtio_1,id=dev_4_virtio_1,num-queues=4,iothread=iothread_dev_4_virtio_1
 -drive
 file=/My_Disk/QEMU-WorkSpace/ISO_Files/Win11_24H2_Italian_x64.iso,media=cdrom,readonly=on,id=dev_5_cdrom_1
 -vga

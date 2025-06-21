@@ -1,16 +1,13 @@
 # File: modules/logging.sh
 # Descrizione: Sistema di logging avanzato (file + console).
 
-# Funzione per terminazione immediata
-die() {
-    REQUEST_DIE=true
-    log_error "DIE: $1"
-    # Disabilita temporaneamente gli handler di trap
-    # trap - EXIT INT TERM
-    exit 1
-}
-
 init_logging() {
+    handle_die_signal() {
+        log_error "Ricevuto segnale di terminazione da un subshell"
+        cleanup_all
+        exit 1
+    }
+    trap handle_die_signal USR1
     if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
         exec 3>&1 4>&2
         trap 'cleanup_logging' EXIT

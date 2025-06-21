@@ -81,6 +81,24 @@ check_environment
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 setup_hugepages 
 
+handle_die_signal() {
+    log_error "Ricevuto segnale di terminazione da un subshell"
+    cleanup_all
+    exit 1
+}
+trap handle_die_signal USR1
+
+die() {
+    # Invia l'errore a stderr
+    log_error "DIE: $1" >&2
+    
+    # Invia un segnale personalizzato al processo principale
+    kill -s USR1 $$
+    
+    # Termina il subshell
+    exit 1
+}
+
 qemu_arguments=()
 prepare_qemu_arguments qemu_arguments
 
@@ -95,12 +113,6 @@ log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 show_vm_info
 
 printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
-
-echo "REQUEST_DIE: $REQUEST_DIE"
-if [[ "$REQUEST_DIE" == "true" ]]; then 
-  echo "REQUEST_DIE !!!"
-  exit 1
-fi
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
