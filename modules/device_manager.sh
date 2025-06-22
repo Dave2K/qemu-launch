@@ -32,15 +32,12 @@ register_params_default_from_profile() {
 # Analizza e registra i parametri di un dispositivo
 parse_and_register_device() {
     local params_str=$1
-    local index=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local has_id=false
     
-    log_debug "Analisi e registrazione dispositivo #$index"
-
     # Variabili temporanee per i parametri principali
     local device_type=""
     local device_profile=""
-    local has_id=false
 
     # Estrae tutti i parametri in un array
     declare -a params=()
@@ -61,13 +58,13 @@ parse_and_register_device() {
 
         case "$key" in
             "type") 
-                device_type="$value"
+                device_type="$value"                
+                ;;
+            "id") 
+                has_id=true                
                 ;;
             "profile")
                 device_profile="$value"
-                ;;
-            "id")
-                has_id=true
                 ;;
             *)
                 # Controlla se il parametro è supportato
@@ -82,38 +79,23 @@ parse_and_register_device() {
     done
 
     # Validazione parametro 'type' obbligatorio
-    [[ -z "$device_type" ]] && die "Dispositivo #$index: parametro '$DEVICE_PARAM_TYPE_NAME' mancante"
+    [[ -z "$device_type" ]] && die "Parametro '$DEVICE_PARAM_TYPE_NAME' mancante"
     if ! device_type_is_supported "$device_type"; then
-        die "Dispositivo #$index: tipo '$device_type' non supportato"
+        die "Tipo '$device_type' non supportato"
     fi
 
     # Validazione profilo
     if [[ -n "$device_profile" ]] && ! device_profile_is_supported "$device_profile"; then
-        die "Dispositivo #$index: $DEVICE_PARAM_PROFILE_NAME: '$device_profile' non supportato"
+        die "$DEVICE_PARAM_PROFILE_NAME: '$device_profile' non supportato"
     fi
-    # Se profile è vuoto viene settato a "default"
-    if [[ -z "$device_profile" ]]; then
-        device_profile="$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-        log_trace "Dispositivo #$index: $DEVICE_PARAM_PROFILE_NAME non trovato, settato a '$device_profile'"
-        # set_device_param "$index" "$DEVICE_PARAM_PROFILE_NAME" "$device_profile"
-        set_device_profile "$index" "$device_profile"
-    fi
+    
+    # Aggiunge un dispositivo e genera id
+    local index
+    local generate_id=$( [[ "$has_id" == "true" ]] && echo "false" || echo "true" )
+    add_device "$device_type" index "$generate_id"
 
-    # Genera ID univoco se necessario
-    if [[ "$has_id" == false ]]; then
-        # Ottieni conteggi PRIMA di registrare il dispositivo corrente
-        global_count=$(get_device_count)
-        type_count=$(get_device_count_by_type "$device_type")
-        
-        # Incrementa contatori per il nuovo dispositivo
-        global_count=$((global_count + 1))
-        type_count=$((type_count + 1))
-
-        local device_id="dev_${global_count}_${device_type}_${type_count}"
-        log_trace "Generato ID automatico: $device_id"
-    fi
-    # set_device_param "$index" "id" "$device_id"
-    set_device_id "$index" "$device_id"
+    # Possiamo accedere direttamente ai valori
+    log_trace "Dispositivo #$index registrato: type=$device_type, id=$(get_device_id "$index")"
     
     # Registra tutti i parametri con la corretta gerarchia
     register_params_default_from_profile "$index" "$device_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
@@ -186,7 +168,7 @@ build_qemu_device_args() {
     # Fase 1: Registrazione globale
     log_debug "🔍 FASE 1: Registrazione dispositivi ($device_count dispositivi)"
     for ((i=0; i<device_count; i++)); do
-        parse_and_register_device "${VM_DEVICES[$i]}" "$((i+1))"
+        parse_and_register_device "${VM_DEVICES[$i]}"
     done
 
     log_trace ""

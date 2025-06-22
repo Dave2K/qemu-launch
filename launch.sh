@@ -90,7 +90,7 @@ trap handle_die_signal USR1
 
 die() {
     # Invia l'errore a stderr
-    log_error "DIE: $1" >&2
+    log_error "${FUNCNAME[2]}: $1" >&2
     
     # Invia un segnale personalizzato al processo principale
     kill -s USR1 $$
@@ -146,9 +146,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     log_info "Trap modificato" 
     log_info "Watcher cleanup_all abilitato" 
 
-    # remote-viewer spice://127.0.0.1:$SPICE_PORT & 
+    remote-viewer spice://127.0.0.1:$SPICE_PORT & 
 
-    # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
+    ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
 
     # MONITOR_TYPE="UNIX"
     # log_debug "Tipo di monitor $MONITOR_TYPE"

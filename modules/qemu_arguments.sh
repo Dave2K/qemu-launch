@@ -73,7 +73,7 @@ prepare_qemu_arguments() {
     done
 
     # extra
-    [ "$QEMU_BOOT_MENU_TIMEOUT" = "true" ] && qemu_arguments_ref+=( -boot menu=on )
+    [ "$QEMU_BOOT_MENU_ENABLED" = "true" ] && qemu_arguments_ref+=( -boot menu=on )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
     [ "$QEMU_WINDOW" = "true" ] && qemu_arguments_ref+=( -display gtk,gl=on,show-cursor=on)

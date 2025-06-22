@@ -24,7 +24,6 @@ build_device_keycs(){
 build_device_param_key() {
     local index=$1 param=$2 
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    # echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}${param}"
     local keybase=$(build_device_keycs "${index}")
     echo "${keybase}${param}"
 }
@@ -54,7 +53,6 @@ build_device_type_key() {
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local keybase=$(build_device_keycs "${index}")
-    # echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_TYPE_NAME}"
     echo "${keybase}${DEVICE_PARAM_TYPE_NAME}"
 }
 get_device_type() {
@@ -63,28 +61,27 @@ get_device_type() {
     get_vm_config "$key"
 }
 set_device_type() {
-    local index=$1 device_type=$2
+    local index=$1 device_type_value=$2
     local key=$(build_device_type_key "$index")
-    set_vm_config "$key" "$device_type"
+    set_vm_config "$key" "$device_type_value"
 }
 
-# Gestione id dispositivo
+# Gestione id dispositivo (CORRETTA)
 build_device_id_key() {
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local keybase=$(build_device_keycs "${index}")
-    # echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_ID_NAME}"
     echo "${keybase}${DEVICE_PARAM_ID_NAME}"
 }
 get_device_id() {
     local index=$1
     local key=$(build_device_id_key "$index")
-    get_vm_config "$key"
+    echo $(get_vm_config "$key")
 }
 set_device_id() {
-    local index=$1 device_type=$2
+    local index=$1 device_id_value=$2
     local key=$(build_device_id_key "$index")
-    set_vm_config "$key" "$device_type"
+    set_vm_config "$key" "$device_id_value"
 }
 
 # Gestione profilo dispositivo
@@ -92,7 +89,6 @@ build_device_profile_key() {
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local keybase=$(build_device_keycs "${index}")
-    # echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_PROFILE_NAME}"
     echo "${keybase}${DEVICE_PARAM_PROFILE_NAME}"
 }
 get_device_profile() {
@@ -101,19 +97,17 @@ get_device_profile() {
     get_vm_config "$key"
 }
 set_device_profile() {
-    local index=$1 device_type=$2
+    local index=$1 profile_value=$2
     local key=$(build_device_profile_key "$index")
-    set_vm_config "$key" "$device_type"
+    set_vm_config "$key" "$profile_value"
 }
 
-# Gestione collegamento controlle al dispositivo
+# Gestione collegamento controller al dispositivo
 build_device_controller_key() {
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local keybase=$(build_device_keycs "${index}")
-    # echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}${VM_CONFIG_CONTROLLER_KEY}"
     echo "${keybase}${VM_CONFIG_CONTROLLER_KEY}"
-
 }
 get_device_controller() {
     local index=$1
@@ -121,9 +115,9 @@ get_device_controller() {
     get_vm_config "$key"
 }
 set_device_controller() {
-    local index=$1 device_type=$2
+    local index=$1 controller_value=$2
     local key=$(build_device_controller_key "$index")
-    set_vm_config "$key" "$device_type"
+    set_vm_config "$key" "$controller_value"
 }
 
 # Recupera l'id della base del controller
@@ -172,6 +166,28 @@ get_device_count_by_type() {
     done
 
     echo "${#seen[@]}"
+}
+
+# Genera un ID dispositivo univoco basato su tipo e conteggi attuali
+add_device() {
+    local device_type=$1
+    local -n __index_ref=$2
+    local autogenerate=$3
+
+    log_trace "autogenerate: $autogenerate"
+
+    if [[ "$autogenerate" == "true" ]]; then
+        local global_count=$(get_device_count)
+        local type_count=$(get_device_count_by_type "$device_type")
+        
+        __index_ref=$((global_count + 1))
+        type_count=$((type_count + 1))
+
+        local device_id="dev_${__index_ref}_${device_type}_${type_count}"
+        set_device_id "${__index_ref}" "${device_id}"
+    fi
+
+    set_device_type "${__index_ref}" "${device_type}"
 }
 
 
