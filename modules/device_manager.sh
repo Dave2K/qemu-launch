@@ -100,9 +100,12 @@ parse_and_register_device() {
     # Registra tutti i parametri con la corretta gerarchia
     register_params_default_from_profile "$index" "$device_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
     log_trace "lettura :: device_profile:$device_profile :: default::$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-    if [[ "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
-        log_trace "Settaggio dal profilo: $device_profile" 
+    if [[ -n "$device_profile" && "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
+        log_trace "Settaggio dispositivo #$index dal profilo: $device_profile" 
         register_params_default_from_profile "$index" "$device_type" "$device_profile"
+    else
+        log_trace "Settaggio dispositivo #$index settaggio automatico profilo default" 
+        set_device_profile "$index" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
     fi
 
     # Registra parametri specifici del dispositivo
@@ -120,39 +123,6 @@ parse_and_register_device() {
 
     log_debug "Dispositivo #$index registrato: type=$device_type, profile=$device_profile"
 }
-
-# # Ottieni il valore di un parametro con gerarchia di fallback
-# get_device_param() {
-#     local index=$1 param=$2 optional=${3:-false}
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-
-#     # Ottieni tipo e profilo
-#     local device_type=$(get_device_type "$index")
-#     local device_profile=$(get_device_profile "$index")
-
-#     # 1. Parametro specifico del dispositivo
-#     local specific_key="${index}${cs}${device_type}${cs}${device_profile}${cs}${param}"
-#     local value=$(get_vm_config "$specific_key")
-#     [[ -n "$value" ]] && { echo "$value"; return; }
-
-#     # 2. Default per profilo specifico
-#     local profile_key="${device_type}/${device_profile}/${param}"
-#     value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]-}"
-#     [[ -n "$value" ]] && { echo "$value"; return; }
-
-#     # 3. Default globale per tipo dispositivo
-#     local default_key="${device_type}/${DEVICE_PROFILE_TYPE_DEFAULT_NAME}/${param}"
-#     value="${VM_DEVICE_TYPE_DEFAULTS[$default_key]-}"
-#     [[ -n "$value" ]] && { echo "$value"; return; }
-
-#     # Se opzionale, restituisci stringa vuota (cioè "null" semantico in Bash)
-#     if [[ "$optional" == true ]]; then
-#         echo ""
-#         return
-#     fi
-
-#     die "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo $device_type"
-# }
 
 # Costruisce gli argomenti QEMU per tutti i dispositivi
 build_qemu_device_args() {
@@ -200,7 +170,7 @@ build_qemu_device_args() {
             if [[ -n "$existing_id" ]]; then
                 log_debug "  Controller già creato: $device_type/$device_profile ($existing_id)"
                 # Collega il dispositivo al controller esistente
-                set_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY" "$existing_id"
+                set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$existing_id"
             else
                 log_debug "  Creazione nuovo controller: $device_type/$device_profile"
                 
@@ -214,10 +184,14 @@ build_qemu_device_args() {
                 # local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
                 local device_id=$(get_device_id "$index")
 
-                # Registra SOLO il controller_id
-                set_controller_id "$device_type" "$device_profile" "$controller_id"
-                # set_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY" "$controller_id"
-                set_device_controller "$index" "$controller_id"
+                local ctrl_index
+                add_controller ctrl_index "false"
+                set_device_id $ctrl_index "$controller_id"
+                
+                # set_controller_id "$device_type" "$device_profile" "$controller_id"
+                set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+                # set_link_device_controller_by_id "$index" "$controller_id"
+
                 log_debug "  ID controller: $controller_id"
                 log_debug "  ID dispositivo (fase1): $device_id"
 
@@ -231,18 +205,17 @@ build_qemu_device_args() {
         fi
     done
 
-    log_trace ""
-    log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
+    log_debug ""
+    log_debug "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
     last_prefix=""
     for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
         current_prefix="${key%%::*}"
         if [[ "$current_prefix" != "$last_prefix" ]]; then
-            log_trace ""
+            log_debug ""
             last_prefix="$current_prefix"
         fi
-        log_trace "  $key = ${VM_CONFIG[$key]}"
+        log_debug "  $key = ${VM_CONFIG[$key]}"
     done
-
 
     # Fase 3: Collegamento dispositivi
     log_debug "🔌 FASE 3: Collegamento dispositivi"
@@ -267,14 +240,6 @@ build_qemu_device_args() {
         
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
     done
-
-    # log_debug ""
-    # log_debug "Dispositivi collegati: $(get_device_count)"
-    # for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
-    #     local count
-    #     count=$(get_device_count_by_type "$dtype")
-    #     log_debug "  $dtype: $count"
-    # done
 
     log_debug "✅ FINE costruzione argomenti dispositivi"
 }

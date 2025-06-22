@@ -23,7 +23,7 @@ nvme_create_controller() {
     local max_ioqpairs=$(get_device_param "$index" "$DEVICE_PARAM_MAXIOQPAIRS_NAME")
     
     # Recupera l'ID controller generato nella fase 1 di registrazione
-    local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
+    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
     
     # Genera un seriale univoco per il controller
     local serial=$(generate_nvme_serial)
@@ -53,7 +53,7 @@ nvme_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
+    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     

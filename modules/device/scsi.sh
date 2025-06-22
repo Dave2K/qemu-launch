@@ -11,7 +11,9 @@ scsi_create_controller() {
     # Recupera informazioni dispositivo
     local device_type=$(get_device_type "$index")
     local device_profile=$(get_device_profile "$index")
-    local controller_id=$(get_controller_id "$device_type" "$device_profile")
+    # local controller_id=$(get_controller_id "$device_type" "$device_profile")
+    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
+                
     local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
     # Recupera parametri configurazione
@@ -60,7 +62,7 @@ scsi_attach_device() {
     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local controller_id=$(get_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY")
+    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     

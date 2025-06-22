@@ -150,11 +150,6 @@ handle_usb_select() {
   fi
 }
 
-# guest_shutdown() {
-#   check_qemu_pid
-#   echo "Invio comando di spegnimento guest..."
-#   qemu_monitor_cmd "system_powerdown"
-# }
 guest_shutdown() {
   check_qemu_pid
   echo "Invio comando di spegnimento guest..."
@@ -163,7 +158,7 @@ guest_shutdown() {
   # Attesa effettiva con timeout
   local timeout=60
   echo -n "In attesa dello spegnimento per $timeout secondi"
-  while kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+  while sudo kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
     echo -n "."
     sleep 1
     ((timeout--))

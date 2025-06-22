@@ -148,7 +148,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
 
     remote-viewer spice://127.0.0.1:$SPICE_PORT & 
 
-    ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
+    # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
 
     # MONITOR_TYPE="UNIX"
     # log_debug "Tipo di monitor $MONITOR_TYPE"

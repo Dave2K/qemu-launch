@@ -89,10 +89,9 @@ vhost-user-fs-pci,queue-size=1024,tag=VirtioFS_Folder,chardev=char0
 memory-backend-memfd,id=mem,size=8G,share=on
 -numa
 node,memdev=mem
--boot
-menu=on
--daemonize
 -nodefaults
+-display
+spice-app
 -D
 /My_Disk/QEMU-WorkSpace/logs/Windows_11_Pro_qemu.log
 -d

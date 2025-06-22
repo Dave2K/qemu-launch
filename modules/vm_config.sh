@@ -107,14 +107,14 @@ build_device_controller_key() {
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local keybase=$(build_device_keycs "${index}")
-    echo "${keybase}${VM_CONFIG_CONTROLLER_KEY}"
+    echo "${keybase}${DEVICE_PARAM_CONTROLLERID_NAME}"
 }
-get_device_controller() {
+get_link_device_controller() {
     local index=$1
     local key=$(build_device_controller_key "$index")
     get_vm_config "$key"
 }
-set_device_controller() {
+set_link_device_controller_by_id() {
     local index=$1 controller_value=$2
     local key=$(build_device_controller_key "$index")
     set_vm_config "$key" "$controller_value"
@@ -174,15 +174,15 @@ add_device() {
     local -n __index_ref=$2
     local autogenerate=$3
 
-    log_trace "autogenerate: $autogenerate"
+    # log_trace "autogenerate: $autogenerate"
+
+    local global_count=$(get_device_count)
+    local type_count=$(get_device_count_by_type "$device_type")
+    
+    __index_ref=$((global_count + 1))
+    type_count=$((type_count + 1))
 
     if [[ "$autogenerate" == "true" ]]; then
-        local global_count=$(get_device_count)
-        local type_count=$(get_device_count_by_type "$device_type")
-        
-        __index_ref=$((global_count + 1))
-        type_count=$((type_count + 1))
-
         local device_id="dev_${__index_ref}_${device_type}_${type_count}"
         set_device_id "${__index_ref}" "${device_id}"
     fi
@@ -190,19 +190,27 @@ add_device() {
     set_device_type "${__index_ref}" "${device_type}"
 }
 
+add_controller() {
+    local -n index=$1
+    local autogenerate=$2
+    add_device "$DEVICE_TYPE_CONTROLLER_NAME" index "$autogenerate"
+}
 
+#
+# DA MODIFICARE
+#
 # Gestione id controller
 get_controller_id() {
     local type=$1 profile=$2
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    # local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
-    local key="${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
+    # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+    local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
     get_vm_config "$key"
 }
-set_controller_id() {
-    local type=$1 profile=$2 id=$3
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    # local key="${VM_CONFIG_INDEX}${cs}${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
-    local key="${VM_CONFIG_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
-    set_vm_config "$key" "$id"
-}
+# set_controller_id() {
+#     local type=$1 profile=$2 id=$3
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+#     local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
+#     set_vm_config "$key" "$id"
+# }

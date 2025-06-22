@@ -38,7 +38,7 @@ qemu_monitor_cmd() {
   local cmd="$1"
   local res
 
-  res=$(echo "$cmd" | $SUDO_CMD socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+  res=$(echo "$cmd" | sudo socat - UNIX-CONNECT:"$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
   local status=$?
 
   if [[ $status -ne 0 ]]; then

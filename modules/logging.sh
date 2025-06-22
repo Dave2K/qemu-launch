@@ -38,7 +38,7 @@ _log() {
     fi
 
     case $SCRIPT_LOG_LEVEL in
-        trace) ;;  # mostra tutto
+        trace) ;;  
         debug) [[ "$level" == "trace" ]] && return ;;
         info)  [[ "$level" == "trace" || "$level" == "debug" ]] && return ;;
         warn)  [[ "$level" =~ ^(trace|debug|info)$ ]] && return ;;
