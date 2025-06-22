@@ -164,7 +164,13 @@ function show_vm_info() {
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
     log_info "VM_HAS_VIRTIO: $VM_HAS_VIRTIO"
     
+    log_info ""
     log_operation "Dispositivi collegati $(get_device_count) : "
+    for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
+        local count
+        count=$(get_device_count_by_type "$dtype")
+        log_info "  $dtype: $count"
+    done
 
     log_operation "Utilizzo : "
     # da cocnludere per i prossimi options

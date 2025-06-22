@@ -24,7 +24,7 @@ register_params_default_from_profile() {
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
             local value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]}"
             set_device_param "$index" "$param" "$value"
-            log_trace "${FUNCNAME[0]}: Registrato default profilo: '$profile'  $param = $value"
+            log_trace "Registrato il default del profilo: '$profile'  $param = $value"
         fi
     done
 }
@@ -223,16 +223,19 @@ build_qemu_device_args() {
                 log_debug "  Creazione nuovo controller: $device_type/$device_profile"
                 
                 # Genera SOLO ID controller (non modificare device_id)
-                local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
+                # local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
+                local base_id=$(get_controller_base_id "$device_type")
                 [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
                 local controller_id="${base_id}_${device_profile}"
                 
                 # Recupera l'ID dispositivo GIÀ ESISTENTE dalla fase 1
-                local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-                
+                # local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+                local device_id=$(get_device_id "$index")
+
                 # Registra SOLO il controller_id
                 set_controller_id "$device_type" "$device_profile" "$controller_id"
-                set_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY" "$controller_id"
+                # set_device_param "$index" "$VM_CONFIG_CONTROLLER_KEY" "$controller_id"
+                set_device_controller "$index" "$controller_id"
                 log_debug "  ID controller: $controller_id"
                 log_debug "  ID dispositivo (fase1): $device_id"
 
@@ -283,13 +286,13 @@ build_qemu_device_args() {
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
     done
 
-    log_debug ""
-    log_debug "Dispositivi collegati: $(get_device_count)"
-    for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
-        local count
-        count=$(get_device_count_by_type "$dtype")
-        log_debug "  $dtype: $count"
-    done
+    # log_debug ""
+    # log_debug "Dispositivi collegati: $(get_device_count)"
+    # for dtype in "${VM_DEVICES_TYPES_SUPPORTED[@]}"; do
+    #     local count
+    #     count=$(get_device_count_by_type "$dtype")
+    #     log_debug "  $dtype: $count"
+    # done
 
     log_debug "✅ FINE costruzione argomenti dispositivi"
 }
