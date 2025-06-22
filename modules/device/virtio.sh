@@ -42,7 +42,6 @@ virtio_attach_device() {
         iothread_option=",iothread=$iothread_id"
     fi
 
-    # CORREZIONE PRINCIPALE: collega esplicitamente il drive al dispositivo
     a_ref+=(
         "-drive"
         "file=$file,if=none,format=$format,id=drive_$id,cache=$cache,discard=$discard$advanced_options"

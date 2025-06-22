@@ -108,8 +108,9 @@ DEVICE_VALUEPARAM_AUTO_NAME="{auto}"
 # Array globale per la configurazione della VM
 declare -gA VM_CONFIG=()
 VM_CONFIG_CHAR_SEPARATOR="::"
-VM_CONFIG_INDEX="config"
-VM_CONFIG_DEVICES="devices"
+VM_CONFIG_FAMILY_KEY="params"
+# VM_CONFIG_INDEX="config"
+# VM_CONFIG_DEVICES="devices"
 VM_CONFIG_CONTROLLER_KEY="controller_id"
 VM_CONFIG_CONTROLLER_NAME="controller"
 VM_CONFIG_CONTROLLER_ID="ctrl"
