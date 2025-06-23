@@ -119,12 +119,12 @@ get_controller_base_id() {
 # Controlla se il tipo è presente nel gruppo dei tipi supportati
 device_type_is_supported() {
     local type="$1"
-    array_contains "$type" "${VM_DEVICES_TYPES_SUPPORTED[@]}"
+    array_contains "$type" "${VM_DEVICE_TYPES_SUPPORTED[@]}"
 }
 # Controlla se il profile è presente nel gruppo dei profili supportati
 device_profile_is_supported() {
     local profile="$1"
-    array_contains "$profile" "${VM_DEVICES_PROFILES_SUPPORTED[@]}"
+    array_contains "$profile" "${VM_DEVICE_PROFILES_SUPPORTED[@]}"
 }
 
 # Restituisce il numero totale di dispositivi configurati
@@ -211,25 +211,6 @@ set_device_controllerid(){
     local controller_id=$2
     set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
 }
-
-#
-# DA MODIFICARE
-#
-# Gestione id controller
-# get_controller_id() {
-#     local type=$1 profile=$2
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
-#     local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
-#     get_vm_config "$key"
-# }
-# set_controller_id() {
-#     local type=$1 profile=$2 id=$3
-#     local cs=$VM_CONFIG_CHAR_SEPARATOR
-#     # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
-#     local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
-#     set_vm_config "$key" "$id"
-# }
 
 search_device() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR

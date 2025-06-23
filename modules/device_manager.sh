@@ -19,7 +19,7 @@ register_params_default_from_profile() {
     local index=$1 device_type=$2 profile=$3
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     
-    for param in "${VM_DEVICES_PARAMS_SUPPORTED[@]}"; do
+    for param in "${VM_DEVICE_PARAMS_SUPPORTED[@]}"; do
         local profile_key="$device_type/$profile/$param"
         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
             local value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]}"
@@ -68,9 +68,9 @@ parse_and_register_device() {
                 ;;
             *)
                 # Controlla se il parametro è supportato
-                if ! array_contains "$key" "${VM_DEVICES_PROFILES_SUPPORTED[@]}" \
-                    && ! array_contains "$key" "${VM_DEVICES_TYPES_SUPPORTED[@]}" \
-                    && ! array_contains "$key" "${VM_DEVICES_PARAMS_SUPPORTED[@]}"; then
+                if ! array_contains "$key" "${VM_DEVICE_PROFILES_SUPPORTED[@]}" \
+                    && ! array_contains "$key" "${VM_DEVICE_TYPES_SUPPORTED[@]}" \
+                    && ! array_contains "$key" "${VM_DEVICE_PARAMS_SUPPORTED[@]}"; then
                     die "${FUNCNAME[0]}: Il parametro \"$key\" non è supportato"
                 fi
                 ;;
@@ -133,12 +133,12 @@ build_qemu_device_args() {
     load_device_modules
 
     # Mappa per tracciare i controller creati
-    local device_count=${#VM_DEVICES[@]}
+    local device_count=${#VM_DEVICE_REQUESTED[@]}
 
     # Fase 1: Registrazione globale
     log_debug "🔍 FASE 1: Registrazione dispositivi ($device_count dispositivi)"
     for ((i=0; i<device_count; i++)); do
-        parse_and_register_device "${VM_DEVICES[$i]}"
+        parse_and_register_device "${VM_DEVICE_REQUESTED[$i]}"
     done
 
     log_trace ""
