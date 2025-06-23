@@ -11,7 +11,6 @@ scsi_create_controller() {
     # Recupera informazioni dispositivo
     local device_type=$(get_device_type "$index")
     local device_profile=$(get_device_profile "$index")
-    # local controller_id=$(get_controller_id "$device_type" "$device_profile")
     local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
                 
     local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")

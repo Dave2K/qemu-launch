@@ -109,16 +109,6 @@ build_device_controller_key() {
     local keybase=$(build_device_keycs "${index}")
     echo "${keybase}${DEVICE_PARAM_CONTROLLERID_NAME}"
 }
-get_link_device_controller() {
-    local index=$1
-    local key=$(build_device_controller_key "$index")
-    get_vm_config "$key"
-}
-set_link_device_controller_by_id() {
-    local index=$1 controller_value=$2
-    local key=$(build_device_controller_key "$index")
-    set_vm_config "$key" "$controller_value"
-}
 
 # Recupera l'id della base del controller
 get_controller_base_id() {
@@ -195,18 +185,44 @@ add_controller() {
     local autogenerate=$2
     add_device "$DEVICE_TYPE_CONTROLLER_NAME" index "$autogenerate"
 }
+generate_controller_id(){
+    local device_type=$1
+    local device_profile=$2
+    local base_id=$(get_controller_base_id "$device_type")
+    [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
+    echo "${base_id}_${device_profile}"
+}
+
+get_controller_id()
+{
+    local index=$1
+    local id=$2
+    get_device_id "$index" "$id"
+}
+set_controller_id()
+{
+    local index=$1
+    local id=$2
+    set_device_id "$index" "$id"
+}
+
+set_device_controllerid(){
+    local index=$1
+    local controller_id=$2
+    set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+}
 
 #
 # DA MODIFICARE
 #
 # Gestione id controller
-get_controller_id() {
-    local type=$1 profile=$2
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
-    local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
-    get_vm_config "$key"
-}
+# get_controller_id() {
+#     local type=$1 profile=$2
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+#     # local key="${VM_CONFIG_INDEX}${cs}${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}"
+#     local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
+#     get_vm_config "$key"
+# }
 # set_controller_id() {
 #     local type=$1 profile=$2 id=$3
 #     local cs=$VM_CONFIG_CHAR_SEPARATOR
@@ -214,3 +230,51 @@ get_controller_id() {
 #     local key="${DEVICE_TYPE_CONTROLLER_NAME}${cs}${type}${cs}${profile}${cs}id"
 #     set_vm_config "$key" "$id"
 # }
+
+search_device() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local -A match_filters=()
+    local -A matched_indices=()
+
+    # Costruisci mappa dei filtri: key=value
+    for pair in "$@"; do
+        local key=${pair%%=*}
+        local value=${pair#*=}
+        match_filters["$key"]="$value"
+    done
+
+    # Cerca nei dispositivi
+    for config_key in "${!VM_CONFIG[@]}"; do
+        if [[ "$config_key" =~ ^([0-9]+)${cs}device${cs}(.+)$ ]]; then
+            local index="${BASH_REMATCH[1]}"
+            local param="${BASH_REMATCH[2]}"
+            local value="${VM_CONFIG[$config_key]}"
+
+            # Se parametro richiesto, memorizza il valore
+            if [[ -n "${match_filters[$param]}" && "${match_filters[$param]}" == "$value" ]]; then
+                matched_indices["$index"]=$((matched_indices["$index"] + 1))
+            fi
+        fi
+    done
+
+    # Conta i parametri totali richiesti
+    local required_count=${#match_filters[@]}
+
+    # Stampa solo gli indici che hanno *tutti* i match richiesti
+    for idx in "${!matched_indices[@]}"; do
+        if [[ "${matched_indices[$idx]}" -eq "$required_count" ]]; then
+            echo "$idx"
+        fi
+    done
+}
+
+device_exists_as_controller_id() {
+    local search_id="$1"
+    local param_type="${DEVICE_PARAM_TYPE_NAME:-type}"
+    local param_id="${DEVICE_PARAM_ID_NAME:-id}"
+    local type_value="${DEVICE_TYPE_CONTROLLER_NAME:-controller}"
+
+    mapfile -t matches < <(search_device "$param_type=$type_value" "$param_id=$search_id")
+
+    [[ ${#matches[@]} -gt 0 ]]
+}

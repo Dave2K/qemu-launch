@@ -142,7 +142,7 @@ build_qemu_device_args() {
     done
 
     log_trace ""
-    log_trace "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 1 (ordinata) ==="
+    log_trace "=== PARSING COMPLETATO ==="
     last_prefix=""
     for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
         current_prefix="${key%%::*}"
@@ -165,32 +165,29 @@ build_qemu_device_args() {
         # Processa solo i dispositivi controller
         if [[ "$device_type" =~ ^($DEVICE_TYPE_SCSI_NAME|$DEVICE_TYPE_SATA_NAME|$DEVICE_TYPE_NVME_NAME|$DEVICE_TYPE_VIRTIO_NAME)$ ]]; then
             # Controlla se il controller è già stato creato
-            local existing_id=$(get_controller_id "$device_type" "$device_profile")   
-            log_trace "existing_id: $existing_id  $device_type $device_profile"         
-            if [[ -n "$existing_id" ]]; then
+            local controller_id=$(generate_controller_id "$device_type" "$device_profile")
+            log_trace "Verifico presenza controller id: $controller_id"
+            # local existing_id=$(device_exists_as_controller_id "$controller_id")   
+            # log_trace "existing_id: $existing_id  $device_type $device_profile"         
+            # if [[ -n "$existing_id" ]]; then
+            if device_exists_as_controller_id "$controller_id"; then
                 log_debug "  Controller già creato: $device_type/$device_profile ($existing_id)"
                 # Collega il dispositivo al controller esistente
-                set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$existing_id"
+                # set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$existing_id"
+                set_device_controllerid "$index" "$controller_id"
             else
-                log_debug "  Creazione nuovo controller: $device_type/$device_profile"
-                
-                # Genera SOLO ID controller (non modificare device_id)
-                # local base_id="${VM_CONTROLLER_BASE_IDS[$device_type]}"
-                local base_id=$(get_controller_base_id "$device_type")
-                [[ -z "$base_id" ]] && base_id="${VM_CONFIG_CONTROLLER_ID}_$device_type"
-                local controller_id="${base_id}_${device_profile}"
-                
-                # Recupera l'ID dispositivo GIÀ ESISTENTE dalla fase 1
-                # local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+                log_debug "  Creazione nuovo controller: $controller_id"
                 local device_id=$(get_device_id "$index")
 
                 local ctrl_index
                 add_controller ctrl_index "false"
-                set_device_id $ctrl_index "$controller_id"
+                set_controller_id "$ctrl_index" "$controller_id"
+                # set_device_id $ctrl_index "$controller_id"
                 
                 # set_controller_id "$device_type" "$device_profile" "$controller_id"
-                set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
-                # set_link_device_controller_by_id "$index" "$controller_id"
+
+                set_device_controllerid "$index" "$controller_id"
+                # set_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
 
                 log_debug "  ID controller: $controller_id"
                 log_debug "  ID dispositivo (fase1): $device_id"
@@ -206,7 +203,7 @@ build_qemu_device_args() {
     done
 
     log_debug ""
-    log_debug "=== STRUTTURA COMPLETA CONFIGURAZIONE FASE 2 (ordinata) ==="
+    log_debug "=== CONFIGURAZIONE CONTROLLER COMPLETATA ==="
     last_prefix=""
     for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
         current_prefix="${key%%::*}"
@@ -239,6 +236,18 @@ build_qemu_device_args() {
         esac
         
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
+    done
+
+    log_debug ""
+    log_debug "=== CONFIGURAZIONE COMPLETATA ==="
+    last_prefix=""
+    for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
+        current_prefix="${key%%::*}"
+        if [[ "$current_prefix" != "$last_prefix" ]]; then
+            log_debug ""
+            last_prefix="$current_prefix"
+        fi
+        log_debug "  $key = ${VM_CONFIG[$key]}"
     done
 
     log_debug "✅ FINE costruzione argomenti dispositivi"
