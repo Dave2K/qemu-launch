@@ -125,9 +125,9 @@ add_config() {
     local -n index_ref=$1
     local device_type=$2
     local device_profile=$3
-    local global_count=$(get_config_count)    
+    local config_count=$(get_config_count)    
     
-    index_ref=$((global_count + 1))
+    index_ref=$((config_count + 1))
 
     set_config_type "${index_ref}" "${device_type}"
     set_config_profile "${index_ref}" "${device_profile}"
@@ -148,13 +148,13 @@ register_params_default_from_profile() {
 }
 
 # Analizza e registra i parametri di un dispositivo
-parse_and_register_device() {
+parse_and_register_config() {
     local params_str=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local has_id=false
     
     # Variabili temporanee per i parametri principali
-    local device_type=""
+    local config_type=""
     local device_profile=""
 
     # Estrae tutti i parametri in un array
@@ -175,7 +175,7 @@ parse_and_register_device() {
 
         case "$key" in
             "type") 
-                device_type="$value"                
+                config_type="$value"                
                 ;;
             "id") 
                 has_id=true                
@@ -197,12 +197,12 @@ parse_and_register_device() {
     done
 
     # Validazione parametro 'type' obbligatorio
-    if [[ -z "$device_type" ]]; then
+    if [[ -z "$config_type" ]]; then
         log_error "Parametro '$DEVICE_PARAM_TYPE_NAME' mancante"
         die
     fi
-    if ! device_type_is_supported "$device_type"; then
-        log_error "Tipo '$device_type' non supportato"
+    if ! device_type_is_supported "$config_type"; then
+        log_error "Tipo '$config_type' non supportato"
         die
     fi
 
@@ -217,16 +217,16 @@ parse_and_register_device() {
     fi    
     # Aggiunge un dispositivo e inserisce type e profile
     local index
-    add_config index "$device_type" "$device_profile" 
+    add_config index "$config_type" "$device_profile" 
 
     # Possiamo accedere direttamente ai valori
-    log_trace "Elemento #$index registrato: type=$device_type, profile=$device_profile"
+    log_trace "Elemento #$index registrato: type=$config_type, profile=$device_profile"
     
     # Registra tutti i parametri con la corretta gerarchia
-    register_params_default_from_profile "$index" "$device_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
+    register_params_default_from_profile "$index" "$config_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
     if [[ "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
         log_trace "Settaggio dispositivo #$index dal profilo: $device_profile" 
-        register_params_default_from_profile "$index" "$device_type" "$device_profile"
+        register_params_default_from_profile "$index" "$config_type" "$device_profile"
     fi
 
     # Registra parametri specifici del dispositivo
@@ -242,49 +242,28 @@ parse_and_register_device() {
         fi
     done
 
-    log_debug "Dispositivo #$index registrato: type=$device_type, profile=$device_profile"
+    log_debug "Dispositivo #$index registrato: type=$config_type, profile=$device_profile"
 }
 
 build_vmconfig() {
+    log_operation "Inizio parsing VM_DEVICE_REQUESTED e registrazione in VM_CONFIG"
 
-    log_debug "🚀 INIZIO parsing VM_DEVICE_REQUESTED e registrazione in VM_CONFIG"
+    log_trace ""
+    log_trace "=== VM_DEVICE_REQUESTED"
+    log_trace ""
+    log_array_vm VM_DEVICE_REQUESTED
+    log_trace ""
 
-    # Mappa per tracciare i controller creati
-    local device_count=${#VM_DEVICE_REQUESTED[@]}
-    for ((i=0; i<device_count; i++)); do
-        parse_and_register_device "${VM_DEVICE_REQUESTED[$i]}"
+    local requested_count=${#VM_DEVICE_REQUESTED[@]}
+    for ((index_requested=0; index_requested<requested_count; index_requested++)); do
+        parse_and_register_config "${VM_DEVICE_REQUESTED[$index_requested]}"
     done
 
-
-    log_array_vm() {
-        local -n assoc_array="$1"
-        local sep="$VM_CONFIG_CHAR_SEPARATOR"
-        local last_prefix=""
-
-        for key in $(printf '%s\n' "${!assoc_array[@]}" | sort); do
-            current_prefix="${key%%${sep}*}"
-            if [[ "$current_prefix" != "$last_prefix" ]]; then
-                log_trace ""
-                last_prefix="$current_prefix"
-            fi
-            log_trace "  $key = ${assoc_array[$key]}"
-        done
-    }
     log_trace ""
-    log_trace "=== PARSING COMPLETATO ==="
+    log_trace "=== Parsing VM_DEVICE_REQUESTED completato, risultati array VM_CONFIG ==="
+    log_trace ""
     log_array_vm VM_CONFIG
-
-
-
-    # log_trace ""
-    # log_trace "=== PARSING COMPLETATO ==="
-    # last_prefix=""
-    # for key in $(printf '%s\n' "${!VM_CONFIG[@]}" | sort); do
-    #     current_prefix="${key%%::*}"
-    #     if [[ "$current_prefix" != "$last_prefix" ]]; then
-    #         log_trace ""
-    #         last_prefix="$current_prefix"
-    #     fi
-    #     log_trace "  $key = ${VM_CONFIG[$key]}"
-    # done
+    log_trace ""
+exit
+    log_success "Completato parsing VM_DEVICE_REQUESTED e registrazione in VM_CONFIG"    
 }

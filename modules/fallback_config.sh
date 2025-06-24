@@ -34,6 +34,7 @@ if ! declare -p VM_DEVICE_REQUESTED &>/dev/null; then
   declare -gA VM_DEVICE_REQUESTED=()
 fi
 declare -gA VM_DEVICES=()
+declare -gA VM_CONFIG=()
 
 DEVICE_PROFILE_TYPE_DEFAULT_NAME="default"
 DEVICE_PROFILE_TYPE_PERFORMANCE_NAME="performance"
@@ -109,7 +110,6 @@ DEVICE_VALUEPARAM_AUTO_NAME="{auto}"
 # )
 
 # Array globale per la configurazione della VM
-declare -gA VM_CONFIG=()
 VM_CONFIG_CHAR_SEPARATOR="::"
 VM_CONFIG_FAMILY_KEY="device"
 

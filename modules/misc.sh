@@ -208,35 +208,24 @@ format_args() {
     echo
 }
 
+log_array_vm() {
+    local -n assoc_array="$1"
+    local sep="$VM_CONFIG_CHAR_SEPARATOR"
+    local last_prefix=""
+
+    for key in $(printf '%s\n' "${!assoc_array[@]}" | sort); do
+        current_prefix="${key%%${sep}*}"
+        if [[ "$current_prefix" != "$last_prefix" ]]; then
+            log_trace ""
+            last_prefix="$current_prefix"
+        fi
+        log_trace "  $key = ${assoc_array[$key]}"
+    done
+}
+
 # # Funzione di default per valori mancanti
 # default() {
 #     local default_value="$1"
 #     read -r input
 #     [[ -n "$input" ]] && echo "$input" || echo "$default_value"
 # }
-
-
-log_array_vm() {
-    local -n assoc_array="$1"
-    local sep="${VM_CONFIG_CHAR_SEPARATOR:-::}"
-    local last_prefix=""
-
-    local sorted_keys
-    sorted_keys=$(for key in "${!assoc_array[@]}"; do
-        # Estraggo prefisso e suffix usando il separatore dinamico
-        prefix="${key%%${sep}*}"
-        suffix="${key#*${sep}}"
-        printf "%08d%s%s%s%s\n" "$prefix" "$sep" "$suffix" "$sep" "$key"
-    done | sort | awk -F"$sep" '{ print $NF }')
-
-    while IFS= read -r key; do
-        current_prefix="${key%%${sep}*}"
-        if [[ "$current_prefix" != "$last_prefix" ]]; then
-            log_trace ""
-            last_prefix="$current_prefix"
-        fi
-        # Qui stampiamo chiave e valore
-        log_trace "  $key = ${assoc_array[$key]}"
-    done <<< "$sorted_keys"
-}
-

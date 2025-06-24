@@ -54,6 +54,7 @@ source "${MODULES_PATH}/network.sh"
 source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 source "${MODULES_PATH}/vm_config.sh"
+source "${MODULES_PATH}/vm_device.sh"
 
 ######################
 # trappa le subshell #
@@ -91,7 +92,8 @@ detect_host_info
 
 
 build_vmconfig
-exit
+build_vmdevices
+exit 1
 
 # Verifica dipendenze e permessi
 verify_sudo_privileges

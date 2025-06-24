@@ -1,0 +1,209 @@
+#!/bin/bash
+# File: modules/vm_device.sh
+
+# Imposta un valore in VM_DEVICES con chiave formattata
+set_vm_device() {
+    local key="$1"
+    local value="$2"
+    VM_DEVICES["$key"]="$value"
+}
+
+# Recupera un valore da VM_DEVICES
+get_vm_device() {
+    local key="$1"
+    echo "${VM_DEVICES[$key]-}"
+}
+
+# construisce la chiave inizale + il carattere separatore
+build_device_keycs(){
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}"
+}
+
+# Gestione param device
+build_device_param_key() {
+    local index=$1 param=$2 
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local keybase=$(build_device_keycs "${index}")
+    echo "${keybase}${param}"
+}
+get_device_param() {
+    local index=$1 param=$2 optional=${3:-false}
+    local key
+    key=$(build_device_param_key "$index" "$param")
+    local value=$(get_vm_device "$key")
+     [[ -n "$value" ]] && { echo "$value"; return; }
+    # Se opzionale, restituisci stringa vuota (cioè "null" semantico in Bash)
+    if [[ "$optional" == true ]]; then
+        echo ""
+        return
+    fi
+
+    log_error "Parametro obbligatorio mancante: '$param' per #$index"
+    die
+}
+set_device_param() {
+    local index=$1 param=$2 value=$3
+    local key
+    key=$(build_device_param_key "$index" "$param")
+    set_vm_device "$key" "$value"
+}
+
+# Gestione tipo elemento
+build_device_id_key() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local keybase=$(build_device_keycs "${index}")
+    echo "${keybase}${DEVICE_PARAM_ID_NAME}"
+}
+get_device_id() {
+    local index=$1
+    local key=$(build_device_id_key "$index")
+    get_vm_device "$key"
+}
+set_device_id() {
+    local index=$1 device_id_value=$2
+    local key=$(build_device_id_key "$index")
+    set_vm_device "$key" "$device_id_value"
+}
+
+# Gestione tipo elemento
+build_device_type_key() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local keybase=$(build_device_keycs "${index}")
+    echo "${keybase}${DEVICE_PARAM_TYPE_NAME}"
+}
+get_device_type() {
+    local index=$1
+    local key=$(build_device_type_key "$index")
+    get_vm_device "$key"
+}
+set_device_type() {
+    local index=$1 device_type_value=$2
+    local key=$(build_device_type_key "$index")
+    set_vm_device "$key" "$device_type_value"
+}
+
+# Gestione profilo elemento
+build_device_profile_key() {
+    local index=$1
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local keybase=$(build_device_keycs "${index}")
+    echo "${keybase}${DEVICE_PARAM_PROFILE_NAME}"
+}
+get_device_profile() {
+    local index=$1
+    local key=$(build_device_profile_key "$index")
+    get_vm_device "$key"
+}
+set_device_profile() {
+    local index=$1 device_profile_value=$2
+    local key=$(build_device_profile_key "$index")
+    set_vm_device "$key" "$device_profile_value"
+}
+
+# Restituisce il numero totale di elementi
+get_device_count() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local -A seen=()
+    for key in "${!VM_DEVICES[@]}"; do
+        if [[ "$key" =~ ^([1-9][0-9]*)"$cs" ]]; then
+            seen["${BASH_REMATCH[1]}"]=1
+        fi
+    done
+    echo "${#seen[@]}"
+}
+
+# Restituisce il numero totale di dispositivi configurati in base al tipo
+get_device_count_by_type() {
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local type_filter="$1"
+    local -A seen=()
+
+    local regex="^([1-9][0-9]*)${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_TYPE_NAME}\$"
+
+    for key in "${!VM_DEVICES[@]}"; do
+        if [[ "$key" =~ $regex ]]; then
+            local id="${BASH_REMATCH[1]}"
+            local type="${VM_DEVICES[$key]}"
+            [[ "$type" == "$type_filter" ]] && seen["$id"]=1
+        fi
+    done
+
+    echo "${#seen[@]}"
+}
+
+generate_device_id() {
+    local device_index=$1
+    local device_type=$2
+    local type_count=$3
+    echo "dev_${device_index}_${device_type}_${type_count}"
+}
+
+# Aggiunge un elemento in VM_DEVICES settando type e profile
+add_device() {
+    local -n device_index_ref=$1
+    local device_type=$2
+    local device_profile=$3
+    local device_id=$4
+    local device_count=$(get_device_count)    
+    local type_count=$(get_device_count_by_type "$device_type")
+    
+    device_index_ref=$((device_count + 1))
+    type_count=$((type_count + 1))
+
+    if [[ -z "$device_id" ]]; then
+        device_id=$(generate_device_id $device_index_ref $device_type $type_count)
+    fi
+
+    set_device_id "${device_index_ref}" "${device_id}"
+    set_device_type "${device_index_ref}" "${device_type}"
+    set_device_profile "${device_index_ref}" "${device_profile}"
+}
+
+
+build_vmdevices() {
+    log_operation "Inizio parsing VM_CONFIG e registrazione in VM_DEVICES"
+
+    # Mappa per tracciare i controller creati
+    local config_count=$(get_config_count)
+    # log_trace "config_count=$config_count"
+    for ((index_config=1; index_config<=config_count; index_config++)); do
+        local config_type=$(get_config_type $index_config)
+        local config_profile=$(get_config_profile $index_config)
+        local config_id=$(get_config_param $index_config $DEVICE_PARAM_ID_NAME true)
+        log_trace ""
+        log_trace "config_type=$config_type config_profile=$config_profile config_id=$config_id"
+
+        local index_device
+        add_device index_device $config_type $config_profile $config_id
+
+        device_type=$(get_device_param $index_device $DEVICE_PARAM_TYPE_NAME)
+        log_trace "index_device=$index_device device_type=$device_type"
+        log_trace ""
+        # case "$device_type" in
+        #     $DEVICE_TYPE_OVMFCODE_NAME) ovmfcode_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_OVMFVARS_NAME) ovmfvars_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_SATA_NAME) sata_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index_device" ;;
+        #     $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_device" ;;
+        #     *) 
+        #         log_error "Tipo dispositivo non supportato: '$device_type'"
+        #         die
+        #         ;;
+        # esac
+    done
+
+    log_trace ""
+    log_trace "=== Parsing VM_CONFIG completato, risultati array VM_DEVICES  ==="
+    log_trace ""
+    log_array_vm VM_DEVICES
+    log_trace ""
+
+    log_operation "Completato parsing VM_CONFIG e registrazione in VM_DEVICES"
+}
