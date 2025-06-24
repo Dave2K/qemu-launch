@@ -170,6 +170,7 @@ parse_and_register_config() {
             log_trace "parsing key=$key value: $value"
         else
             key="$param"
+            value=""
             log_trace "parsing solo key=$key"
         fi
 
@@ -193,7 +194,6 @@ parse_and_register_config() {
                 fi
                 ;;
         esac
-    
     done
 
     # Validazione parametro 'type' obbligatorio
@@ -208,7 +208,7 @@ parse_and_register_config() {
 
     # Validazione profilo
     if [[ -n "$device_profile" ]] && ! device_profile_is_supported "$device_profile"; then
-        log_error "$DEVICE_PARAM_PROFILE_NAME: '$device_profile' non supportato"
+        log_error "profilo: '$device_profile' non supportato"
         die
     fi
     # Se vuoto assegna il valore di default
@@ -264,6 +264,6 @@ build_vmconfig() {
     log_trace ""
     log_array_vm VM_CONFIG
     log_trace ""
-exit
+
     log_success "Completato parsing VM_DEVICE_REQUESTED e registrazione in VM_CONFIG"    
 }

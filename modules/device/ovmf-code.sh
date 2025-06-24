@@ -3,26 +3,32 @@
 # Gestione firmware OVMF (codice)
 
 ovmfcode_attach_device() {
-    local index=$1
-    local -n a_ref=$2
+    local index_config=$1
+    local index_device=$2
     
     log_trace "  Configurazione OVMF-CODE per dispositivo #$index"
     
     # Ottieni parametri
-    local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
+    local format=$(get_config_param "$index_config" "$DEVICE_PARAM_FORMAT_NAME")
+    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
+
+    set_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME" "$format"
+    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" "$file"
+}
+
+qemu_ovmfcode_attach_device() {
+    local index=$1
+    local -n a_ref=$2
+    
+    log_trace "  Configurazione QEMU OVMF-CODE per dispositivo #$index"
+    
+    # Ottieni parametri
     local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME")
-    local readonly=$(get_device_param "$index" "$DEVICE_PARAM_READONLY_NAME")
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
-    log_trace "    Driver: $driver"
-    log_trace "    Format: $format"
-    log_trace "    Readonly: $readonly"
-    log_trace "    File: $file"
-    log_trace "    ID: $id"
-    
     a_ref+=(
         "-drive"
-        "file=$file,if=pflash,format=$format,readonly=$readonly,id=$id"
+        "file=$file,if=pflash,format=$format,id=$id,readonly=on"
     )
 }

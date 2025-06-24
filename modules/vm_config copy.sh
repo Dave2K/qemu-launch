@@ -227,8 +227,8 @@ search_device() {
 
     # Cerca nei dispositivi
     for config_key in "${!VM_CONFIG[@]}"; do
-        if [[ "$config_key" =~ ^([0-9]+)${cs}device${cs}(.+)$ ]]; then
-            local index="${BASH_REMATCH[1]}"
+        if [[ "$config_key" =~ ^0*([0-9]+)${cs}device${cs}(.+)$ ]]; then
+            local index=$((10#${BASH_REMATCH[1]}))
             local param="${BASH_REMATCH[2]}"
             local value="${VM_CONFIG[$config_key]}"
 

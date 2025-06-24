@@ -83,3 +83,40 @@ prepare_qemu_arguments() {
     log_success "Preparazione argomenti QEMU completata" 
 }
 
+# Costruisce gli argomenti QEMU per tutti i dispositivi
+build_qemu_device_args() {
+    local -n args_ref=$1
+    args_ref=()
+
+    log_debug "Costruzione argomenti QEMU"
+
+    # Mappa per tracciare i controller creati
+    local device_count=$(get_device_count)
+    for ((index=1; index<=device_count; index++)); do
+        local device_type=$(get_device_type "$index")
+        local device_profile=$(get_device_profile "$index")
+        
+        log_debug "Collegamento dispositivo #$index: type=$device_type, profile=$device_profile"
+
+        # Instradamento alla funzione specifica
+        case "$device_type" in
+            $DEVICE_TYPE_OVMFCODE_NAME) qemu_ovmfcode_attach_device "$index" args_ref  ;;
+            $DEVICE_TYPE_OVMFVARS_NAME) qemu_ovmfvars_attach_device "$index" args_ref  ;;
+            # $DEVICE_TYPE_SCSI_NAME) qemu_scsi_attach_device "$index" args_ref  ;;
+        #     $DEVICE_TYPE_SATA_NAME) qemu_sata_attach_device "$index" args_ref  ;;
+        #     $DEVICE_TYPE_NVME_NAME) qemu_nvme_attach_device "$index" args_ref  ;;
+        #     $DEVICE_TYPE_VIRTIO_NAME) qemu_virtio_attach_device "$index" args_ref  ;;
+        #     $DEVICE_TYPE_IDE_NAME) qemu_ide_attach_device "$index" args_ref  ;;
+            $DEVICE_TYPE_CDROM_NAME) qemu_cdrom_attach_device "$index" args_ref  ;;
+            $DEVICE_TYPE_DISK_NAME) qemu_disk_attach_device "$index" args_ref  ;;
+            *) 
+                log_error "Tipo dispositivo non supportato: $device_type"
+                die
+                 ;;
+        esac
+        
+        log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"
+    done
+
+    log_debug "Completata costruzione argomenti dispositivi"
+}

@@ -3,10 +3,22 @@
 # Gestione dispositivi CD-ROM
 
 cdrom_attach_device() {
+    local index_config=$1
+    local index_device=$2
+    
+    log_trace "  Configurazione CDROM per dispositivo #$index"
+    
+    # Ottieni parametri
+    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
+
+    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME"
+}
+
+qemu_cdrom_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    log_trace "  Configurazione CDROM per dispositivo #$index"
+    log_trace "  Configurazione QEMU CDROM per dispositivo #$index"
     
     # Ottieni parametri
     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")

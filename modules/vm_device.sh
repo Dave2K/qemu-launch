@@ -1,6 +1,17 @@
 #!/bin/bash
 # File: modules/vm_device.sh
 
+# Carica i moduli per la gestione specifica dei dispositivi
+load_device_modules() {
+    local devices_dir="${BASH_SOURCE%/*}/device"
+    
+    for module in "$devices_dir"/*.sh; do
+        [[ -f "$module" ]] || continue
+        source "$module"
+        log_trace "Caricato modulo dispositivo: $(basename "$module")"
+    done
+}
+
 # Imposta un valore in VM_DEVICES con chiave formattata
 set_vm_device() {
     local key="$1"
@@ -18,7 +29,8 @@ get_vm_device() {
 build_device_keycs(){
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}"
+    local dec_index=$((10#$index))  # converte "01", "002", ecc. in decimale puro
+    printf "%02d%s%s%s" "$dec_index" "$cs" "$VM_CONFIG_FAMILY_KEY" "$cs"
 }
 
 # Gestione param device
@@ -109,8 +121,8 @@ get_device_count() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local -A seen=()
     for key in "${!VM_DEVICES[@]}"; do
-        if [[ "$key" =~ ^([1-9][0-9]*)"$cs" ]]; then
-            seen["${BASH_REMATCH[1]}"]=1
+        if [[ "$key" =~ ^0*([0-9]+)${cs} ]]; then
+            seen["$((10#${BASH_REMATCH[1]}))"]=1
         fi
     done
     echo "${#seen[@]}"
@@ -122,7 +134,7 @@ get_device_count_by_type() {
     local type_filter="$1"
     local -A seen=()
 
-    local regex="^([1-9][0-9]*)${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_TYPE_NAME}\$"
+    local regex="^0*([0-9]+)${cs}${VM_CONFIG_FAMILY_KEY}${cs}${DEVICE_PARAM_TYPE_NAME}\$"
 
     for key in "${!VM_DEVICES[@]}"; do
         if [[ "$key" =~ $regex ]]; then
@@ -151,7 +163,7 @@ add_device() {
     local device_count=$(get_device_count)    
     local type_count=$(get_device_count_by_type "$device_type")
     
-    device_index_ref=$((device_count + 1))
+    device_index_ref=$(printf "%02d" $((device_count + 1)))
     type_count=$((type_count + 1))
 
     if [[ -z "$device_id" ]]; then
@@ -165,6 +177,9 @@ add_device() {
 
 
 build_vmdevices() {
+    log_operation "Caricamento moduli..."
+    load_device_modules
+
     log_operation "Inizio parsing VM_CONFIG e registrazione in VM_DEVICES"
 
     # Mappa per tracciare i controller creati
@@ -183,20 +198,21 @@ build_vmdevices() {
         device_type=$(get_device_param $index_device $DEVICE_PARAM_TYPE_NAME)
         log_trace "index_device=$index_device device_type=$device_type"
         log_trace ""
-        # case "$device_type" in
-        #     $DEVICE_TYPE_OVMFCODE_NAME) ovmfcode_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_OVMFVARS_NAME) ovmfvars_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_SATA_NAME) sata_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index_device" ;;
-        #     $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_device" ;;
-        #     *) 
-        #         log_error "Tipo dispositivo non supportato: '$device_type'"
-        #         die
-        #         ;;
-        # esac
+        case "$device_type" in
+            $DEVICE_TYPE_OVMFCODE_NAME) ovmfcode_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_OVMFVARS_NAME) ovmfvars_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_config" "$index_device" ;;
+        #     $DEVICE_TYPE_SATDEVICE_TYPE_DISK_NAMEA_NAME) sata_attach_device "$index_config" "$index_device" ;;
+        #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_config" "$index_device" ;;
+        #     $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index_config" "$index_device" ;;
+        #     $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_DISK_NAME) disk_attach_device "$index_config" "$index_device" ;;
+            *) 
+                log_error "Tipo dispositivo non supportato: '$device_type'"
+                die
+                ;;
+        esac
     done
 
     log_trace ""

@@ -93,7 +93,6 @@ detect_host_info
 
 build_vmconfig
 build_vmdevices
-exit 1
 
 # Verifica dipendenze e permessi
 verify_sudo_privileges
