@@ -40,7 +40,7 @@ get_vm_config() {
 build_config_keycs(){
     local index=$1
     local cs=$VM_CONFIG_CHAR_SEPARATOR
-    echo "${index}${cs}${VM_CONFIG_FAMILY_KEY}${cs}"
+    printf "%02d%s%s%s" "$((10#$index))" "$cs" "$VM_CONFIG_FAMILY_KEY" "$cs"
 }
 
 # Gestione param config
@@ -113,8 +113,8 @@ get_config_count() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local -A seen=()
     for key in "${!VM_CONFIG[@]}"; do
-        if [[ "$key" =~ ^([1-9][0-9]*)"$cs" ]]; then
-            seen["${BASH_REMATCH[1]}"]=1
+        if [[ "$key" =~ ^0*([0-9]+)${cs} ]]; then
+            seen["$((10#${BASH_REMATCH[1]}))"]=1
         fi
     done
     echo "${#seen[@]}"
@@ -127,7 +127,7 @@ add_config() {
     local device_profile=$3
     local config_count=$(get_config_count)    
     
-    index_ref=$((config_count + 1))
+    index_ref=$(printf "%02d" $((config_count + 1)))
 
     set_config_type "${index_ref}" "${device_type}"
     set_config_profile "${index_ref}" "${device_profile}"
