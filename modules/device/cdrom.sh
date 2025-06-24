@@ -11,7 +11,7 @@ cdrom_attach_device() {
     # Ottieni parametri
     local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
 
-    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME"
+    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" $file
 }
 
 qemu_cdrom_attach_device() {
@@ -28,7 +28,6 @@ qemu_cdrom_attach_device() {
     log_trace "    ID: $id"
     
     a_ref+=(
-        "-drive"
-        "file=$file,media=cdrom,readonly=on,id=$id"
+        " -drive file=$file,media=cdrom,readonly=on,id=$id"
     )
 }

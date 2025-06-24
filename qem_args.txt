@@ -41,8 +41,7 @@ usb-kbd,bus=xhci_qemu_usb.0
 file=/My_Disk/QEMU-WorkSpace/storage/windows/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev_01_ovmf-code_1,readonly=on
 -drive
 file=/My_Disk/QEMU-WorkSpace/storage/windows/OVMF_VARS_4M.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
--drive
-file=/dev/sdb,media=disk,id=dev_03_disk_1
+ -drive file=/My_Disk/QEMU-WorkSpace/ISO_Files/Win11_24H2_Italian_x64.iso,media=cdrom,readonly=on,id=dev_03_cdrom_1
 -vga
 qxl
 -global
