@@ -43,7 +43,7 @@ source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/misc.sh"
 source "${MODULES_PATH}/host_info.sh"
 source "${MODULES_PATH}/sw_support.sh"
-source "${MODULES_PATH}/device_manager.sh"
+# source "${MODULES_PATH}/device_manager.sh"
 source "${MODULES_PATH}/virtiofs.sh"
 source "${MODULES_PATH}/cpu-pinning.sh"
 source "${MODULES_PATH}/swtpm.sh"
@@ -88,6 +88,10 @@ trap 'cleanup_all; exit 143' TERM
 # Rileva hardware prima di tutto
 detect_host_info
 # show_host_info
+
+
+build_vmconfig
+exit
 
 # Verifica dipendenze e permessi
 verify_sudo_privileges
