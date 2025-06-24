@@ -27,7 +27,8 @@ function check_bin() {
 
 function check_packages() {
     if [[ -z "$1" ]]; then
-        die "check_packages: nessun array associativo passato"
+        log_error "check_packages: nessun array associativo passato"
+        die
     fi
 
     local -n pkgs=$1
@@ -51,7 +52,8 @@ function check_packages() {
         done
         echo
         log_operation "Per installarli esegui:"
-        die "sudo apt install ${missing_pkgs[*]}"
+        log_error "sudo apt install ${missing_pkgs[*]}"
+        die
     else
         log_debug "Tutti i pacchetti richiesti sono presenti."
         return 0
@@ -61,7 +63,8 @@ function check_packages() {
 verify_sudo_privileges() {
     log_operation "Verifica privilegi sudo senza password ..."
     if ! sudo -n true 2>/dev/null; then
-        die "Utente non abilitato a sudo senza password!"
+        log_error "Utente non abilitato a sudo senza password!"
+        die
     fi
     log_success "Verifica privilegi sudo senza password completata"
 }
@@ -77,7 +80,8 @@ load_kernel_modules() {
         else
             log_debug "   Caricamento modulo $mod ..."
             if ! sudo modprobe "$mod"; then
-                die "Caricamento modulo $mod fallito!"
+                log_error "Caricamento modulo $mod fallito!"
+                die
             fi
             log_debug "   Modulo caricato"
         fi
@@ -92,7 +96,8 @@ verify_kernel_modules() {
     
     # Verifica se HOST_INFO è stato popolato
     if [[ -z "${HOST_INFO['cpu_vendor']:-}" ]]; then
-        die "Dati detect_host_info non rilevati!"
+        log_error "Dati detect_host_info non rilevati!"
+        die
     fi
 
     local vendor="${HOST_INFO['cpu_vendor']}"

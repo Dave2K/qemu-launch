@@ -76,7 +76,8 @@ setup_virtiofsd() {
 
     # Verifica che il processo sia partito
     if ! kill -0 "$VIRTIOFSD_PID" 2>/dev/null; then
-        die "virtiofsd non è stato avviato correttamente (PID non valido)"
+        log_error "virtiofsd non è stato avviato correttamente (PID non valido)"
+        die 
     fi
 
     for i in {1..10}; do
@@ -92,7 +93,8 @@ setup_virtiofsd() {
         fi
     done
 
-    die "Timeout nella creazione del socket"
+    log_error "Timeout nella creazione del socket"
+    die 
 }
 
 build_qemu_share_args() {

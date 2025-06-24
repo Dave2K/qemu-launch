@@ -19,7 +19,8 @@ setup_hugepages() {
     log_debug "Impostazione nr_hugepages a $new_total"
 
     if ! echo "$new_total" | sudo tee "$HUGEPAGES_ALLOC_PATHFILE" >/dev/null; then
-        die "ERRORE CRITICO: Impossibile scrivere in $HUGEPAGES_ALLOC_PATHFILE"
+        log_error "ERRORE CRITICO: Impossibile scrivere in $HUGEPAGES_ALLOC_PATHFILE"
+        die
     fi
 
     local total_allocated=$(grep HugePages_Total /proc/meminfo | awk '{print $2}')

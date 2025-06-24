@@ -39,7 +39,8 @@ get_device_param() {
         return
     fi
 
-    die "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo #$index"
+    log_error "get_device_param :: Parametro obbligatorio mancante: '$param' per dispositivo #$index"
+    die
 }
 set_device_param() {
     local index=$1 param=$2 value=$3

@@ -55,11 +55,30 @@ source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 source "${MODULES_PATH}/vm_config.sh"
 
+######################
+# trappa le subshell #
+handle_die_signal() {
+    echo "Ricevuto segnale di terminazione da un subshell" >&2
+    # cleanup_all
+    exit 1
+}
+trap handle_die_signal USR1
+die() {
+    # Invia un segnale personalizzato al processo principale
+    kill -s USR1 $$    
+    # Termina il subshell
+    exit 1
+}
+######################
+
 init_logging
 
 case "$VM_OS_TYPE" in
     WINDOWS | LINUX | MACOS) ;;
-    *) die "Sistema operativo guest \"$VM_OS_TYPE\" non supportato" ;;
+    *) 
+      log_error "Sistema operativo guest \"$VM_OS_TYPE\" non supportato"
+      die
+      ;;
 esac
 
 trap 'cleanup_all; exit $?' EXIT
@@ -80,24 +99,6 @@ check_environment
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 setup_hugepages 
-
-handle_die_signal() {
-    log_error "Ricevuto segnale di terminazione da un subshell"
-    cleanup_all
-    exit 1
-}
-trap handle_die_signal USR1
-
-die() {
-    # Invia l'errore a stderr
-    log_error "${FUNCNAME[2]}: $1" >&2
-    
-    # Invia un segnale personalizzato al processo principale
-    kill -s USR1 $$
-    
-    # Termina il subshell
-    exit 1
-}
 
 qemu_arguments=()
 prepare_qemu_arguments qemu_arguments
@@ -129,7 +130,8 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         sleep 0.25
     done
     if [ -z "$QEMU_PID" ]; then
-        die "Impossibile ottenere il PID di QEMU dal file: $QEMU_PID_PATHFILE"
+        log_error "Impossibile ottenere il PID di QEMU dal file: $QEMU_PID_PATHFILE"
+        die
     fi
     log_info "pid qemu: $QEMU_PID"
     

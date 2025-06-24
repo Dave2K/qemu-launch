@@ -71,7 +71,8 @@ parse_and_register_device() {
                 if ! array_contains "$key" "${VM_DEVICE_PROFILES_SUPPORTED[@]}" \
                     && ! array_contains "$key" "${VM_DEVICE_TYPES_SUPPORTED[@]}" \
                     && ! array_contains "$key" "${VM_DEVICE_PARAMS_SUPPORTED[@]}"; then
-                    die "${FUNCNAME[0]}: Il parametro \"$key\" non è supportato"
+                    log_error "${FUNCNAME[0]}: Il parametro \"$key\" non è supportato"
+                    die
                 fi
                 ;;
         esac
@@ -79,14 +80,19 @@ parse_and_register_device() {
     done
 
     # Validazione parametro 'type' obbligatorio
-    [[ -z "$device_type" ]] && die "Parametro '$DEVICE_PARAM_TYPE_NAME' mancante"
+    if [[ -z "$device_type" ]]; then
+        log_error "Parametro '$DEVICE_PARAM_TYPE_NAME' mancante"
+        die
+    fi
     if ! device_type_is_supported "$device_type"; then
-        die "Tipo '$device_type' non supportato"
+        log_error "Tipo '$device_type' non supportato"
+        die
     fi
 
     # Validazione profilo
     if [[ -n "$device_profile" ]] && ! device_profile_is_supported "$device_profile"; then
-        die "$DEVICE_PARAM_PROFILE_NAME: '$device_profile' non supportato"
+        log_error "$DEVICE_PARAM_PROFILE_NAME: '$device_profile' non supportato"
+        die
     fi
     
     # Aggiunge un dispositivo e genera id
@@ -232,7 +238,10 @@ build_qemu_device_args() {
             $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index" args_ref ;;
-            *) die "Tipo dispositivo non supportato: $device_type" ;;
+            *) 
+                log_error "Tipo dispositivo non supportato: $device_type"
+                die
+                 ;;
         esac
         
         log_debug "  Dispositivo collegato: $(get_device_param "$index" "id")"

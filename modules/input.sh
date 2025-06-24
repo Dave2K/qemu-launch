@@ -22,7 +22,8 @@ build_qemu_input_args() {
             )
             ;;
         *)
-            die "OS $VM_OS_TYPE non riconosciuto (input)"
+            log_error "OS $VM_OS_TYPE non riconosciuto (input)"
+            die
             ;;
     esac
 }

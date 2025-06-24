@@ -66,7 +66,7 @@ sata_attach_device() {
     
     # Recupera stato porte
     local port_statuses="${SATA_PORT_ALLOCATIONS[$controller_id]}"
-    [[ -z "$port_statuses" ]] && die "Stato porte non trovato per controller $controller_id"
+    [[ -z "$port_statuses" ]] && { log_error "Stato porte non trovato per controller $controller_id; die; }"
     
     IFS=',' read -ra ports <<< "$port_statuses"
     
@@ -83,20 +83,24 @@ sata_attach_device() {
         done
         
         if [[ -z "$port" ]]; then
-            die "Nessuna porta libera disponibile sul controller $controller_id"
+            log_error "Nessuna porta libera disponibile sul controller $controller_id"
+            die 
         fi
     else
         # Validazione porta
         if ! [[ "$port" =~ ^[0-9]+$ ]]; then
-            die "Porta non numerica: $port"
+            log_error "Porta non numerica: $port"
+            die
         fi
         
         if (( port < 0 || port >= max_ports )); then
-            die "Porta $port fuori range (0-$((max_ports-1)))"
+            log_error "Porta $port fuori range (0-$((max_ports-1)))"
+            die
         fi
         
         if [[ "${ports[$port]}" == "true" ]]; then
-            die "Porta $port già occupata sul controller $controller_id"
+            log_error "Porta $port già occupata sul controller $controller_id"
+            die
         fi
         
         ports[$port]="true"

@@ -74,7 +74,8 @@ start_virtiofsd() {
     echo ""
     
     if [ ! -S "$VIRTIOFSD_SOCKET_PATHFILE" ]; then
-        die "ERRORE: Socket non creato" >&2
+        log_error "ERRORE: Socket non creato" >&2
+        die
     fi
     
     # Imposta proprietà socket a utente corrente

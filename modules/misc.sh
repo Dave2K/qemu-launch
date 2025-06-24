@@ -6,7 +6,8 @@ check_environment() {
 
     log_debug " > Directory di lavoro: $WORKSPACE_PATH"
     if [[ ! -d "$WORKSPACE_PATH" ]]; then
-        die "Directory di lavoro inesistente!"
+        log_error "Directory di lavoro inesistente!"
+        die
     fi
     cd "$WORKSPACE_PATH" || exit
 
@@ -19,11 +20,13 @@ check_environment() {
         # Verifica se il gruppo esiste
         if ! getent group kvm >/dev/null; then
             log_error "Il gruppo kvm non esiste nel sistema!"
-            die "Installare i pacchetti KVM: sudo apt install qemu-kvm libvirt-daemon-system"
+            log_error "Installare i pacchetti KVM: sudo apt install qemu-kvm libvirt-daemon-system"
+            die
         fi
         
         log_operation "Per aggiungerti al gruppo: sudo usermod -aG kvm $(whoami)"
-        die "Dopodiché RIAVVIARE IL SISTEMA"
+        log_error "Dopodiché RIAVVIARE IL SISTEMA"
+        die
     fi
     log_debug "Verificato gruppo kvm: utente nel gruppo"
     
@@ -79,7 +82,10 @@ convert_to_kb() {
         k) echo "$num" ;;
         m) echo $((num * 1024)) ;;
         g) echo $((num * 1024 * 1024)) ;;
-        *) die "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G" ;;
+        *) 
+            log_error "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G"
+            die
+             ;;
     esac
 }
 # converte da kb a mb

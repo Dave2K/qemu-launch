@@ -21,7 +21,7 @@ declare -A REQUIRED_DEPS=(
     ["jq"]="jq"
     ["lsusb"]="usbutils"
 )
-check_packages REQUIRED_DEPS || die "Dipendenze mancanti"
+check_packages REQUIRED_DEPS || { log_error "Dipendenze mancanti"; die; }
 
 declare -A USB_HOST_DEVICES=()
 declare -A USB_GUEST_DEVICES=()
@@ -168,5 +168,5 @@ main_menu() {
     done
 }
 
-verify_connection || die "Impossibile connettersi"
+verify_connection || { log_error "Impossibile connettersi"; die; }
 main_menu

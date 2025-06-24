@@ -2,13 +2,6 @@
 # Descrizione: Sistema di logging avanzato (file + console).
 
 init_logging() {
-    handle_die_signal() {
-        log_error "Ricevuto segnale di terminazione da un subshell"
-        cleanup_all
-        exit 1
-    }
-    trap handle_die_signal USR1
-
     if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
         exec 3>&1 4>&2
         trap 'cleanup_logging' EXIT
@@ -30,7 +23,7 @@ _log() {
     local message=$2
     local timestamp
     timestamp=$(date +"%Y-%m-%d %T")
-    local log_msg="[${FUNCNAME[2]}] $message"
+    local log_msg="[${FUNCNAME[2]}:${BASH_LINENO[0]}] $message"
 
     # Scrittura su file
     if [[ "$SCRIPT_LOG_ENABLED" == true && -n "$SCRIPT_LOG_PATHFILE" ]]; then

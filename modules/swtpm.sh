@@ -10,18 +10,12 @@ setup_swtpm() {
     check_tpm_deps() {
         if ! command -v swtpm &>/dev/null || [ ! -f "/usr/lib/x86_64-linux-gnu/libtpms.so.0" ]; then
             log_info "INSTALLAZIONE DIPENDENZE TPM:"
-            sudo apt update && sudo apt install -y swtpm swtpm-tools libtpms-dev libtpms0 \
-            || die "Installazione dipendenze fallita"
-            log_info "Dipendenze TPM installate con successo"
+            log_info "sudo apt update && sudo apt install -y swtpm swtpm-tools libtpms-dev libtpms0 "
+            die
         fi
     }
     check_tpm_deps
     
-    # Configurazione directory TPM
-    # sudo mkdir -p "$WORKSPACE_TEMP_PATH" || die "Creazione directory TPM fallita"
-    # sudo chown $USER:$(id -gn) "$WORKSPACE_TEMP_PATH" || die "Impossibile impostare owner directory"
-    # sudo chmod 777 "$WORKSPACE_TEMP_PATH" || die "Impossibile impostare permessi directory"
-
     # Avvio swtpm con gestione PID
     log_debug "Avvio swtpm... "
     swtpm socket --tpmstate dir="$WORKSPACE_TEMP_PATH" \
@@ -34,17 +28,20 @@ setup_swtpm() {
 
     # Attesa socket con timeout
     for i in {1..15}; do
+        sleep 0.2
         if [ -S "$SWTPM_SOCKET_PATHFILE" ]; then
             log_debug "OK (Dopo ${i} tentativi)"
-            chmod 777 "$SWTPM_SOCKET_PATHFILE" || die "Impossibile impostare permessi socket"
+            # chmod 777 "$SWTPM_SOCKET_PATHFILE" || die "Impossibile impostare permessi socket"
+            chmod 777 "$SWTPM_SOCKET_PATHFILE" || { log_error "Impossibile impostare permessi socket"; die; }
+
             break
         elif [ $i -eq 15 ]; then
             log_error "Timeout! Socket non creato"
             log_error "Ultimi 10 righe del log:"
             sudo tail -n 10 $SWTPM_LOG_PATHFILE
-            die "Errore critico durante l'avvio di swtpm"
+            log_error "Errore critico durante l'avvio di swtpm"
+            die 
         fi
-        sleep 0.2
     done
 
     log_info "Configurazione TPM completata"

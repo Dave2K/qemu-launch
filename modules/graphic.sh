@@ -43,7 +43,8 @@ build_qemu_graphic_args() {
             # )
             ;;
         *)
-            die "OS $VM_OS_TYPE non riconosciuto (grafica)"
+            log_error "OS $VM_OS_TYPE non riconosciuto (grafica)"
+            die
             ;;
     esac
 }
