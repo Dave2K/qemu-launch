@@ -231,10 +231,10 @@ find_devices_by_params() {
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local family=$VM_CONFIG_FAMILY_KEY
 
-    log_trace "[find_devices_by_params] Cerca dispositivi con parametri:"
-    for p in "${!search_params[@]}"; do
-        log_trace "  $p = ${search_params[$p]}"
-    done
+    # log_trace "[find_devices_by_params] Cerca dispositivi con parametri:"
+    # for p in "${!search_params[@]}"; do
+    #     log_trace "  $p = ${search_params[$p]}"
+    # done
 
     # Raccoglie tutti gli indici presenti in VM_DEVICES
     local -A indices=()
@@ -246,35 +246,35 @@ find_devices_by_params() {
         fi
     done
 
-    log_trace "[find_devices_by_params] Indici trovati: ${!indices[*]}"
+    # log_trace "[find_devices_by_params] Indici trovati: ${!indices[*]}"
 
     local results=()
 
     # Per ogni indice controlla che tutti i parametri combacino
     for index in "${!indices[@]}"; do
         local match_all=true
-        log_trace "[find_devices_by_params] Verifica indice: $index"
+        # log_trace "[find_devices_by_params] Verifica indice: $index"
 
         for param in "${!search_params[@]}"; do
             # Usa indice con zeri per formare la chiave esatta
             local key="${index}${cs}${family}${cs}${param}"
             local val="${VM_DEVICES[$key]-}"
 
-            log_trace "[find_devices_by_params]   Chiave=$key, Valore cercato='${search_params[$param]}', Valore trovato='$val'"
+            # log_trace "[find_devices_by_params]   Chiave=$key, Valore cercato='${search_params[$param]}', Valore trovato='$val'"
 
             if [[ "${search_params[$param]}" != "$val" ]]; then
-                log_trace "[find_devices_by_params]   Mismatch su '$param', skip indice $index"
+                # log_trace "[find_devices_by_params]   Mismatch su '$param', skip indice $index"
                 match_all=false
                 break
             fi
         done
 
         if $match_all; then
-            log_trace "[find_devices_by_params]   Match completo su indice $index"
+            # log_trace "[find_devices_by_params]   Match completo su indice $index"
             results+=("$index")
         fi
     done
 
-    log_trace "[find_devices_by_params] Risultati trovati: ${results[*]}"
+    # log_trace "[find_devices_by_params] Risultati trovati: ${results[*]}"
     echo "${results[*]}"
 }

@@ -158,8 +158,10 @@ qemu_nvme_attach_device() {
     fi
 
     # 6. Aggiungi drive
-    qemu_drive_attach_device "$index_device" a_ref
-
+    local drive_args
+    qemu_drive_attach_device "$index_device" drive_args
+    a_ref+=(${drive_args[*]})
+    
     # 7. Aggiungi namespace
     a_ref+=(
         "-device"

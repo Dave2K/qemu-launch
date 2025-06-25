@@ -45,3 +45,4 @@ qemu_drive_attach_device() {
         "$drive_opts"
     )
 }
+

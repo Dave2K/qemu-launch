@@ -42,11 +42,11 @@ file=/My_Disk/QEMU_WorkSpace/storage/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
 -device
-nvme,id=nvme_ctrl_shared,serial=QMU1750851172323Z34ZPNCJ,max_ioqpairs=256
+nvme,id=nvme_ctrl_shared,serial=QMU1750853393210WP7FKLNH,max_ioqpairs=256
+-drive
+file=/My_Disk/QEMU_WorkSpace/storage/windows/scsi_windows_11_pro.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
 -device
 nvme-ns,drive=dev_03_nvme_1,nsid=1,bus=nvme_ctrl_shared
--drive
-file=/My_Disk/ISO_Files/macOS_Sonoma_14.7_23H124.iso,if=ide,format=raw,id=dev_06_ide-cd_1,cache=none,readonly=on,media=cdrom
 -vga
 qxl
 -global
