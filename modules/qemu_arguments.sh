@@ -109,6 +109,9 @@ build_qemu_device_args() {
             $DEVICE_TYPE_NVME_NAME) 
                 qemu_nvme_attach_device "$index" args_ref
                  ;;
+            $DEVICE_TYPE_VIRTIO_NAME) 
+                qemu_virtio_attach_device "$index" args_ref
+                 ;;
             $DEVICE_TYPE_IOTHREAD_NAME | \
             $DEVICE_TYPE_CONTROLLER_NAME | \
             $DEVICE_TYPE_NAMESPACE_NAME) 
