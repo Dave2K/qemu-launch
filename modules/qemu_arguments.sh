@@ -100,15 +100,16 @@ build_qemu_device_args() {
 
         # Instradamento alla funzione specifica
         case "$device_type" in
-            $DEVICE_TYPE_OVMFCODE_NAME) qemu_ovmfcode_attach_device "$index" args_ref  ;;
-            $DEVICE_TYPE_OVMFVARS_NAME) qemu_ovmfvars_attach_device "$index" args_ref  ;;
+            $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME) qemu_ovmf_attach_device "$index" args_ref  ;;
+            $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) qemu_media_attach_device "$index" args_ref ;;
+            $DEVICE_TYPE_CDROM_NAME) qemu_cdrom_attach_device "$index" args_ref ;;
             # $DEVICE_TYPE_SCSI_NAME) qemu_scsi_attach_device "$index" args_ref  ;;
         #     $DEVICE_TYPE_SATA_NAME) qemu_sata_attach_device "$index" args_ref  ;;
         #     $DEVICE_TYPE_NVME_NAME) qemu_nvme_attach_device "$index" args_ref  ;;
         #     $DEVICE_TYPE_VIRTIO_NAME) qemu_virtio_attach_device "$index" args_ref  ;;
         #     $DEVICE_TYPE_IDE_NAME) qemu_ide_attach_device "$index" args_ref  ;;
-            $DEVICE_TYPE_CDROM_NAME) qemu_cdrom_attach_device "$index" args_ref  ;;
-            $DEVICE_TYPE_DISK_NAME) qemu_disk_attach_device "$index" args_ref  ;;
+            # $DEVICE_TYPE_IDECD_NAME) qemu_cdrom_attach_device "$index" args_ref  ;;
+            # $DEVICE_TYPE_DRIVE_NAME) qemu_disk_attach_device "$index" args_ref  ;;
             *) 
                 log_error "Tipo dispositivo non supportato: $device_type"
                 die

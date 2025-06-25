@@ -199,15 +199,16 @@ build_vmdevices() {
         log_trace "index_device=$index_device device_type=$device_type"
         log_trace ""
         case "$device_type" in
-            $DEVICE_TYPE_OVMFCODE_NAME) ovmfcode_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_OVMFVARS_NAME) ovmfvars_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME) ovmf_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
             # $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_config" "$index_device" ;;
-        #     $DEVICE_TYPE_SATDEVICE_TYPE_DISK_NAMEA_NAME) sata_attach_device "$index_config" "$index_device" ;;
+        #     $DEVICE_TYPE_SATA_NAME) sata_attach_device "$index_config" "$index_device" ;;
         #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_config" "$index_device" ;;
         #     $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index_config" "$index_device" ;;
         #     $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_DISK_NAME) disk_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_DRIVE_NAME) disk_attach_device "$index_config" "$index_device" ;;
             *) 
                 log_error "Tipo dispositivo non supportato: '$device_type'"
                 die

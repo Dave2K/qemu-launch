@@ -28,6 +28,7 @@ qemu_cdrom_attach_device() {
     log_trace "    ID: $id"
     
     a_ref+=(
-        " -drive file=$file,media=cdrom,readonly=on,id=$id"
+        "-drive"
+        "file=$file,media=cdrom,readonly=on,id=$id"
     )
 }

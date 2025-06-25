@@ -237,7 +237,7 @@ build_qemu_device_args() {
             $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index" args_ref ;;
-            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index" args_ref ;;
+            $DEVICE_TYPE_IDECD_NAME) cdrom_attach_device "$index" args_ref ;;
             *) 
                 log_error "Tipo dispositivo non supportato: $device_type"
                 die

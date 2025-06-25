@@ -38,10 +38,11 @@ usb-tablet,bus=xhci_qemu_usb.0
 -device
 usb-kbd,bus=xhci_qemu_usb.0
 -drive
-file=/My_Disk/QEMU-WorkSpace/storage/windows/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev_01_ovmf-code_1,readonly=on
+file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev_01_ovmf-code_1,readonly=on
 -drive
-file=/My_Disk/QEMU-WorkSpace/storage/windows/OVMF_VARS_4M.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
- -drive file=/My_Disk/QEMU-WorkSpace/ISO_Files/Win11_24H2_Italian_x64.iso,media=cdrom,readonly=on,id=dev_03_cdrom_1
+file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1,readonly=off
+-drive
+file=/My_Disk/QEMU_WorkSpace/ISO_Files/Win11_24H2_Italian_x64.iso,media=cdrom,readonly=on,id=dev_03_cdrom_1
 -vga
 qxl
 -global
@@ -69,6 +70,6 @@ menu=on
 -display
 gtk,gl=on,show-cursor=on
 -D
-/My_Disk/QEMU-WorkSpace/logs/Windows_11_Pro_qemu.log
+/My_Disk/QEMU_WorkSpace/logs/Windows_11_Pro_qemu.log
 -d
 guest_errors
