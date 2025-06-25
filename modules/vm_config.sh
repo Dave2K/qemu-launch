@@ -235,10 +235,10 @@ parse_and_register_config() {
             local key="${param%%=*}"
             local value="${param#*=}"
             set_config_param "$index" "$key" "$value"
-            log_trace "Registrato parametro specifico: $key = $value"
+            log_trace "Registrato parametro/valore : $key = $value"
         else
             set_config_param "$index" "$param" "true"
-            log_trace "Registrato flag specifico: $param = true"
+            log_trace "Registrato parametro con valore true: $param"
         fi
     done
 

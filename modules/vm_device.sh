@@ -199,9 +199,23 @@ build_vmdevices() {
         log_trace "index_device=$index_device device_type=$device_type"
         log_trace ""
         case "$device_type" in
-            $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME) ovmf_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME|$DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME|$DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) 
+                drive_attach_device "$index_config" "$index_device"
+                 ;;
+            # $DEVICE_TYPE_OVMFCODE_NAME|
+            # $DEVICE_TYPE_OVMFVARS_NAME|
+            # $DEVICE_TYPE_MEDIACDROM_NAME|
+            # $DEVICE_TYPE_MEDIADISK_NAME|
+            # $DEVICE_TYPE_IDECD_NAME|
+            # $DEVICE_TYPE_IDEHD_NAME
+            # ) drive_attach_device "$index_config" "$index_device" ;;
+            # # $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) ide_attach_device "$index_config" "$index_device" ;;
+
+            # $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME) ovmf_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) ide_attach_device "$index_config" "$index_device" ;;
+            # $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
             # $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_config" "$index_device" ;;
         #     $DEVICE_TYPE_SATA_NAME) sata_attach_device "$index_config" "$index_device" ;;
         #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_config" "$index_device" ;;
