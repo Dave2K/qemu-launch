@@ -202,31 +202,8 @@ build_vmdevices() {
             $DEVICE_TYPE_OVMFCODE_NAME | \
             $DEVICE_TYPE_OVMFVARS_NAME | \
             $DEVICE_TYPE_IDECD_NAME | \
-            $DEVICE_TYPE_IDEHD_NAME
-            ) 
-                drive_attach_device "$index_config" "$index_device"
-                 ;;
-            # $DEVICE_TYPE_OVMFCODE_NAME|
-            # $DEVICE_TYPE_OVMFVARS_NAME|
-            # $DEVICE_TYPE_MEDIACDROM_NAME|
-            # $DEVICE_TYPE_MEDIADISK_NAME|
-            # $DEVICE_TYPE_IDECD_NAME|
-            # $DEVICE_TYPE_IDEHD_NAME
-            # ) drive_attach_device "$index_config" "$index_device" ;;
-            # # $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) ide_attach_device "$index_config" "$index_device" ;;
-
-            # $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME) ovmf_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME) media_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) ide_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_SCSI_NAME) scsi_attach_device "$index_config" "$index_device" ;;
-        #     $DEVICE_TYPE_SATA_NAME) sata_attach_device "$index_config" "$index_device" ;;
-        #     $DEVICE_TYPE_NVME_NAME) nvme_attach_device "$index_config" "$index_device" ;;
-        #     $DEVICE_TYPE_VIRTIO_NAME) virtio_attach_device "$index_config" "$index_device" ;;
-        #     $DEVICE_TYPE_IDE_NAME) ide_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_CDROM_NAME) cdrom_attach_device "$index_config" "$index_device" ;;
-            # $DEVICE_TYPE_DRIVE_NAME) disk_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_IDEHD_NAME ) drive_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_NVME_NAME ) nvme_attach_device "$index_config" "$index_device" ;;
             *) 
                 log_error "Tipo dispositivo non supportato: '$device_type'"
                 die
@@ -241,4 +218,63 @@ build_vmdevices() {
     log_trace ""
 
     log_operation "Completato parsing VM_CONFIG e registrazione in VM_DEVICES"
+}
+
+# Cerca dispositivi che soddisfano TUTTI i parametri passati come array associativo
+# Input:
+#   $1 = nome array associativo contenente parametri e valori da cercare (es: search_params)
+# Output:
+#   echo una lista di indici (es: "03 07 15") corrispondenti
+find_devices_by_params() {
+    local -n search_params=$1
+
+    local cs=$VM_CONFIG_CHAR_SEPARATOR
+    local family=$VM_CONFIG_FAMILY_KEY
+
+    log_trace "[find_devices_by_params] Cerca dispositivi con parametri:"
+    for p in "${!search_params[@]}"; do
+        log_trace "  $p = ${search_params[$p]}"
+    done
+
+    # Raccoglie tutti gli indici presenti in VM_DEVICES
+    local -A indices=()
+    for key in "${!VM_DEVICES[@]}"; do
+        if [[ "$key" =~ ^(0*[0-9]+)${cs}${family}${cs} ]]; then
+            local raw_index="${BASH_REMATCH[1]}"
+            # Mantieni indice con zeri a sinistra così com'è nella chiave
+            indices["$raw_index"]=1
+        fi
+    done
+
+    log_trace "[find_devices_by_params] Indici trovati: ${!indices[*]}"
+
+    local results=()
+
+    # Per ogni indice controlla che tutti i parametri combacino
+    for index in "${!indices[@]}"; do
+        local match_all=true
+        log_trace "[find_devices_by_params] Verifica indice: $index"
+
+        for param in "${!search_params[@]}"; do
+            # Usa indice con zeri per formare la chiave esatta
+            local key="${index}${cs}${family}${cs}${param}"
+            local val="${VM_DEVICES[$key]-}"
+
+            log_trace "[find_devices_by_params]   Chiave=$key, Valore cercato='${search_params[$param]}', Valore trovato='$val'"
+
+            if [[ "${search_params[$param]}" != "$val" ]]; then
+                log_trace "[find_devices_by_params]   Mismatch su '$param', skip indice $index"
+                match_all=false
+                break
+            fi
+        done
+
+        if $match_all; then
+            log_trace "[find_devices_by_params]   Match completo su indice $index"
+            results+=("$index")
+        fi
+    done
+
+    log_trace "[find_devices_by_params] Risultati trovati: ${results[*]}"
+    echo "${results[*]}"
 }
