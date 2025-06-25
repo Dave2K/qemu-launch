@@ -1,6 +1,5 @@
 #!/bin/bash
-# File: modules/device/ide.sh
-# Gestione dispositivi IDE
+# File: modules/device/drive.sh
 
 drive_attach_device() {
     local index_config=$1

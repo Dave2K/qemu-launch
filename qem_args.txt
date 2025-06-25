@@ -44,7 +44,15 @@ file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/scsi_windows_11_pro.qcow2,if=ide,format=qcow2,id=dev_03_ide-hd_1,cache=writethrough
 -drive
-file=/My_Disk/ISO_Files/Win11_24H2_Italian_x64.iso,id=dev_04_media-cdrom_1,readonly=on,media=cdrom
+file=/My_Disk/ISO_Files/Win11_24H2_Italian_x64.iso,if=ide,format=raw,id=dev_04_ide-cd_1,cache=none,readonly=on,media=cdrom
+-drive
+file=/My_Disk/ISO_Files/virtio-win-1.9.45.iso,if=ide,format=raw,id=dev_05_ide-cd_2,cache=none,readonly=on,media=cdrom
+-drive
+file=/My_Disk/ISO_Files/MX-23.6_x64.iso,if=ide,format=raw,id=dev_06_ide-cd_3,cache=none,readonly=on,media=cdrom
+-drive
+file=/My_Disk/ISO_Files/macOS_Sequoia_15.1_24B83.iso,if=ide,format=raw,id=dev_07_ide-cd_4,cache=none,readonly=on,media=cdrom
+-drive
+file=/My_Disk/ISO_Files/macOS_Sonoma_14.7_23H124.iso,if=ide,format=raw,id=dev_08_ide-cd_5,cache=none,readonly=on,media=cdrom
 -vga
 qxl
 -global

@@ -199,7 +199,11 @@ build_vmdevices() {
         log_trace "index_device=$index_device device_type=$device_type"
         log_trace ""
         case "$device_type" in
-            $DEVICE_TYPE_OVMFCODE_NAME|$DEVICE_TYPE_OVMFVARS_NAME|$DEVICE_TYPE_MEDIACDROM_NAME|$DEVICE_TYPE_MEDIADISK_NAME|$DEVICE_TYPE_IDECD_NAME|$DEVICE_TYPE_IDEHD_NAME) 
+            $DEVICE_TYPE_OVMFCODE_NAME | \
+            $DEVICE_TYPE_OVMFVARS_NAME | \
+            $DEVICE_TYPE_IDECD_NAME | \
+            $DEVICE_TYPE_IDEHD_NAME
+            ) 
                 drive_attach_device "$index_config" "$index_device"
                  ;;
             # $DEVICE_TYPE_OVMFCODE_NAME|
