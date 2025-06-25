@@ -40,7 +40,7 @@ file=/My_Disk/QEMU_WorkSpace/storage/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
 -device
-nvme,id=nvme_ctrl_shared,serial=QMU175086866357423B36PJL,max_ioqpairs=256
+nvme,id=nvme_ctrl_shared,serial=QMU1750886037022P2H77MVM
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
 -device

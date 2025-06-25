@@ -216,7 +216,7 @@ build_vmdevices() {
     log_trace ""
     log_array_vm VM_DEVICES
     log_trace ""
-
+# exit
     log_operation "Completato parsing VM_CONFIG e registrazione in VM_DEVICES"
 }
 

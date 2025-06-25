@@ -159,12 +159,12 @@ register_params_from_profile() {
         if [[ "$key" == "$prefix"* ]]; then
             local param="${key#$prefix}"
             local value="${VM_DEVICE_TYPE_DEFAULTS[$key]}"
-            log_trace "SET index:$index param:$param value:$value"
+            # log_trace "SET index:$index param:$param value:$value"
             set_config_param "$index" "$param" "$value"
 
-            local get_value
-            get_value=$(get_config_param "$index" "$param")
-            log_trace "GET index:$index param:$param get_value:$get_value"
+            # local get_value
+            # get_value=$(get_config_param "$index" "$param")
+            # log_trace "GET index:$index param:$param get_value:$get_value"
         fi
     done
 }
