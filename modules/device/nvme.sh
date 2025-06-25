@@ -58,6 +58,7 @@ nvme_attach_device() {
     local controller_driver=$(get_config_param "$index_config" "$DEVICE_PARAM_CONTROLLERDRIVER_NAME")
     local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME")
     local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
+    local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME")
 
     # Salva i parametri nel dispositivo
     set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" "$file"
@@ -67,6 +68,7 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+    set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
 
     # 🔁 Crea controller una volta sola
     if [[ -z "${NVME_NS_ALLOCATIONS[$NVME_SHARED_CONTROLLER_ID]}" ]]; then
@@ -149,9 +151,11 @@ qemu_nvme_attach_device() {
         serial=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_SERIAL_NAME")
         max_ioqpairs=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_MAXIOQPAIRS_NAME")
 
+        controller_opts=""
+        [[ -n "$max_ioqpairs" ]] && controller_opts+=",max_ioqpairs=$max_ioqpairs"
         a_ref+=(
             "-device"
-            "$driver,id=$controller_id,serial=$serial,max_ioqpairs=$max_ioqpairs"
+            "$driver,id=$controller_id,serial=$serial$controller_opts"
         )
 
         NVME_CONTROLLER_ALREADY_ADDED=true
