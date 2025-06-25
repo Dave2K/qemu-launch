@@ -134,22 +134,41 @@ add_config() {
 }
 
 # Registra i valori di default per il profilo specifico
+# register_params_from_profile() {
+#     local index=$1 device_type=$2 profile=$3
+#     local cs=$VM_CONFIG_CHAR_SEPARATOR
+    
+#     for param in "${VM_DEVICE_PARAMS_SUPPORTED[@]}"; do
+#         local profile_key="$device_type/$profile/$param"
+#         log_trace "profile_key:$profile_key"
+#         if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
+#             local value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]}"
+#             log_trace "SET index:$index param:$param value:$value"
+#             set_config_param "$index" "$param" "$value"
+#             get_value=$(get_config_param "$index" "$param")
+#             log_trace "GET index:$index param:$param get_value:$get_value"
+#         fi
+#     done
+# }
 register_params_from_profile() {
     local index=$1 device_type=$2 profile=$3
-    local cs=$VM_CONFIG_CHAR_SEPARATOR
-    
-    for param in "${VM_DEVICE_PARAMS_SUPPORTED[@]}"; do
-        local profile_key="$device_type/$profile/$param"
-        log_trace "profile_key:$profile_key"
-        if [[ -v VM_DEVICE_TYPE_DEFAULTS["$profile_key"] ]]; then
-            local value="${VM_DEVICE_TYPE_DEFAULTS[$profile_key]}"
+
+    local prefix="$device_type/$profile/"
+
+    for key in "${!VM_DEVICE_TYPE_DEFAULTS[@]}"; do
+        if [[ "$key" == "$prefix"* ]]; then
+            local param="${key#$prefix}"
+            local value="${VM_DEVICE_TYPE_DEFAULTS[$key]}"
             log_trace "SET index:$index param:$param value:$value"
             set_config_param "$index" "$param" "$value"
+
+            local get_value
             get_value=$(get_config_param "$index" "$param")
             log_trace "GET index:$index param:$param get_value:$get_value"
         fi
     done
 }
+
 
 # Analizza e registra i parametri di un dispositivo
 parse_and_register_config() {
@@ -227,6 +246,7 @@ parse_and_register_config() {
     log_trace "Elemento #$index registrato: type=$config_type, profile=$device_profile"
     
     # Registra tutti i parametri con la corretta gerarchia
+    log_trace "Settaggio dispositivo #$index dal profilo: $DEVICE_PROFILE_TYPE_DEFAULT_NAME" 
     register_params_from_profile "$index" "$config_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
     if [[ "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
         log_trace "Settaggio dispositivo #$index dal profilo: $device_profile" 

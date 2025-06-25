@@ -7,7 +7,7 @@ host,+ssse3,+sse4.1,+sse4.2,+avx,+aes,+erms,+invtsc,+xsave
 -smp
 4,threads=2,sockets=1
 -m
-4096M
+8192M
 -rtc
 base=localtime,clock=host
 -pidfile
@@ -40,9 +40,9 @@ file=/My_Disk/QEMU_WorkSpace/storage/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
 -device
-nvme,id=nvme_ctrl_shared,serial=QMU17508563511102HX0RGR7,max_ioqpairs=256
+nvme,id=nvme_ctrl_shared,serial=QMU175086866357423B36PJL,max_ioqpairs=256
 -drive
-file=/My_Disk/QEMU_WorkSpace/storage/windows/scsi_windows_11_pro.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
+file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
 -device
 nvme-ns,drive=dev_03_nvme_1,nsid=1,bus=nvme_ctrl_shared
 -drive
@@ -64,7 +64,7 @@ virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
 -netdev
 user,id=net0
 -device
-virtio-net-pci,netdev=net0,mac=52:54:00:12:34:56,mq=on,vectors=4
+e1000,netdev=net0,mac=52:54:00:12:34:56
 -device
 ich9-intel-hda
 -device
@@ -72,7 +72,7 @@ hda-duplex,audiodev=pa
 -audiodev
 pa,id=pa,server=unix:/run/user/1000/pulse/native,out.buffer-length=16384
 -object
-memory-backend-file,id=mem-numa0,size=4096M,mem-path=/dev/hugepages,prealloc=on,share=on
+memory-backend-file,id=mem-numa0,size=8192M,mem-path=/dev/hugepages,prealloc=on,share=on
 -numa
 node,cpus=0-3,memdev=mem-numa0
 -chardev
