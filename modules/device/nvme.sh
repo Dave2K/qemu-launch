@@ -2,11 +2,8 @@
 # File: modules/device/nvme.sh
 # Gestione controller e dispositivi NVMe
 
-# Controller NVMe condiviso (ID globale)
-NVME_SHARED_CONTROLLER_ID="nvme_ctrl_shared"
-
 # Flag per evitare doppia aggiunta del controller in QEMU
-NVME_CONTROLLER_ALREADY_ADDED=false
+QEMU_NVME_CONTROLLER_ALREADY_ADDED=false
 
 # Array associativo globale per tracciare i namespace allocati
 declare -gA NVME_NS_ALLOCATIONS
@@ -70,19 +67,24 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
 
     # 🔁 Crea controller una volta sola
-    if [[ -z "${NVME_NS_ALLOCATIONS[$NVME_SHARED_CONTROLLER_ID]}" ]]; then
+    local controller_type=$(get_device_type "$index_device")
+    local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME")
+    local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
+    local custom="${aio}_${max_ioqpairs:-1}"
+    local controller_id=$(generate_controller_id "$controller_type" "$custom")
+   if [[ -z "${NVME_NS_ALLOCATIONS[$controller_id]}" ]]; then
         local index_controller
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-        set_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME" "$NVME_SHARED_CONTROLLER_ID"
+        set_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME" "$controller_id"
         set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$controller_driver"
         set_device_param "$index_controller" "$DEVICE_PARAM_SERIAL_NAME" "$(generate_nvme_serial)"
         set_device_param "$index_controller" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" "$max_ioqpairs"
-        NVME_NS_ALLOCATIONS["$NVME_SHARED_CONTROLLER_ID"]=""
+        NVME_NS_ALLOCATIONS["$controller_id"]=""
     fi
 
     # Alloca un nuovo NSID
     local ns_id
-    nvme_allocate_namespace_id "$NVME_SHARED_CONTROLLER_ID" ns_id
+    nvme_allocate_namespace_id "$controller_id" ns_id
 
     # Crea namespace e collega controller/drive
     local index_ns
@@ -90,12 +92,13 @@ nvme_attach_device() {
     local id_device
     id_device=$(get_device_id "$index_device")
 
-    set_device_param "$index_ns" "$DEVICE_PARAM_CONTROLLERID_NAME" "$NVME_SHARED_CONTROLLER_ID"
+    set_device_param "$index_ns" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
     set_device_param "$index_ns" "$DEVICE_PARAM_DRIVEID_NAME" "$id_device"
     set_device_param "$index_ns" "$DEVICE_PARAM_NSID_NAME" "$ns_id"
 
     log_debug "Dispositivo NVMe collegato al controller condiviso (nsid=$ns_id)"
 }
+
 
 qemu_nvme_attach_device() {
     local index_device=$1
@@ -144,7 +147,7 @@ qemu_nvme_attach_device() {
     local index_ctrl=${controller_matches[0]}
 
     # 5. Aggiungi controller se non già fatto
-    if [[ "$NVME_CONTROLLER_ALREADY_ADDED" != true ]]; then
+    if [[ "$QEMU_NVME_CONTROLLER_ALREADY_ADDED" != true ]]; then
         local driver serial max_ioqpairs iothread
         driver=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_DRIVER_NAME")
         serial=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_SERIAL_NAME")
@@ -156,7 +159,7 @@ qemu_nvme_attach_device() {
             "$driver,id=$controller_id,serial=$serial$controller_opts"
         )
 
-        NVME_CONTROLLER_ALREADY_ADDED=true
+        QEMU_NVME_CONTROLLER_ALREADY_ADDED=true
     fi
 
     # 6. Aggiungi drive

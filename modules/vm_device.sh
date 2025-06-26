@@ -154,6 +154,14 @@ generate_device_id() {
     echo "dev_${device_index}_${device_type}_${type_count}"
 }
 
+generate_controller_id() {
+    local type="$1"
+    local custom="${2:-1}"
+    local prefix="ctrl"
+    echo "${prefix}_${type}_${custom}"
+}
+
+
 # Aggiunge un elemento in VM_DEVICES settando type e profile
 add_device() {
     local -n device_index_ref=$1

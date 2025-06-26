@@ -1,5 +1,5 @@
 -name
-Windows_11_Pro
+Windows_11_TEST
 -machine
 type=q35,accel=kvm,usb=on,kernel_irqchip=on,vmport=off,smm=on
 -cpu
@@ -11,7 +11,7 @@ host,+ssse3,+sse4.1,+sse4.2,+avx,+aes,+erms,+invtsc,+xsave
 -rtc
 base=localtime,clock=host
 -pidfile
-/tmp/Windows_11_Pro_qemu.pid
+/tmp/Windows_11_TEST_qemu.pid
 -device
 virtio-balloon-pci,id=balloon0
 -global
@@ -28,9 +28,9 @@ qemu-xhci,id=xhci_qemu_usb
 -device
 nec-usb-xhci,id=xhci_nec_usb
 -qmp
-unix:/tmp/Windows_11_Pro_qemu_qmp.socket,server,nowait
+unix:/tmp/Windows_11_TEST_qemu_qmp.socket,server,nowait
 -monitor
-unix:/tmp/Windows_11_Pro_qemu_monitor.socket,server,nowait
+unix:/tmp/Windows_11_TEST_qemu_monitor.socket,server,nowait
 -device
 usb-host,vendorid=0x2357,productid=0x0109,id=usbid_0x2357_0x0109,bus=xhci_qemu_usb.0
 -device
@@ -40,17 +40,13 @@ usb-kbd,bus=xhci_qemu_usb.0
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev_01_ovmf-code_1,readonly=on
 -drive
-file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
+file=/My_Disk/QEMU_WorkSpace/storage/test/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
 -device
-nvme,id=nvme_ctrl_shared,serial=QMU1750896185296PPCLDF3T
+nvme,id=ctrl_nvme_io_uring_1,serial=QMU1750902017248D5F210QN
 -drive
-file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
+file=/My_Disk/QEMU_WorkSpace/storage/test/test.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
 -device
-nvme-ns,drive=dev_03_nvme_1,nsid=1,bus=nvme_ctrl_shared
--drive
-file=/My_Disk/QEMU_WorkSpace/storage/app_windows.qcow2,if=none,format=qcow2,id=dev_06_nvme_2,cache=writeback
--device
-nvme-ns,drive=dev_06_nvme_2,nsid=2,bus=nvme_ctrl_shared
+nvme-ns,drive=dev_03_nvme_1,nsid=1,bus=ctrl_nvme_io_uring_1
 -vga
 qxl
 -global
@@ -74,7 +70,7 @@ hda-duplex,audiodev=pa
 -audiodev
 pa,id=pa,server=unix:/run/user/1000/pulse/native,out.buffer-length=16384
 -chardev
-socket,id=char0,path=/tmp/Windows_11_Pro_virtiofsd.socket
+socket,id=char0,path=/tmp/Windows_11_TEST_virtiofsd.socket
 -device
 vhost-user-fs-pci,queue-size=1024,tag=VirtioFS_Folder,chardev=char0
 -object
@@ -87,6 +83,6 @@ menu=on
 -display
 spice-app
 -D
-/My_Disk/QEMU_WorkSpace/logs/Windows_11_Pro_qemu.log
+/My_Disk/QEMU_WorkSpace/storage/test/logs/Windows_11_TEST_qemu.log
 -d
 guest_errors
