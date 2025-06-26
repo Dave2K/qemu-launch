@@ -20,16 +20,22 @@ build_qemu_graphic_args() {
             #         -vga virtio
             #     )
             # fi
+            # if [[ "$VM_HAS_VIRTIO" == "true" ]]; then
+                args_ref+=(
+                    -vga qxl
+                    -global qxl-vga.ram_size=67108864
+                    -global qxl-vga.vram_size=67108864
+                )
+            # else
+            #     args_ref+=(
+            #         -vga std
+            #         # -device virtio-gpu-pci
+            #         # -global virtio-gpu.ram_size=67108864
+            #         # -global virtio-gpu.vram_size=67108864     
+            #         -display gtk 
+            #     )
+            # fi
             args_ref+=(
-
-                # -device qxl
-                # -device qxl
-                
-                -vga qxl
-                -global qxl-vga.ram_size=67108864
-                -global qxl-vga.vram_size=67108864
-                # -display vnc=:1    
-
                 -device virtio-serial-pci
                 -chardev spicevmc,id=spicechannel0,name=vdagent
                 -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0

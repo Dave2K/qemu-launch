@@ -8,6 +8,16 @@ QEMU_VIRTIO_CONTROLLER_ALREADY_ADDED=false
 # Array associativo globale per tracciare eventuali controller allocati
 declare -gA VIRTIO_CONTROLLER_ALLOCATIONS
 
+generate_controller_virtio_id() {
+    local index_device=$1
+
+    local type_device=$(get_device_type "$index_device")
+    local type_device=$(get_device_param "$index_device" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME")
+    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
+
+    echo $(generate_controller_id "$controller_type" "$controller_profile" "$aio")
+}
+
 virtio_attach_device() {
     local index_config=$1
     local index_device=$2
@@ -42,19 +52,14 @@ virtio_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
 
-    # 🔁 Crea controller una volta sola
-    local controller_type=$(get_device_type "$index_device")
-    local controller_profile="$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-    local custom_param="$aio"  # Usato per personalizzare l'ID del controller
-
-    local controller_id=$(generate_controller_id "$controller_type" "$controller_profile" "$custom_param")
+    local controller_id=$(generate_controller_virtio_id "$index_device")
     if [[ -z "${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
         local index_controller
-        add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-        set_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME" "$controller_id"
+        add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
         set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
         VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]=""
     fi
+    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
 }
 
 qemu_virtio_attach_device() {
