@@ -5,7 +5,7 @@
 # set -euo pipefail
 
 # Defaults
-config_file="test.conf"
+config_file="windows.conf"
 # Opzioni CLI
 while getopts "c:" opt; do
   case $opt in
