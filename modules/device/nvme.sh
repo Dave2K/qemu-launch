@@ -4,7 +4,6 @@
 
 # Controller NVMe condiviso (ID globale)
 NVME_SHARED_CONTROLLER_ID="nvme_ctrl_shared"
-NVME_SHARED_IOTHREAD_ID="nvme_iothread_shared"
 
 # Flag per evitare doppia aggiunta del controller in QEMU
 NVME_CONTROLLER_ALREADY_ADDED=false

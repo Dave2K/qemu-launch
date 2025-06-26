@@ -7,7 +7,7 @@ host,+ssse3,+sse4.1,+sse4.2,+avx,+aes,+erms,+invtsc,+xsave
 -smp
 4,threads=2,sockets=1
 -m
-8G
+4G
 -rtc
 base=localtime,clock=host
 -pidfile
@@ -42,7 +42,7 @@ file=/My_Disk/QEMU_WorkSpace/storage/OVMF_CODE_4M.fd,if=pflash,format=raw,id=dev
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,if=pflash,format=raw,id=dev_02_ovmf-vars_1
 -device
-nvme,id=nvme_ctrl_shared,serial=QMU1750892348573YK8YODGP
+nvme,id=nvme_ctrl_shared,serial=QMU1750896185296PPCLDF3T
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,if=none,format=qcow2,id=dev_03_nvme_1,cache=writeback
 -device
@@ -78,7 +78,7 @@ socket,id=char0,path=/tmp/Windows_11_Pro_virtiofsd.socket
 -device
 vhost-user-fs-pci,queue-size=1024,tag=VirtioFS_Folder,chardev=char0
 -object
-memory-backend-memfd,id=mem,size=8G,share=on
+memory-backend-memfd,id=mem,size=4G,share=on
 -numa
 node,memdev=mem
 -boot
