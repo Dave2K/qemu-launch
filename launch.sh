@@ -5,7 +5,7 @@
 # set -euo pipefail
 
 # Defaults
-config_file="test.conf"
+config_file="windows.conf"
 # Opzioni CLI
 while getopts "c:" opt; do
   case $opt in
@@ -50,7 +50,7 @@ source "${MODULES_PATH}/swtpm.sh"
 source "${MODULES_PATH}/input.sh"
 source "${MODULES_PATH}/graphic.sh"
 source "${MODULES_PATH}/usb.sh"
-source "${MODULES_PATH}/network.sh"
+# source "${MODULES_PATH}/network.sh"
 source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 source "${MODULES_PATH}/vm_config.sh"

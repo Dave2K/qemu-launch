@@ -61,7 +61,6 @@ prepare_qemu_arguments() {
         build_qemu_input_args
         build_qemu_device_args
         build_qemu_graphic_args
-        build_qemu_network_args
         build_qemu_audio_args
         build_qemu_hugepages_args
         build_qemu_share_args
@@ -109,7 +108,7 @@ build_qemu_device_args() {
                 qemu_nvme_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_VIRTIO_NAME) 
                 qemu_virtio_attach_device "$index" args_ref ;;
-           $DEVICE_TYPE_SCSI_NAME )
+            $DEVICE_TYPE_SCSI_NAME )
                 qemu_scsi_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_IOTHREAD_NAME | \
             $DEVICE_TYPE_CONTROLLER_NAME | \
@@ -117,6 +116,8 @@ build_qemu_device_args() {
                 log_trace "Disposito ignorato: $device_type"
                 continue
                 ;;
+            $DEVICE_TYPE_NETWORK_NAME )
+                qemu_network_attach_device "$index" args_ref ;;
              *) 
                 log_error "Tipo dispositivo non supportato: $device_type"
                 die

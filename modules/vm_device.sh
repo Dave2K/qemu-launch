@@ -214,6 +214,7 @@ build_vmdevices() {
             $DEVICE_TYPE_NVME_NAME ) nvme_attach_device "$index_config" "$index_device" ;;
             $DEVICE_TYPE_VIRTIO_NAME ) virtio_attach_device "$index_config" "$index_device" ;;
             $DEVICE_TYPE_SCSI_NAME ) scsi_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_NETWORK_NAME ) network_attach_device "$index_config" "$index_device" ;;
             *) 
                 log_error "Tipo dispositivo non supportato: '$device_type'"
                 die
