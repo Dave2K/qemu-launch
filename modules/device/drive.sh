@@ -14,6 +14,7 @@ drive_attach_device() {
         "$DEVICE_PARAM_DRIVER_NAME"
         "$DEVICE_PARAM_MEDIA_NAME"
         "$DEVICE_PARAM_BUS_NAME"
+        "$DEVICE_PARAM_DISCARD_NAME"
     )
 
     # Estrai e imposta tutti i parametri
@@ -36,6 +37,7 @@ qemu_drive_attach_device() {
         ["$DEVICE_PARAM_CACHE_NAME"]="cache"
         ["$DEVICE_PARAM_READONLY_NAME"]="readonly"
         ["$DEVICE_PARAM_MEDIA_NAME"]="media"
+        ["$DEVICE_PARAM_DISCARD_NAME"]="discard"
     )
 
     # Costruisci le opzioni del drive
