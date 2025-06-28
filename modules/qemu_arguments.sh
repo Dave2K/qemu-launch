@@ -104,21 +104,20 @@ build_qemu_device_args() {
             $DEVICE_TYPE_OVMFVARS_NAME | \
             $DEVICE_TYPE_IDECD_NAME | \
             $DEVICE_TYPE_IDEHD_NAME) 
-                qemu_drive_attach_device "$index" args_ref
-                 ;;
+                qemu_drive_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_NVME_NAME) 
-                qemu_nvme_attach_device "$index" args_ref
-                 ;;
+                qemu_nvme_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_VIRTIO_NAME) 
-                qemu_virtio_attach_device "$index" args_ref
-                 ;;
+                qemu_virtio_attach_device "$index" args_ref ;;
+           $DEVICE_TYPE_SCSI_NAME )
+                qemu_scsi_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_IOTHREAD_NAME | \
             $DEVICE_TYPE_CONTROLLER_NAME | \
             $DEVICE_TYPE_NAMESPACE_NAME) 
                 log_trace "Disposito ignorato: $device_type"
                 continue
                 ;;
-            *) 
+             *) 
                 log_error "Tipo dispositivo non supportato: $device_type"
                 die
                  ;;

@@ -77,6 +77,7 @@ setup_virtiofsd() {
     # Verifica che il processo sia partito
     if ! kill -0 "$VIRTIOFSD_PID" 2>/dev/null; then
         log_error "virtiofsd non è stato avviato correttamente (PID non valido)"
+        log_error "controlla anche :  sudo apt update && sudo apt install -y qemu-guest-agent"
         die 
     fi
 

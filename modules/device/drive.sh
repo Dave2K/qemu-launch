@@ -5,44 +5,55 @@ drive_attach_device() {
     local index_config=$1
     local index_device=$2
     
-    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
-    local format=$(get_config_param "$index_config" "$DEVICE_PARAM_FORMAT_NAME" true)
-    local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_CACHE_NAME" true)
-    local readonly=$(get_config_param "$index_config" "$DEVICE_PARAM_READONLY_NAME" true)
-    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME" true)
-    local media=$(get_config_param "$index_config" "$DEVICE_PARAM_MEDIA_NAME" true)
+    # Lista ordinata di parametri da estrarre
+    local params=(
+        "$DEVICE_PARAM_FILE_NAME"
+        "$DEVICE_PARAM_FORMAT_NAME"
+        "$DEVICE_PARAM_CACHE_NAME"
+        "$DEVICE_PARAM_READONLY_NAME"
+        "$DEVICE_PARAM_DRIVER_NAME"
+        "$DEVICE_PARAM_MEDIA_NAME"
+        "$DEVICE_PARAM_BUS_NAME"
+    )
 
-    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" "$file"
-    set_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME" "$format"
-    set_device_param "$index_device" "$DEVICE_PARAM_CACHE_NAME" "$cache"
-    set_device_param "$index_device" "$DEVICE_PARAM_READONLY_NAME" "$readonly"
-    set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
-    set_device_param "$index_device" "$DEVICE_PARAM_MEDIA_NAME" "$media"
+    # Estrai e imposta tutti i parametri
+    for param in "${params[@]}"; do
+        local value=$(get_config_param "$index_config" "$param" true)
+        [[ -n "$value" ]] && set_device_param "$index_device" "$param" "$value"
+    done
 }
 
 qemu_drive_attach_device() {
     local index=$1
     local -n a_ref=$2
     
-    local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
-    local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME" true)
-    local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME" true)
-    local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME" true)
-    local readonly=$(get_device_param "$index" "$DEVICE_PARAM_READONLY_NAME" true)
-    local media=$(get_device_param "$index" "$DEVICE_PARAM_MEDIA_NAME" true)
+    # Mappa parametri -> opzioni QEMU
+    declare -A drive_params=(
+        ["$DEVICE_PARAM_FILE_NAME"]="file"
+        ["$DEVICE_PARAM_DRIVER_NAME"]="if"
+        ["$DEVICE_PARAM_FORMAT_NAME"]="format"
+        ["$DEVICE_PARAM_ID_NAME"]="id"
+        ["$DEVICE_PARAM_CACHE_NAME"]="cache"
+        ["$DEVICE_PARAM_READONLY_NAME"]="readonly"
+        ["$DEVICE_PARAM_MEDIA_NAME"]="media"
+    )
 
-    local drive_opts="file=$file"
-    [[ -n "$driver" ]] && drive_opts+=",if=$driver"
-    [[ -n "$format" ]] && drive_opts+=",format=$format"
-    [[ -n "$id" ]] && drive_opts+=",id=$id"
-    [[ -n "$cache" ]] && drive_opts+=",cache=$cache"
-    [[ -n "$readonly" ]] && drive_opts+=",readonly=$readonly"
-    [[ -n "$media" ]] && drive_opts+=",media=$media"
+    # Costruisci le opzioni del drive
+    local drive_opts="file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")"
+    
+    for param in "${!drive_params[@]}"; do
+        local value=$(get_device_param "$index" "$param" true)
+        local opt_name="${drive_params[$param]}"
+        
+        [[ -n "$value" ]] && drive_opts+=",$opt_name=$value"
+    done
+
+    # Gestione speciale per il bus (rimuove numero porta)
+    local bus=$(get_device_param "$index" "$DEVICE_PARAM_BUS_NAME" true)
+    [[ -n "$bus" ]] && drive_opts+=",bus=${bus%.*}"
 
     a_ref+=(
         "-drive"
         "$drive_opts"
     )
 }
-

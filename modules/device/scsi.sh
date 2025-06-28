@@ -2,88 +2,122 @@
 # File: modules/device/scsi.sh
 # Gestione controller e dispositivi SCSI
 
-scsi_create_controller() {
-    local index=$1
-    local -n a_ref=$2
-    
-    log_trace " Configurazione controller SCSI richiesta dal dispositivo #$index"
+# Array associativo globale per tracciare i controller già aggiunti a QEMU
+declare -gA QEMU_SCSI_CONTROLLER_ALREADY_ADDED
 
-    # Recupera informazioni dispositivo
-    local device_type=$(get_device_type "$index")
-    local device_profile=$(get_device_profile "$index")
-    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
-                
-    local device_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+# Array associativo globale per tracciare i controller allocati
+declare -gA SCSI_CONTROLLER_ALLOCATIONS
+
+generate_controller_scsi_id() {
+    local index_device=$1
+    local type_device=$(get_device_type "$index_device")
+    local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
+    local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
     
-    # Recupera parametri configurazione
-    local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
-    local queues=$(get_device_param "$index" "$DEVICE_PARAM_QUEUES_NAME")
-    local iothread=$(get_device_param "$index" "$DEVICE_PARAM_IOTHREAD_NAME")
-    
-    log_trace "    Tipo dispositivo: $device_type"
-    log_trace "    Profilo: $device_profile"
-    log_trace "    ID controller: $controller_id"
-    log_trace "    ID dispositivo: $device_id"
-    log_trace "    Driver: $driver"
-    log_trace "    Code: $queues"
-    log_trace "    [optional I/O thread: $iothread"
-    
-    # Gestione valore speciale {auto} per le code
-    if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
-        queues=$((VM_SMP_CORES > 4 ? 4 : VM_SMP_CORES))
-        log_debug "  Code calcolate automaticamente: $queues"
-    fi
-    
-    # Configurazione I/O thread se necessario
-    local iothread_option=""
-    if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$controller_id"
-        a_ref+=("-object" "iothread,id=$iothread_id")
-        iothread_option=",iothread=$iothread_id"
-    fi
-    
-    # Aggiungi argomenti QEMU per il controller
-    a_ref+=(
-        "-device"
-        "$driver,id=$controller_id,num_queues=$queues$iothread_option"
-    )
+    echo $(generate_controller_id "$type_device" "${profile}_${queues}_${iothread}")
 }
 
 scsi_attach_device() {
-    local index=$1
+    local index_config=$1
+    local index_device=$2
+    
+    log_trace "Configurazione del dispositivo SCSI (index=$index_config → $index_device)"
+
+    # Lettura parametri dal profilo
+    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
+    local format=$(get_config_param "$index_config" "$DEVICE_PARAM_FORMAT_NAME")
+    local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_CACHE_NAME")
+    local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DISCARD_NAME")
+    local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
+    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
+    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
+    local rotation_rate=$(get_config_param "$index_config" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
+
+    # Gestione {auto} per num-queues
+    if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
+        queues=$((VM_SMP_CORES > 4 ? 4 : VM_SMP_CORES))
+        log_debug "SCSI: queues impostate automaticamente a $queues"
+    fi
+
+    # Salvataggio parametri nel dispositivo
+    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" "$file"
+    set_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME" "$format"
+    set_device_param "$index_device" "$DEVICE_PARAM_CACHE_NAME" "$cache"
+    set_device_param "$index_device" "$DEVICE_PARAM_DISCARD_NAME" "$discard"
+    set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
+    set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
+    set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
+    set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+    set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
+
+    local controller_id=$(generate_controller_scsi_id "$index_device")
+    if [[ -z "${SCSI_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
+        local index_controller
+        add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
+        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+        SCSI_CONTROLLER_ALLOCATIONS["$controller_id"]=""
+    fi
+    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+}
+
+qemu_scsi_attach_device() {
+    local index_device=$1
     local -n a_ref=$2
     
-    log_trace " Configurazione SCSI per dispositivo #$index"
+    log_trace "Generazione argomenti QEMU per SCSI (index=$index_device)"
+
+    local id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
+    local file=$(get_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME")
+    local format=$(get_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME")
+    local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_CACHE_NAME")
+    local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DISCARD_NAME")
+    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
+    local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
+    local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
+    local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME")
+    local rotation_rate=$(get_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
+    local controller_id=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME")
+
+    # Drive options
+    local drive_opts="file=$file,if=none,format=$format,id=drive_$id,cache=$cache,discard=$discard"
+    [[ -n "$aio" ]] && drive_opts+=",aio=$aio"
+    [[ -n "$detect_zeroes" ]] && drive_opts+=",detect-zeroes=$detect_zeroes"
+
+    a_ref+=("-drive" "$drive_opts")
+
+    # IOThread if requested
+    local iothread_option=""
+    if [[ "$iothread" == "true" ]]; then
+        local iothread_id="iothread_$id"
+        a_ref+=("-object" "iothread,id=$iothread_id")
+        iothread_option=",iothread=$iothread_id"
+        log_debug "SCSI: IOThread creato con id=$iothread_id"
+    fi
+
+    # Aggiungi controller se non già fatto
+    if [[ "${QEMU_SCSI_CONTROLLER_ALREADY_ADDED[$controller_id]}" != true ]]; then
+        local controller_opts="id=$controller_id,num_queues=$queues"
+        
+        a_ref+=(
+            "-device"
+            "$driver,$controller_opts$iothread_option"
+        )
+        QEMU_SCSI_CONTROLLER_ALREADY_ADDED["$controller_id"]=true
+    fi
+
+    # Device options - attach to the controller
+    local device_opts="drive=drive_$id,bus=$controller_id.0"
+    [[ -n "$rotation_rate" ]] && device_opts+=",rotation_rate=$rotation_rate"
     
-    # Recupera parametri dispositivo
-    local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
-    local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME")
-    local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
-    local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
-    local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
-    local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
-    local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
-    
-    log_trace "    File: $file"
-    log_trace "    Format: $format"
-    log_trace "    Cache: $cache"
-    log_trace "    Discard: $discard"
-    log_trace "    ID: $id"
-    log_trace "    Controller ID: $controller_id"
-    log_trace "    [optional] AIO: $aio"
-    log_trace "    [optional] detect_zeroes: $detect_zeroes"
-    
-    # Costruisci opzioni avanzate
-    local advanced_options=""
-    [[ -n "$aio" ]] && advanced_options+=",aio=$aio"
-    [[ -n "$detect_zeroes" ]] && advanced_options+=",detect-zeroes=$detect_zeroes"
-    
-    # Aggiungi argomenti QEMU per il dispositivo
     a_ref+=(
-        "-drive"
-        "file=$file,if=none,format=$format,id=$id,cache=$cache,discard=$discard$advanced_options"
         "-device"
-        "scsi-hd,drive=$id,bus=$controller_id.0"
+        "scsi-hd,$device_opts"
     )
+
+    log_debug "QEMU: dispositivo SCSI '$id' configurato su controller '$controller_id'"
 }

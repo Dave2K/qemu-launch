@@ -1,124 +1,71 @@
-# #!/bin/bash
-# # File: modules/device/sata.sh
-# # Gestione controller e dispositivi SATA con tracciamento porte
+#!/bin/bash
+# File: modules/device/sata.sh
+# Gestione dispositivi SATA con supporto macOS
 
-# declare -gA SATA_PORT_ALLOCATIONS
+declare -gA SATA_CONTROLLERS=()
+declare -gA SATA_PORT_ALLOCATIONS=()
 
-# sata_create_controller() {
-#     local index=$1
-#     local -n a_ref=$2
+sata_attach_device() {
+    local index_config=$1
+    local index_device=$2
     
-#     log_trace "  Configurazione controller SATA richiesta dal dispositivo #$index"
-    
-#     # Ottieni parametri
-#     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")
-#     local max_ports=$(get_device_param "$index" "$DEVICE_PARAM_MAXPORTS_NAME")
-#     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-#     local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
-    
-#     log_trace "    Driver: $driver"
-#     log_trace "    Max ports: $max_ports"
-#     log_trace "    ID: $id"
-#     log_trace "    Controller ID: $controller_id"
-    
-#     # Inizializza porte
-#     local port_statuses
-#     for ((i=0; i<max_ports; i++)); do
-#         port_statuses+="false,"
-#     done
-#     SATA_PORT_ALLOCATIONS["$controller_id"]="${port_statuses%,}"
-#     log_trace "    Porte inizializzate: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
-    
-#     a_ref+=(
-#         "-device"
-#         "$driver,id=$controller_id"
-#     )
-# }
+    # Recupera parametri configurazione
+    local profile=$(get_config_param "$index_config" "$DEVICE_PARAM_PROFILE_NAME")
+    local media=$(get_config_param "$index_config" "$DEVICE_PARAM_MEDIA_NAME")
+    local port=$(get_config_param "$index_config" "$DEVICE_PARAM_PORT_NAME" true)
+    local rotation_rate=$(get_config_param "$index_config" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
 
-# sata_attach_device() {
-#     local index=$1
-#     local -n a_ref=$2
-    
-#     log_trace "  Configurazione SATA per dispositivo #$index"
-    
-#     # Recupera parametri
-#     local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
-#     local format=$(get_device_param "$index" "$DEVICE_PARAM_FORMAT_NAME")
-#     local cache=$(get_device_param "$index" "$DEVICE_PARAM_CACHE_NAME")
-#     local discard=$(get_device_param "$index" "$DEVICE_PARAM_DISCARD_NAME")
-#     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-#     local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
-#     local port=$(get_device_param "$index" "$DEVICE_PARAM_PORT_NAME")
-#     local aio=$(get_device_param "$index" "$DEVICE_PARAM_AIO_NAME" true)
-#     local detect_zeroes=$(get_device_param "$index" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
-#     local max_ports=$(get_device_param "$index" "$DEVICE_PARAM_MAXPORTS_NAME")
-    
-#     log_trace "    File: $file"
-#     log_trace "    Format: $format"
-#     log_trace "    Cache: $cache"
-#     log_trace "    Discard: $discard"
-#     log_trace "    ID: $id"
-#     log_trace "    Controller ID: $controller_id"
-#     log_trace "    Port: $port"
-#     log_trace "    [optional] AIO: $aio"
-#     log_trace "    [optional] Detect-zeroes: $detect_zeroes"
-#     log_trace "    Max ports: $max_ports"
-    
-#     # Recupera stato porte
-#     local port_statuses="${SATA_PORT_ALLOCATIONS[$controller_id]}"
-#     [[ -z "$port_statuses" ]] && { log_error "Stato porte non trovato per controller $controller_id; die; }"
-    
-#     IFS=',' read -ra ports <<< "$port_statuses"
-    
-#     # Gestione porta automatica
-#     if [[ "$port" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
-#         port=""
-#         for i in "${!ports[@]}"; do
-#             if [[ "${ports[$i]}" == "false" ]]; then
-#                 port=$i
-#                 ports[$i]="true"
-#                 log_debug "  Auto-port: assegnata porta $i"
-#                 break
-#             fi
-#         done
+    # Configurazione controller
+    local controller_id="ich9-ahci"
+    if [[ -z "${SATA_CONTROLLERS[$controller_id]}" ]]; then
+        SATA_CONTROLLERS["$controller_id"]=1
+        SATA_PORT_ALLOCATIONS["$controller_id"]="0,1,2,3,4,5"
+    fi
+
+    # Assegnazione porta automatica
+    if [[ -z "$port" || "$port" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
+        port=$(allocate_sata_port "$controller_id")
+    fi
+
+    # Configurazione specifica per macOS
+    if [[ "$profile" == "$DEVICE_PROFILE_TYPE_MACOS_NAME" ]]; then
+        # Sovrascrive solo se necessario
+        if [[ "$media" == "cdrom" ]]; then
+            set_device_param "$index_device" "$DEVICE_PARAM_DEVICE_DRIVER_NAME" "ide-cd"
+            set_device_param "$index_device" "$DEVICE_PARAM_READONLY_NAME" "on"
+        fi
         
-#         if [[ -z "$port" ]]; then
-#             log_error "Nessuna porta libera disponibile sul controller $controller_id"
-#             die 
-#         fi
-#     else
-#         # Validazione porta
-#         if ! [[ "$port" =~ ^[0-9]+$ ]]; then
-#             log_error "Porta non numerica: $port"
-#             die
-#         fi
-        
-#         if (( port < 0 || port >= max_ports )); then
-#             log_error "Porta $port fuori range (0-$((max_ports-1)))"
-#             die
-#         fi
-        
-#         if [[ "${ports[$port]}" == "true" ]]; then
-#             log_error "Porta $port già occupata sul controller $controller_id"
-#             die
-#         fi
-        
-#         ports[$port]="true"
-#     fi
+        [[ -n "$rotation_rate" ]] && set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
+    fi
+
+    # Imposta parametri comuni
+    set_device_param "$index_device" "$DEVICE_PARAM_BUS_NAME" "$controller_id.$port"
+}
+
+allocate_sata_port() {
+    local controller_id="$1"
+    local port_list="${SATA_PORT_ALLOCATIONS[$controller_id]}"
+    local port="${port_list%%,*}"
+    SATA_PORT_ALLOCATIONS["$controller_id"]="${port_list#*,}"
+    echo "$port"
+}
+
+qemu_sata_attach_device() {
+    local index=$1
+    local -n a_ref=$2
     
-#     # Aggiorna stato porte
-#     SATA_PORT_ALLOCATIONS["$controller_id"]=$(IFS=','; echo "${ports[*]}")
-#     log_trace "    Stato porte aggiornato: ${SATA_PORT_ALLOCATIONS[$controller_id]}"
-    
-#     # Opzioni avanzate
-#     local advanced_options=""
-#     [[ -n "$aio" ]] && advanced_options+=",aio=$aio"
-#     [[ -n "$detect_zeroes" ]] && advanced_options+=",detect-zeroes=$detect_zeroes"
-    
-#     a_ref+=(
-#         "-drive"
-#         "file=$file,if=none,format=$format,id=$id,cache=$cache,discard=$discard$advanced_options"
-#         "-device"
-#         "ide-hd,drive=$id,bus=$controller_id.$port"
-#     )
-# }
+    # Parametri dispositivo
+    local drive_id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
+    local bus=$(get_device_param "$index" "$DEVICE_PARAM_BUS_NAME")
+    local device_driver=$(get_device_param "$index" "$DEVICE_PARAM_DEVICE_DRIVER_NAME")
+    local rotation_rate=$(get_device_param "$index" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
+
+    # Costruzione opzioni dispositivo
+    local device_opts="drive=$drive_id,bus=$bus"
+    [[ -n "$rotation_rate" ]] && device_opts+=",rotation_rate=$rotation_rate"
+
+    a_ref+=(
+        "-device"
+        "$device_driver,$device_opts"
+    )
+}

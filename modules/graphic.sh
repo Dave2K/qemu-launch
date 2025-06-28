@@ -11,7 +11,7 @@ build_qemu_graphic_args() {
             )
             ;;
         WINDOWS | LINUX)
-            # if [[ "$VM_HAS_VIRTIO" == "true" ]]; then
+            # if [[ "$VM_HAS_GUESTTOOLS" == "true" ]]; then
             #     args_ref+=(
             #         -vga qxl
             #     )
@@ -20,7 +20,7 @@ build_qemu_graphic_args() {
             #         -vga virtio
             #     )
             # fi
-            # if [[ "$VM_HAS_VIRTIO" == "true" ]]; then
+            # if [[ "$VM_HAS_GUESTTOOLS" == "true" ]]; then
                 args_ref+=(
                     -vga qxl
                     -global qxl-vga.ram_size=67108864
