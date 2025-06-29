@@ -9,9 +9,9 @@ cdrom_attach_device() {
     log_trace "  Configurazione CDROM per dispositivo #$index"
     
     # Ottieni parametri
-    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
+    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FILE_NAME")
 
-    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" $file
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME" $file
 }
 
 qemu_cdrom_attach_device() {
@@ -21,7 +21,7 @@ qemu_cdrom_attach_device() {
     log_trace "  Configurazione QEMU CDROM per dispositivo #$index"
     
     # Ottieni parametri
-    local file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
+    local file=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_FILE_NAME")
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     
     log_trace "    File: $file"

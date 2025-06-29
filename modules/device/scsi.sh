@@ -25,15 +25,15 @@ scsi_attach_device() {
     log_trace "Configurazione del dispositivo SCSI (index=$index_config → $index_device)"
 
     # Lettura parametri dal profilo
-    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_FILE_NAME")
-    local format=$(get_config_param "$index_config" "$DEVICE_PARAM_FORMAT_NAME")
-    local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_CACHE_NAME")
-    local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DISCARD_NAME")
+    local file=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FILE_NAME")
+    local format=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
+    local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
+    local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME" true)
     local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
-    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
+    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
     local rotation_rate=$(get_config_param "$index_config" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
 
     # Gestione {auto} per num-queues
@@ -43,22 +43,22 @@ scsi_attach_device() {
     fi
 
     # Salvataggio parametri nel dispositivo
-    set_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME" "$file"
-    set_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME" "$format"
-    set_device_param "$index_device" "$DEVICE_PARAM_CACHE_NAME" "$cache"
-    set_device_param "$index_device" "$DEVICE_PARAM_DISCARD_NAME" "$discard"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME" "$file"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME" "$format"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME" "$cache"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
     set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
-    set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
     set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
 
     local controller_id=$(generate_controller_scsi_id "$index_device")
     if [[ -z "${SCSI_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
         local index_controller
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
-        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
         SCSI_CONTROLLER_ALLOCATIONS["$controller_id"]=""
     fi
     set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
@@ -71,15 +71,15 @@ qemu_scsi_attach_device() {
     log_trace "Generazione argomenti QEMU per SCSI (index=$index_device)"
 
     local id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
-    local file=$(get_device_param "$index_device" "$DEVICE_PARAM_FILE_NAME")
-    local format=$(get_device_param "$index_device" "$DEVICE_PARAM_FORMAT_NAME")
-    local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_CACHE_NAME")
-    local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DISCARD_NAME")
+    local file=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME")
+    local format=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
+    local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
+    local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
     local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
-    local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME")
+    local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
     local rotation_rate=$(get_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
     local controller_id=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME")
 

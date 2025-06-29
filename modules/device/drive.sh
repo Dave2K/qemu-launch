@@ -7,14 +7,14 @@ drive_attach_device() {
     
     # Lista ordinata di parametri da estrarre
     local params=(
-        "$DEVICE_PARAM_FILE_NAME"
-        "$DEVICE_PARAM_FORMAT_NAME"
-        "$DEVICE_PARAM_CACHE_NAME"
-        "$DEVICE_PARAM_READONLY_NAME"
-        "$DEVICE_PARAM_DRIVER_NAME"
-        "$DEVICE_PARAM_MEDIA_NAME"
-        "$DEVICE_PARAM_BUS_NAME"
-        "$DEVICE_PARAM_DISCARD_NAME"
+        "$DEVICE_PARAM_DRIVE_FILE_NAME"
+        "$DEVICE_PARAM_DRIVE_FORMAT_NAME"
+        "$DEVICE_PARAM_DRIVE_CACHE_NAME"
+        "$DEVICE_PARAM_DRIVE_READONLY_NAME"
+        "$DEVICE_PARAM_DRIVE_DRIVER_NAME"
+        "$DEVICE_PARAM_DRIVE_MEDIA_NAME"
+        "$DEVICE_PARAM_DRIVE_BUS_NAME"
+        "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
     )
 
     # Estrai e imposta tutti i parametri
@@ -30,19 +30,19 @@ qemu_drive_attach_device() {
     
     # Mappa parametri -> opzioni QEMU
     declare -A drive_params=(
-        ["$DEVICE_PARAM_FILE_NAME"]="file"
-        ["$DEVICE_PARAM_DRIVER_NAME"]="if"
-        ["$DEVICE_PARAM_FORMAT_NAME"]="format"
+        # ["$DEVICE_PARAM_DRIVE_FILE_NAME"]="file"
+        ["$DEVICE_PARAM_DRIVE_DRIVER_NAME"]="if"
+        ["$DEVICE_PARAM_DRIVE_FORMAT_NAME"]="format"
         ["$DEVICE_PARAM_ID_NAME"]="id"
-        ["$DEVICE_PARAM_CACHE_NAME"]="cache"
-        ["$DEVICE_PARAM_READONLY_NAME"]="readonly"
-        ["$DEVICE_PARAM_MEDIA_NAME"]="media"
-        ["$DEVICE_PARAM_DISCARD_NAME"]="discard"
+        ["$DEVICE_PARAM_DRIVE_CACHE_NAME"]="cache"
+        ["$DEVICE_PARAM_DRIVE_READONLY_NAME"]="readonly"
+        ["$DEVICE_PARAM_DRIVE_MEDIA_NAME"]="media"
+        ["$DEVICE_PARAM_DRIVE_DISCARD_NAME"]="discard"
     )
 
     # Costruisci le opzioni del drive
-    local drive_opts="file=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")"
-    
+    local drive_opts="file=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_FILE_NAME")"
+
     for param in "${!drive_params[@]}"; do
         local value=$(get_device_param "$index" "$param" true)
         local opt_name="${drive_params[$param]}"
@@ -51,7 +51,7 @@ qemu_drive_attach_device() {
     done
 
     # Gestione speciale per il bus (rimuove numero porta)
-    local bus=$(get_device_param "$index" "$DEVICE_PARAM_BUS_NAME" true)
+    local bus=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_BUS_NAME" true)
     [[ -n "$bus" ]] && drive_opts+=",bus=${bus%.*}"
 
     a_ref+=(
