@@ -31,7 +31,7 @@ scsi_attach_device() {
     local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
     
-    local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME" true)
+    local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
     local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
     local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
@@ -50,7 +50,7 @@ scsi_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
 
-    set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" "$detect_zeroes"
     set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
@@ -77,7 +77,7 @@ qemu_scsi_attach_device() {
     local format=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
     local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
     local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
-    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
+    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
     local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)

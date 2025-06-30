@@ -159,8 +159,8 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     fi
 
 
-
-    ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
+    # ci pensa tools.sh 
+    # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
 
     # MONITOR_TYPE="UNIX"
     # log_debug "Tipo di monitor $MONITOR_TYPE"
