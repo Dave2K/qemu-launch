@@ -290,3 +290,45 @@ find_devices_by_params() {
     # log_trace "[find_devices_by_params] Risultati trovati: ${results[*]}"
     echo "${results[*]}"
 }
+
+get_qemu_params() {
+    local index="$1"
+    local -n device_params="$2"
+    local qemu_params=""
+
+    for param in "${!device_params[@]}"; do
+        local param_value=$(get_device_param "$index" "$param" true)
+        local param_name="${device_params[$param]}"
+
+        [[ -n "$param_value" ]] && qemu_params+="${qemu_params:+,}$param_name=$param_value"
+    done
+
+    echo "$qemu_params"
+}
+
+# get_options() {
+#     local index="$1"
+#     local -n param_map="$2"  # Usa nameref per referenziare array associativi passati per nome
+#     local opts=""
+
+#     for key in "${!param_map[@]}"; do
+#         local value
+#         value=$(get_device_param "$index" "$key" true)
+#         local opt_name="${param_map[$key]}"
+
+#         [[ -n "$value" ]] && opts+="${opts:+,}$opt_name=$value"
+#     done
+
+#     echo "$opts"
+# }
+
+transfer_params_from_config_to_device() {
+    local index_config=$1
+    local index_device=$2
+    local -n params_ref=$3
+    # Estrai e imposta tutti i parametri
+    for param in "${params_ref[@]}"; do
+        local value=$(get_config_param "$index_config" "$param" true)
+        [[ -n "$value" ]] && set_device_param "$index_device" "$param" "$value"
+    done
+}

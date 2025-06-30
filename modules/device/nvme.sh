@@ -52,7 +52,7 @@ nvme_attach_device() {
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME")
     local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME")
     local controller_driver=$(get_config_param "$index_config" "$DEVICE_PARAM_CONTROLLER_DRIVER_NAME")
-    # local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
+    # local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
     local interface=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME")
     local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
 
@@ -63,7 +63,7 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
+    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME" "$interface"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
 
@@ -77,7 +77,7 @@ nvme_attach_device() {
         local index_controller
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
         set_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME" "$controller_id"
-        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$controller_driver"
+        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$controller_driver"
         set_device_param "$index_controller" "$DEVICE_PARAM_SERIAL_NAME" "$(generate_nvme_serial)"
         set_device_param "$index_controller" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" "$max_ioqpairs"
         NVME_NS_ALLOCATIONS["$controller_id"]=""
@@ -150,7 +150,7 @@ qemu_nvme_attach_device() {
     # 5. Aggiungi controller se non già fatto
     if [[ "$QEMU_NVME_CONTROLLER_ALREADY_ADDED" != true ]]; then
         local driver serial max_ioqpairs iothread
-        driver=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
+        driver=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_DRIVER_NAME")
         serial=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_SERIAL_NAME")
         max_ioqpairs=$(get_device_param "$index_ctrl" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
 
