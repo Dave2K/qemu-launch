@@ -29,11 +29,12 @@ scsi_attach_device() {
     local format=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
     local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
     local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
+    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
+    
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME" true)
     local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
     local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
-    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
     local rotation_rate=$(get_config_param "$index_config" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
 
     # Gestione {auto} per num-queues
@@ -47,11 +48,12 @@ scsi_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME" "$format"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME" "$cache"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
+
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
     set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
-    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
     set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
 
     local controller_id=$(generate_controller_scsi_id "$index_device")
@@ -101,7 +103,8 @@ qemu_scsi_attach_device() {
 
     # Aggiungi controller se non già fatto
     if [[ "${QEMU_SCSI_CONTROLLER_ALREADY_ADDED[$controller_id]}" != true ]]; then
-        local controller_opts="id=$controller_id,num_queues=$queues"
+        local controller_opts="id=$controller_id"
+        [[ -n "$queues" ]] && controller_id+=",num_queues=$queues"
         
         a_ref+=(
             "-device"

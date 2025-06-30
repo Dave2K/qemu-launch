@@ -33,7 +33,6 @@ nvme_allocate_namespace_id() {
     die
 }
 
-
 generate_nvme_serial() {
     local prefix="QMU"
     local timestamp=$(date +%s%N | cut -b1-13)
@@ -53,7 +52,8 @@ nvme_attach_device() {
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME")
     local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME")
     local controller_driver=$(get_config_param "$index_config" "$DEVICE_PARAM_CONTROLLER_DRIVER_NAME")
-    local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
+    # local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DRIVER_NAME")
+    local interface=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME")
     local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
 
     # Salva i parametri nel dispositivo
@@ -63,7 +63,8 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
     set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
-    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
+    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DRIVER_NAME" "$driver"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME" "$interface"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
 
     # 🔁 Crea controller una volta sola

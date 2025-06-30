@@ -151,13 +151,14 @@ generate_device_id() {
     local device_index=$1
     local device_type=$2
     local type_count=$3
-    echo "dev_${device_index}_${device_type}_${type_count}"
+    local prefix="${VM_CONFIG_DEVICE_ID_PREFIX}"
+    echo "${prefix}_${device_index}_${device_type}_${type_count}"
 }
 
 generate_controller_id() {
     local type="$1"
     local custom="${2:-1}"
-    local prefix="ctrl"
+    local prefix="$VM_CONFIG_CONTROLLER_ID_PREFIX"
     echo "${prefix}_${type}_${custom}"
 }
 
