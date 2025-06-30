@@ -168,8 +168,7 @@ function show_vm_info() {
     
     log_info "SWTPM_ENABLED: $SWTPM_ENABLED"
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
-    log_info "VM_HAS_GUESTTOOLS: $VM_HAS_GUESTTOOLS"
-    
+     
     log_info ""
     log_operation "Dispositivi collegati $(get_device_count) : "
     for dtype in "${VM_DEVICE_TYPES_SUPPORTED[@]}"; do

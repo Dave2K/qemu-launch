@@ -30,27 +30,28 @@ virtio_attach_device() {
     local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
     local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME" true)
-    local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
-    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
     local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
     local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
 
-    # Gestione {auto} per num-queues
-    if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
-        queues=$(get_total_vcpus)
-        log_debug "VirtIO: queues impostate automaticamente a $queues (via get_total_vcpus)"
-    fi
-
-    # Salvataggio parametri nel dispositivo
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME" "$file"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME" "$format"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME" "$cache"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
-    set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
-    set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" "$detect_zeroes"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+
+    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
+    # Gestione {auto} per num-queues
+    if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
+        queues=$(get_total_vcpus)
+        log_debug "VirtIO: queues impostate automaticamente a $queues (via get_total_vcpus)"
+    fi
+    set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
+
+    # Salvataggio parametri nel dispositivo
 
     local controller_id=$(generate_controller_virtio_id "$index_device")
     if [[ -z "${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
@@ -74,7 +75,7 @@ qemu_virtio_attach_device() {
     local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
     local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
-    local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" true)
+    local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
     local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME")

@@ -50,7 +50,7 @@ nvme_attach_device() {
     local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
     local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
     local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_AIO_NAME")
-    local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DETECTZEROS_NAME")
+    local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME")
     local controller_driver=$(get_config_param "$index_config" "$DEVICE_PARAM_CONTROLLER_DRIVER_NAME")
     # local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
     local interface=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME")
@@ -62,7 +62,7 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME" "$cache"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
     set_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" "$aio"
-    set_device_param "$index_device" "$DEVICE_PARAM_DETECTZEROS_NAME" "$detect_zeroes"
+    set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" "$detect_zeroes"
     # set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
     set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_INTERFACE_NAME" "$interface"
     set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
