@@ -23,7 +23,7 @@ generate_controller_nvme_id() {
 # Allocazione del namespace NVMe (da 1 a 256), restituisce l'ID libero via riferimento
 nvme_allocate_namespace_id() {
     local controller_id="$1"
-    local -n __ns_id_ref="$2"  # Output per riferimento
+    local -n __ns_id_ref="$2"
 
     local allocated_ns="${NVME_NS_ALLOCATIONS[$controller_id]}"
     for ((i=1; i<=256; i++)); do
@@ -66,7 +66,7 @@ nvme_attach_device() {
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" nvme_params_requested
 
-    # 🔁 Crea controller una volta sola
+    # Crea controller una volta sola
     local controller_id=$(generate_controller_nvme_id "$index_device")
     local index_controller
     if [[ -z "${NVME_NS_ALLOCATIONS[$controller_id]}" ]]; then
@@ -107,7 +107,7 @@ nvme_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
     set_device_param "$index_device" "$DEVICE_PARAM_NAMESPACEINDEX_NAME" "$index_namespace"
 
-    log_debug "Dispositivo NVMe collegato al controller condiviso (nsid=$ns_id)"
+    log_debug "Dispositivo NVMe collegato al controller condiviso (nsid=$ans_id)"
 }
 
 qemu_nvme_attach_device() {
@@ -115,9 +115,6 @@ qemu_nvme_attach_device() {
     local -n a_ref=$2
 
     local device_id=$(get_device_id "$index_device")
-    
-    local index_namespace=$(get_device_param "$index_device" "$DEVICE_PARAM_NAMESPACEINDEX_NAME")
-    local nsid=$(get_device_param "$index_namespace" "$DEVICE_PARAM_NSID_NAME")
     
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
     local controller_id=$(get_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME")
@@ -142,6 +139,8 @@ qemu_nvme_attach_device() {
     a_ref+=(${drive_args[*]})
     
     # Aggiungi namespace
+    local index_namespace=$(get_device_param "$index_device" "$DEVICE_PARAM_NAMESPACEINDEX_NAME")
+    local nsid=$(get_device_param "$index_namespace" "$DEVICE_PARAM_NSID_NAME")    
     a_ref+=(
         "-device"
         "nvme-ns,drive=$device_id,nsid=$nsid,bus=$controller_id"
