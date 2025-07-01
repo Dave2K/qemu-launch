@@ -10,10 +10,11 @@ declare -gA NVME_NS_ALLOCATIONS
 
 
 generate_controller_nvme_id() {
-    local index_device=$1
+    local index_config=$1
+    local index_device=$2
     local type_device=$(get_device_type "$index_device")
     local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
-    local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_AIO_NAME")
+    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME")
     local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME")
     local custom="${aio}_${max_ioqpairs}"
    
@@ -67,7 +68,7 @@ nvme_attach_device() {
     transfer_params_from_config_to_device "$index_config" "$index_device" nvme_params_requested
 
     # Crea controller una volta sola
-    local controller_id=$(generate_controller_nvme_id "$index_device")
+    local controller_id=$(generate_controller_nvme_id "$index_config" "$index_device")
     local index_controller
     if [[ -z "${NVME_NS_ALLOCATIONS[$controller_id]}" ]]; then
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"

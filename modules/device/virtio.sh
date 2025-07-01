@@ -31,7 +31,6 @@ virtio_attach_device() {
         "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
         "$DEVICE_PARAM_DRIVE_AIO_NAME"
         "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"
-        "$DEVICE_PARAM_DRIVER_NAME"
         "$DEVICE_PARAM_DRIVE_INTERFACE_NAME"
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" virtio_params_requested

@@ -1,6 +1,6 @@
 #!/bin/bash
 # File: modules/device/scsi.sh
-# Gestione dispositivi SCSI nello stile VirtIO
+# Gestione dispositivi SCSI
 
 # Array associativo globale per tracciare i controller già aggiunti a QEMU
 declare -gA QEMU_SCSI_CONTROLLER_ALREADY_ADDED
@@ -9,20 +9,19 @@ declare -gA QEMU_SCSI_CONTROLLER_ALREADY_ADDED
 declare -gA SCSI_CONTROLLER_ALLOCATIONS
 
 generate_controller_scsi_id() {
-    local index_device=$1
+    local index_config=$1
+    local index_device=$2
     local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
-    local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     
-    echo "scsi_ctrl_${profile}_${queues}"
+    echo $(generate_controller_id "scsi" "${profile}_${queues}")
 }
 
 scsi_attach_device() {
     local index_config=$1
     local index_device=$2
-    
-    log_trace "Configurazione dispositivo SCSI (index=$index_config → $index_device)"
 
-    # Trasferimento parametri drive
+    # Trasferimento SOLO parametri drive (rimossi queues e iothread)
     local drive_params_requested=(
         "$DEVICE_PARAM_DRIVE_FILE_NAME"
         "$DEVICE_PARAM_DRIVE_FORMAT_NAME"
@@ -30,46 +29,51 @@ scsi_attach_device() {
         "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
         "$DEVICE_PARAM_DRIVE_AIO_NAME"
         "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"
+        "$DEVICE_PARAM_DRIVE_INTERFACE_NAME"
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" drive_params_requested
 
-    # Parametri specifici SCSI
+    # Parametri specifici SCSI (solo per controller)
     local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
     local rotation_rate=$(get_config_param "$index_config" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
     
-    set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
-    # set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
-    set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
-
     # Gestione automatica delle code
     if [[ "$queues" == "$DEVICE_VALUEPARAM_AUTO_NAME" ]]; then
         queues=$((VM_SMP_CORES > 4 ? 4 : VM_SMP_CORES))
-        set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
+        set_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
     fi
 
     # Gestione controller
-    local controller_id=$(generate_controller_scsi_id "$index_device")
+    local controller_id=$(generate_controller_scsi_id "$index_config" "$index_device")
+    local index_controller
+    
     if [[ -z "${SCSI_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
-        local index_controller
+        # Controller nuovo - creazione
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
         
         # Imposta parametri controller
-        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "virtio-scsi-pci"
         set_device_param "$index_controller" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
         
-        # CREAZIONE IOThread se richiesto (come in VirtIO)
+        # CREAZIONE IOThread se richiesto
         if [[ "$iothread" == "true" ]]; then
             local index_iothread
             add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
             set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADINDEX_NAME" "$index_iothread"
         fi
         
-        SCSI_CONTROLLER_ALLOCATIONS["$controller_id"]=1
+        # Memorizza indice controller
+        SCSI_CONTROLLER_ALLOCATIONS["$controller_id"]="$index_controller"
+    else
+        # Controller esistente - recupera indice
+        index_controller="${SCSI_CONTROLLER_ALLOCATIONS[$controller_id]}"
     fi
     
     # Collega dispositivo al controller
-    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
+    
+    # Imposta SOLO parametro rotation_rate per il dispositivo
+    set_device_param "$index_device" "$DEVICE_PARAM_ROTATIONRATE_NAME" "$rotation_rate"
 }
 
 qemu_scsi_attach_device() {
@@ -77,35 +81,23 @@ qemu_scsi_attach_device() {
     local -n a_ref=$2
     
     local device_id=$(get_device_id "$index")
-    local controller_id=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERID_NAME")
     
-    # 1. Creazione drive (parte storage)
-    declare -A drive_params_mapping=(
-        ["$DEVICE_PARAM_DRIVE_FILE_NAME"]="file"
-        ["$DEVICE_PARAM_DRIVE_FORMAT_NAME"]="format"
-        ["$DEVICE_PARAM_DRIVE_CACHE_NAME"]="cache"
-        ["$DEVICE_PARAM_DRIVE_DISCARD_NAME"]="discard"
-        ["$DEVICE_PARAM_DRIVE_AIO_NAME"]="aio"
-        ["$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"]="detect-zeroes"
-    )
-    local drive_opts=$(get_qemu_params "$index" drive_params_mapping)
-    drive_opts="id=drive_$device_id,$drive_opts,if=none"
-    a_ref+=("-drive" "$drive_opts")
+    # Parametri drive essenziali con if=none
+    local scsi_args
+    qemu_drive_attach_device "$index" scsi_args
+    a_ref+=(${scsi_args[*]})
 
-    # 2. Recupera controller associato
-    declare -A controller_search=([type]="$DEVICE_TYPE_CONTROLLER_NAME" [id]="$controller_id")
-    local matches=($(find_devices_by_params controller_search))
-    [[ ${#matches[@]} -ne 1 ]] && die "Controller $controller_id non trovato o duplicato"
-    local index_controller=${matches[0]}
-
-    # 3. Aggiungi controller se non già fatto
+    local index_controller=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
+    local controller_id=$(get_device_id "$index_controller")
+    
+    # Aggiungi controller se non già fatto
     if [[ -z "${QEMU_SCSI_CONTROLLER_ALREADY_ADDED[$controller_id]}" ]]; then
         local controller_opts="id=$controller_id"
         
-        # Aggiungi IOThread se presente (come in VirtIO)
+        # Aggiungi IOThread se presente
         local index_iothread=$(get_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADINDEX_NAME" true)
         if [[ -n "$index_iothread" ]]; then
-            local iothread_id=$(get_device_id "$index_iothread")
+            iothread_id=$(get_device_id "$index_iothread")
             a_ref+=("-object" "iothread,id=$iothread_id")
             controller_opts+=",iothread=$iothread_id"
         fi
@@ -118,11 +110,12 @@ qemu_scsi_attach_device() {
         QEMU_SCSI_CONTROLLER_ALREADY_ADDED["$controller_id"]=1
     fi
 
-    # 4. Creazione dispositivo SCSI (parte hardware)
-    local device_opts="drive=drive_$device_id"
-    device_opts+=",id=scsi_$device_id"
+    # Creazione dispositivo SCSI
+    local device_opts="drive=$device_id"
+    device_opts+=",id=$device_id"
     device_opts+=",bus=$controller_id.0"
     
+    # SOLO parametro rotation_rate per dispositivo
     local rotation_rate=$(get_device_param "$index" "$DEVICE_PARAM_ROTATIONRATE_NAME" true)
     [[ -n "$rotation_rate" ]] && device_opts+=",rotation_rate=$rotation_rate"
     

@@ -110,6 +110,8 @@ build_qemu_device_args() {
                 qemu_virtio_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_SCSI_NAME )
                 qemu_scsi_attach_device "$index" args_ref ;;
+            $DEVICE_TYPE_SATA_NAME )
+                qemu_sata_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_IOTHREAD_NAME | \
             $DEVICE_TYPE_CONTROLLER_NAME | \
             $DEVICE_TYPE_NAMESPACE_NAME) 
