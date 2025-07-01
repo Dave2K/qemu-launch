@@ -55,12 +55,8 @@ virtio_attach_device() {
 
         local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
         if [[ "$iothread" == "true" ]]; then
-            # local iothread_id=$(generate_iothread_id "$index_controller")
+            add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
 
-            # local index_iothread
-            add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" # "$iothread_id"
-
-            # set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADID_NAME" "$iothread_id"
             set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADINDEX_NAME" "$index_iothread"
 
             log_debug "VirtIO: IOThread creato con id=$iothread_id per il controller $controller_id"
@@ -91,7 +87,6 @@ qemu_virtio_attach_device() {
     qemu_drive_attach_device "$index_device" virtio_args
     a_ref+=(${virtio_args[*]})
 
-    # local iothread_id=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREADID_NAME" true)
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
 
     # IOThread if requested
