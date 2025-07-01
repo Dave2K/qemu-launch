@@ -15,7 +15,7 @@ generate_controller_virtio_id() {
     local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
     local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
 
-    echo $(generate_controller_id "$type_device" "$profile" "$aio")
+    echo $(generate_controller_id "$type_device" "${profile}_${aio}")
 }
 
 virtio_attach_device() {
@@ -46,8 +46,8 @@ virtio_attach_device() {
 
     local device_id=$(get_device_id "$index_device")
     local controller_id=$(generate_controller_virtio_id "$index_device")
+    local index_controller
     if [[ -z "${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
-        local index_controller
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
         set_device_param "$index_controller" "$DEVICE_PARAM_DRIVEID_NAME" "$device_id"
         
@@ -64,9 +64,21 @@ virtio_attach_device() {
             set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADID_NAME" "$iothread_id"
             # log_debug "VirtIO: IOThread creato con id=$iothread_id per il controller $controller_id"
         fi
-
-    fi
+    else
+        # Controller esistente - CERCA l'indice
+        declare -A controller_search=(
+            [type]="$DEVICE_TYPE_CONTROLLER_NAME"
+            [id]="$controller_id"
+        )
+        local matches=$(find_devices_by_params controller_search)
+        if [[ -z "$matches" ]]; then
+            log_error "Controller VirtIO Block '$controller_id' non trovato!"
+            die
+        fi
+        index_controller=$(get_device_index "${matches[0]}")
+    fi    
     # set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
 }
 
 qemu_virtio_attach_device() {
@@ -95,21 +107,25 @@ qemu_virtio_attach_device() {
     qemu_drive_attach_device "$index_device" virtio_args
     a_ref+=(${virtio_args[*]})
 
-    local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
-    local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
+    local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
+    local controller_id=$(get_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME")
 
-    local id_drive=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
+    # local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
+    local iothread_id=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREADID_NAME" true)
+
+    local drive_id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
     # IOThread if requested
     local iothread_option=""
-    if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$id_drive"
+    # if [[ "$iothread" == "true" ]]; then
+    if [[ -n "$iothread_id" ]]; then
         a_ref+=("-object" "iothread,id=$iothread_id")
         iothread_option=",iothread=$iothread_id"
         log_debug "VirtIO: IOThread creato con id=$iothread_id"
     fi
 
     # Device options - attach to the controller
-    local device_opts="drive=$id_drive,id=ctrl_$id_drive"
+    local device_opts="drive=$drive_id,id=$controller_id"
+    local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     [[ -n "$queues" ]] && device_opts+=",num-queues=$queues"
     device_opts+="$iothread_option"
 
