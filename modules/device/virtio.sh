@@ -24,24 +24,6 @@ virtio_attach_device() {
 
     log_trace "Configurazione del dispositivo VirtIO Block (index=$index_config → $index_device)"
 
-    # # Lettura parametri dal profilo
-    # local file=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FILE_NAME")
-    # local format=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
-    # local cache=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
-    # local discard=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
-    # local aio=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
-    # local detect_zeroes=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
-    # local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
-    # local driver=$(get_config_param "$index_config" "$DEVICE_PARAM_DRIVER_NAME")
-
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME" "$file"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME" "$format"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME" "$cache"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME" "$discard"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" "$aio"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" "$detect_zeroes"
-    # set_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" "$iothread"
-    # set_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
     local virtio_params_requested=(
         "$DEVICE_PARAM_DRIVE_FILE_NAME"
         "$DEVICE_PARAM_DRIVE_FORMAT_NAME"
@@ -49,7 +31,6 @@ virtio_attach_device() {
         "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
         "$DEVICE_PARAM_DRIVE_AIO_NAME"
         "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"
-        "$DEVICE_PARAM_IOTHREAD_NAME"
         "$DEVICE_PARAM_DRIVER_NAME"
         "$DEVICE_PARAM_DRIVE_INTERFACE_NAME"
     )
@@ -63,15 +44,29 @@ virtio_attach_device() {
     fi
     set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
 
-
+    local device_id=$(get_device_id "$index_device")
     local controller_id=$(generate_controller_virtio_id "$index_device")
     if [[ -z "${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
         local index_controller
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
-        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
+        set_device_param "$index_controller" "$DEVICE_PARAM_DRIVEID_NAME" "$device_id"
+        
+        # set_device_param "$index_controller" "$DEVICE_PARAM_DRIVER_NAME" "$driver"
         VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]=""
+
+        local iothread=$(get_config_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
+        if [[ "$iothread" == "true" ]]; then
+            local iothread_id=$(generate_iothread_id "$index_device")
+
+            local index_iothread
+            add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$iothread_id"
+
+            set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADID_NAME" "$iothread_id"
+            # log_debug "VirtIO: IOThread creato con id=$iothread_id per il controller $controller_id"
+        fi
+
     fi
-    set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
+    # set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERID_NAME" "$controller_id"
 }
 
 qemu_virtio_attach_device() {
@@ -80,44 +75,45 @@ qemu_virtio_attach_device() {
 
     log_trace "Generazione argomenti QEMU per VirtIO Block (index=$index_device)"
 
-    local id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
-    local file=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME")
-    local format=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
-    local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
-    local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
-    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
-    local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
-    local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME")
+    # local id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
+    # local file=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FILE_NAME")
+    # local format=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_FORMAT_NAME")
+    # local cache=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_CACHE_NAME")
+    # local discard=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DISCARD_NAME")
+    # local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
+    # local detect_zeroes=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME" true)
+    # local driver=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVER_NAME")
 
-    # Drive options
-    local drive_opts="file=$file,if=none,format=$format,id=drive_$id,cache=$cache,discard=$discard"
-    [[ -n "$aio" ]] && drive_opts+=",aio=$aio"
-    [[ -n "$detect_zeroes" ]] && drive_opts+=",detect-zeroes=$detect_zeroes"
+    # # Drive options
+    # local drive_opts="file=$file,if=none,format=$format,id=drive_$id,cache=$cache,discard=$discard"
+    # [[ -n "$aio" ]] && drive_opts+=",aio=$aio"
+    # [[ -n "$detect_zeroes" ]] && drive_opts+=",detect-zeroes=$detect_zeroes"
 
-    a_ref+=("-drive" "$drive_opts")
+    # a_ref+=("-drive" "$drive_opts")
 
-    # local nvme_args
-    # qemu_drive_attach_device "$index_device" nvme_args
-    # a_ref+=(${nvme_args[*]})
+    local virtio_args
+    qemu_drive_attach_device "$index_device" virtio_args
+    a_ref+=(${virtio_args[*]})
 
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     local iothread=$(get_device_param "$index_device" "$DEVICE_PARAM_IOTHREAD_NAME" true)
 
+    local id_drive=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
     # IOThread if requested
     local iothread_option=""
     if [[ "$iothread" == "true" ]]; then
-        local iothread_id="iothread_$id"
+        local iothread_id="iothread_$id_drive"
         a_ref+=("-object" "iothread,id=$iothread_id")
         iothread_option=",iothread=$iothread_id"
         log_debug "VirtIO: IOThread creato con id=$iothread_id"
     fi
 
     # Device options - attach to the controller
-    local device_opts="drive=drive_$id,id=$id"
+    local device_opts="drive=$id_drive,id=ctrl_$id_drive"
     [[ -n "$queues" ]] && device_opts+=",num-queues=$queues"
     device_opts+="$iothread_option"
 
-    a_ref+=("-device" "$driver,$device_opts")
+    a_ref+=("-device" "virtio-blk-pci,$device_opts")
 
     log_debug "QEMU: dispositivo VirtIO Block '$id' configurato"
 }

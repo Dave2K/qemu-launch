@@ -152,7 +152,8 @@ generate_device_id() {
     local device_type=$2
     local type_count=$3
     local prefix="${VM_CONFIG_DEVICE_ID_PREFIX}"
-    echo "${prefix}_${device_index}_${device_type}_${type_count}"
+    # echo "${prefix}_${device_index}_${device_type}_${type_count}"
+    echo "${device_type}_${type_count}"
 }
 
 generate_controller_id() {
@@ -162,6 +163,17 @@ generate_controller_id() {
     echo "${prefix}_${type}_${custom}"
 }
 
+generate_iothread_id() {
+    local index_device="$1"
+    local prefix="$VM_CONFIG_IOTHREAD_ID_PREFIX"
+    echo "${prefix}_${index_device}"
+}
+
+generate_namespace_id() {
+    local index_device="$1"
+    local prefix="$VM_CONFIG_NAMESPACE_ID_PREFIX"
+    echo "${prefix}_${index_device}"
+}
 
 # Aggiunge un elemento in VM_DEVICES settando type e profile
 add_device() {
@@ -237,16 +249,29 @@ build_vmdevices() {
 #   $1 = nome array associativo contenente parametri e valori da cercare (es: search_params)
 # Output:
 #   echo una lista di indici (es: "03 07 15") corrispondenti
+# Esempio di utilizzo:
+#   # Trova il namespace associato a questo device
+#     declare -A search_conditions=(
+#         [type]="namespace"
+#         [drive_id]="$device_id"
+#     )
+#     local namespace_matches=()
+#     local results
+#     results=$(find_devices_by_params search_conditions)
+#     read -r -a namespace_matches <<< "$results"
+
+#     if [[ ${#namespace_matches[@]} -ne 1 ]]; then
+#         log_error "Atteso un solo namespace per il device NVMe '$device_id', trovati: ${#namespace_matches[@]} → ${namespace_matches[*]}"
+#         die
+#     fi
+
+#     local index_ns=${namespace_matches[0]} # index del namespace trovato
+#
 find_devices_by_params() {
     local -n search_params=$1
 
     local cs=$VM_CONFIG_CHAR_SEPARATOR
     local family=$VM_CONFIG_FAMILY_KEY
-
-    # log_trace "[find_devices_by_params] Cerca dispositivi con parametri:"
-    # for p in "${!search_params[@]}"; do
-    #     log_trace "  $p = ${search_params[$p]}"
-    # done
 
     # Raccoglie tutti gli indici presenti in VM_DEVICES
     local -A indices=()
@@ -305,22 +330,6 @@ get_qemu_params() {
 
     echo "$qemu_params"
 }
-
-# get_options() {
-#     local index="$1"
-#     local -n param_map="$2"  # Usa nameref per referenziare array associativi passati per nome
-#     local opts=""
-
-#     for key in "${!param_map[@]}"; do
-#         local value
-#         value=$(get_device_param "$index" "$key" true)
-#         local opt_name="${param_map[$key]}"
-
-#         [[ -n "$value" ]] && opts+="${opts:+,}$opt_name=$value"
-#     done
-
-#     echo "$opts"
-# }
 
 transfer_params_from_config_to_device() {
     local index_config=$1
