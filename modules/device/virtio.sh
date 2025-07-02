@@ -13,7 +13,7 @@ generate_controller_virtio_id() {
 
     local type_device=$(get_device_type "$index_device")
     local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
-    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_DRIVE_AIO_NAME" true)
+    local aio=$(get_device_param "$index_device" "$DEVICE_PARAM_AIO_NAME" true)
 
     echo $(generate_controller_id "$type_device" "${profile}_${aio}")
 }
@@ -25,13 +25,13 @@ virtio_attach_device() {
     log_trace "Configurazione del dispositivo VirtIO Block (index=$index_config → $index_device)"
 
     local virtio_params_requested=(
-        "$DEVICE_PARAM_DRIVE_FILE_NAME"
-        "$DEVICE_PARAM_DRIVE_FORMAT_NAME"
-        "$DEVICE_PARAM_DRIVE_CACHE_NAME"
-        "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
-        "$DEVICE_PARAM_DRIVE_AIO_NAME"
-        "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"
-        "$DEVICE_PARAM_DRIVE_INTERFACE_NAME"
+        "$DEVICE_PARAM_FILE_NAME"
+        "$DEVICE_PARAM_FORMAT_NAME"
+        "$DEVICE_PARAM_CACHE_NAME"
+        "$DEVICE_PARAM_DISCARD_NAME"
+        "$DEVICE_PARAM_AIO_NAME"
+        "$DEVICE_PARAM_DETECTZEROS_NAME"
+        "$DEVICE_PARAM_INTERFACE_NAME"
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" virtio_params_requested
 

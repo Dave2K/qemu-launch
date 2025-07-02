@@ -11,9 +11,9 @@ usb_attach_device() {
     
     # Ottieni parametri
     local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
-    local vendorid=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_FILE_NAME")
-    local productid=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_FILE_NAME")
-    local bus=$(get_device_param "$index" "$DEVICE_PARAM_DRIVE_FILE_NAME" true)
+    local vendorid=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
+    local productid=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME")
+    local bus=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME" true)
     
     log_trace "    ID: $id"
     log_trace "    ID: $id"

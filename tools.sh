@@ -1,3 +1,4 @@
+#!/bin/bash
 # File: tools.sh
 # Tool interattivo QEMU - solo menu e logica contestuale
 
@@ -16,7 +17,7 @@ source "$config_file"
 MODULES_PATH="./modules"
 source "${MODULES_PATH}/fallback_config.sh"
 
-QEMU_REQUIRE_SUDO=true
+# QEMU_REQUIRE_SUDO=true
 maybe_sudo
 
 main_menu() {
@@ -224,6 +225,7 @@ info_qemu_menu() {
     echo " [3] Rete"
     echo " [4] Audio / Video / Input"
     echo " [5] Monitor / SPICE / TPM"
+    echo " [6] Parametri QEMU"
     echo " [a] Visualizza tutte le sezioni"
     echo
     echo " [Esc] Indietro"
@@ -306,10 +308,26 @@ info_qemu_menu() {
           esac
         done
         ;;
+      6)
+        while true; do
+          clear
+          echo "------ Parametri QEMU ------"
+          print_qemu_parameters | sed 's/^/  /'
+          echo
+          echo " [r] Refresh   [Esc] Indietro"
+          read -rsn1 k
+          case "$k" in
+            r) continue ;;
+            $'\e') break ;;
+          esac
+        done
+        ;;
       a)
         while true; do
           clear
           print_qemu_info
+          echo && echo "------ Parametri QEMU -----"
+          print_qemu_parameters | sed 's/^/  /'
           echo
           echo " [r] Refresh   [Esc] Indietro   [q] Torna al menu QEMU"
           read -rsn1 k

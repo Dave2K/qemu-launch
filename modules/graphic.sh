@@ -21,22 +21,24 @@ build_qemu_graphic_args() {
             #     )
             # fi
             # if [[ "$VM_HAS_GUESTTOOLS" == "true" ]]; then
+
                 args_ref+=(
                     -vga qxl
                     -global qxl-vga.ram_size=67108864
                     -global qxl-vga.vram_size=67108864
-                    # # -device virtio-gpu-pci,max_outputs=1,virgl=on,xres=1920,yres=1080
-                    # # -display spice,gl=on
-
+                    # -device virtio-gpu-pci,max_outputs=1,virgl=on,xres=1920,yres=1080
+                    # -display spice,gl=on
                 )
             # else
-            #     args_ref+=(
-            #         -vga std
-            #         # -device virtio-gpu-pci
-            #         # -global virtio-gpu.ram_size=67108864
-            #         # -global virtio-gpu.vram_size=67108864     
-            #         -display gtk 
-            #     )
+
+                # args_ref+=(
+                #     # -vga std
+                #     -vga virtio
+                #     -device virtio-gpu-pci
+                #     -global virtio-gpu.ram_size=67108864
+                #     -global virtio-gpu.vram_size=67108864     
+                #     -display gtk 
+                # )
             # fi
             args_ref+=(
                 -device virtio-serial-pci

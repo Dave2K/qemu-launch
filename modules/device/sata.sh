@@ -31,13 +31,13 @@ sata_attach_device() {
 
     # 1. Trasferimento parametri DRIVE
     local params_requested=(
-        "$DEVICE_PARAM_DRIVE_FILE_NAME"
-        "$DEVICE_PARAM_DRIVE_FORMAT_NAME"
-        "$DEVICE_PARAM_DRIVE_CACHE_NAME"
-        "$DEVICE_PARAM_DRIVE_DISCARD_NAME"
-        "$DEVICE_PARAM_DRIVE_AIO_NAME"
-        "$DEVICE_PARAM_DRIVE_DETECTZEROS_NAME"
-        "$DEVICE_PARAM_DRIVE_INTERFACE_NAME"
+        "$DEVICE_PARAM_FILE_NAME"
+        "$DEVICE_PARAM_FORMAT_NAME"
+        "$DEVICE_PARAM_CACHE_NAME"
+        "$DEVICE_PARAM_DISCARD_NAME"
+        "$DEVICE_PARAM_AIO_NAME"
+        "$DEVICE_PARAM_DETECTZEROS_NAME"
+        "$DEVICE_PARAM_INTERFACE_NAME"
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" params_requested
 
