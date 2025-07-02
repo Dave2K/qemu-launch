@@ -16,6 +16,7 @@ source "$config_file"
 MODULES_PATH="./modules"
 source "${MODULES_PATH}/fallback_config.sh"
 
+QEMU_REQUIRE_SUDO=true
 maybe_sudo
 
 main_menu() {

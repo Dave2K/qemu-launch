@@ -1,74 +1,185 @@
+#!/bin/bash
 # File: modules/misc.sh
+# Descrizione: Funzioni di utilità generale e verifica ambiente
 
 # Verifica ambiente di lavoro
 check_environment() {
     log_operation "Verifica ambiente e permessi ..."
-
-    log_debug " > Directory di lavoro: $WORKSPACE_PATH"
-    if [[ ! -d "$WORKSPACE_PATH" ]]; then
-        log_error "Directory di lavoro inesistente!"
-        die
-    fi
-    cd "$WORKSPACE_PATH" || exit
-
-    log_debug "Directory verificata"
-
-    # Verifica gruppo KVM
+    
+    # 1. Verifica gruppo KVM
+    local kvm_group_ok=true
     if ! groups | grep -q '\bkvm\b'; then
-        log_debug "L'utente $(whoami) non è nel gruppo kvm"
-        
-        # Verifica se il gruppo esiste
-        if ! getent group kvm >/dev/null; then
-            log_error "Il gruppo kvm non esiste nel sistema!"
-            log_error "Installare i pacchetti KVM: sudo apt install qemu-kvm libvirt-daemon-system"
-            die
+        echo
+        echo "===================================================================="
+        echo "⚠️  ATTENZIONE: L'utente $(whoami) non è nel gruppo kvm"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  1. Aggiungi l'utente al gruppo kvm:"
+        echo "     sudo usermod -aG kvm $(whoami)"
+        echo "  2. Riloggati o esegui:"
+        echo "     newgrp kvm"
+        echo "  3. Verifica con:"
+        echo "     groups | grep kvm"
+        echo "===================================================================="
+        echo
+        kvm_group_ok=false
+    else
+        log_debug "Verificato gruppo kvm: utente nel gruppo"
+    fi
+    
+    # 2. Verifica permessi /dev/kvm
+    local kvm_device_ok=true
+    if [[ ! -e /dev/kvm ]]; then
+        echo
+        echo "===================================================================="
+        echo "⚠️  ATTENZIONE: Dispositivo /dev/kvm non trovato"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  1. Verifica che i moduli kernel siano caricati:"
+        echo "     sudo modprobe kvm"
+        echo "     sudo modprobe kvm_intel  # per CPU Intel"
+        echo "     sudo modprobe kvm_amd    # per CPU AMD"
+        echo "  2. Verifica che la virtualizzazione sia abilitata nel BIOS/UEFI"
+        echo "===================================================================="
+        echo
+        kvm_device_ok=false
+    elif [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
+        echo
+        echo "===================================================================="
+        echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/kvm"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  sudo chown root:kvm /dev/kvm"
+        echo "  sudo chmod 0660 /dev/kvm"
+        echo "===================================================================="
+        echo
+        kvm_device_ok=false
+    else
+        log_debug "Permessi /dev/kvm verificati"
+    fi
+    
+    # 3. Verifica permessi hugepages (se abilitati)
+    local hugepages_ok=true
+    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
+        if [[ ! -d /dev/hugepages ]]; then
+            echo
+            echo "===================================================================="
+            echo "⚠️  ATTENZIONE: Directory /dev/hugepages non trovata"
+            echo "--------------------------------------------------------------------"
+            echo "Per risolvere:"
+            echo "  sudo mkdir -p /dev/hugepages"
+            echo "===================================================================="
+            echo
+            hugepages_ok=false
+        elif [[ ! -w /dev/hugepages ]]; then
+            echo
+            echo "===================================================================="
+            echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/hugepages"
+            echo "--------------------------------------------------------------------"
+            echo "Per risolvere:"
+            echo "  sudo chown root:kvm /dev/hugepages"
+            echo "  sudo chmod 0770 /dev/hugepages"
+            echo "===================================================================="
+            echo
+            hugepages_ok=false
+        else
+            log_debug "Permessi /dev/hugepages verificati"
         fi
-        
-        log_operation "Per aggiungerti al gruppo: sudo usermod -aG kvm $(whoami)"
-        log_error "Dopodiché RIAVVIARE IL SISTEMA"
+    fi
+    
+    # 4. Verifica permessi workspace
+    local workspace_ok=true
+    if [[ ! -d "$WORKSPACE_PATH" ]]; then
+        echo
+        echo "===================================================================="
+        echo "⚠️  ATTENZIONE: Directory di lavoro non trovata: $WORKSPACE_PATH"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  mkdir -p \"$WORKSPACE_PATH\""
+        echo "  chmod 755 \"$WORKSPACE_PATH\""
+        echo "===================================================================="
+        echo
+        workspace_ok=false
+    elif [[ ! -w "$WORKSPACE_PATH" ]]; then
+        echo
+        echo "===================================================================="
+        echo "⚠️  ATTENZIONE: Permessi insufficienti sulla directory: $WORKSPACE_PATH"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  sudo chown $USER:$USER \"$WORKSPACE_PATH\""
+        echo "  chmod 755 \"$WORKSPACE_PATH\""
+        echo "===================================================================="
+        echo
+        workspace_ok=false
+    else
+        log_debug "Permessi directory di lavoro verificati"
+    fi
+    
+    # 5. Verifica supporto virtualizzazione CPU
+    local cpu_virt_ok=true
+    if ! grep -Eq 'svm|vmx' /proc/cpuinfo; then
+        echo
+        echo "===================================================================="
+        echo "❌ ERRORE CRITICO: Virtualizzazione CPU non abilitata nel BIOS/UEFI!"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  1. Riavvia il computer ed entra nel BIOS/UEFI"
+        echo "  2. Abilita le opzioni di virtualizzazione (VT-x/AMD-V)"
+        echo "  3. Salva le impostazioni e riavvia"
+        echo "===================================================================="
+        echo
+        cpu_virt_ok=false
+    else
+        log_debug "Supporto virtualizzazione CPU verificato"
+    fi
+    
+    # 6. Verifica finale
+    if ! $kvm_group_ok || ! $kvm_device_ok || ! $hugepages_ok || ! $workspace_ok || ! $cpu_virt_ok; then
+        echo
+        echo "================================================================"
+        echo "❌ IMPOSSIBILE CONTINUARE: Sono stati rilevati problemi critici"
+        echo "================================================================"
+        echo "Risolvi i problemi sopra indicati prima di riprovare"
         die
     fi
-    log_debug "Verificato gruppo kvm: utente nel gruppo"
     
-    log_success "Completata verifica ambiente e permessi"
+    log_success "Verifica ambiente e permessi completata"
 }
 
-# Pulizia finale
-cleanup_all() {
-    log_operation "Pulizia finale ..."
+# Riparazione automatica permessi
+fix_kvm_perms() {
+    log_operation "Tentativo di riparazione automatica permessi ..."
     
-    # Termina eventuali processi QEMU rimasti
-    if [ -f "$QEMU_PID_PATHFILE" ]; then
-        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
-        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
-            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
-            $SUDO_CMD kill $qemu_pid
-            sleep 1
-        fi
-        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
-        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
+    # 1. /dev/kvm
+    if [[ -e /dev/kvm ]]; then
+        sudo chown root:kvm /dev/kvm 2>/dev/null && log_debug "Permessi /dev/kvm corretti"
+        sudo chmod 0660 /dev/kvm 2>/dev/null
     fi
     
-    cleanup_hugepages # tenere questo ordine
-    cleanup_virtiofsd
-    cleanup_swtpm
+    # 2. Hugepages
+    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
+        sudo mkdir -p /dev/hugepages 2>/dev/null
+        sudo chown root:kvm /dev/hugepages 2>/dev/null && log_debug "Permessi /dev/hugepages corretti"
+        sudo chmod 0770 /dev/hugepages 2>/dev/null
+    fi
     
-    echo "cat /proc/sys/vm/nr_hugepages"
-    cat /proc/sys/vm/nr_hugepages
-
-    log_success "Pulizia finale completata"
+    # 3. Workspace
+    sudo chown -R $USER:$USER "$WORKSPACE_PATH" 2>/dev/null && log_debug "Permessi workspace corretti"
+    chmod 755 "$WORKSPACE_PATH" 2>/dev/null
+    
+    log_success "Riparazione automatica completata"
 }
 
-function check_kvm_perms() {
-    [ -w "/dev/kvm" ] && return 0
-    log_warn "Permessi KVM insufficienti"
-    return 1
-}
-
-function fix_kvm_perms() {
-    sudo chown root:kvm /dev/kvm
-    sudo chmod 0660 /dev/kvm
-    log_success "Permessi KVM corretti"
+# Calcola uptime della VM in ore:minuti:secondi
+get_qemu_uptime() {
+    # Calcola e restituisce uptime del processo QEMU in formato HH:MM:SS
+    local start_time=$($SUDO_CMD stat -c %Y "/proc/$qemu_pid")
+    local now=$(date +%s)
+    local elapsed=$((now - start_time))
+    local h=$((elapsed / 3600))
+    local m=$(((elapsed % 3600) / 60))
+    local s=$((elapsed % 60))
+    printf "%02d:%02d:%02d" $h $m $s
 }
 
 # converte una stringa con G B K in kb
@@ -77,22 +188,24 @@ convert_to_kb() {
     local num unit
     num=$(echo "$val" | grep -Eo '^[0-9]+')
     unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
-
+    
     case "$unit" in
         k) echo "$num" ;;
         m) echo $((num * 1024)) ;;
         g) echo $((num * 1024 * 1024)) ;;
         *) 
-            log_error "convert_to_kb fallita ! unità sconosciuta: $unit valori accettati: K M G"
+            log_error "convert_to_kb fallita! Unità sconosciuta: $unit valori accettati: K M G"
             die
-             ;;
+            ;;
     esac
 }
+
 # converte da kb a mb
 kb_to_mb() {
     local kb="$1"
     echo $((kb / 1024))
 }
+
 # converte da kb a gb
 kb_to_gb() {
     local kb="$1"
@@ -101,10 +214,10 @@ kb_to_gb() {
 
 # uso: total_vcpus=$(get_total_vcpus)
 get_total_vcpus() {
-  local cores="${VM_SMP_CORES:-1}"
-  local threads="${VM_SMP_THREADS:-1}"
-  local sockets="${VM_SMP_SOCKETS:-1}"
-  echo $(( cores * threads * sockets ))
+    local cores="${VM_SMP_CORES:-1}"
+    local threads="${VM_SMP_THREADS:-1}"
+    local sockets="${VM_SMP_SOCKETS:-1}"
+    echo $((cores * threads * sockets))
 }
 
 # Funzione per verificare se un file esiste
@@ -127,7 +240,7 @@ function show_host_info() {
     log_info "Famiglia : $(get_os_family)"
     log_info "Codename : $(get_os_codename)"
     log_info ""
-
+    
     log_debug "=== Hardware Passthrough Info ==="
     for key in $(printf "%s\n" "${!HOST_INFO[@]}" | sort); do
         # Evita duplicazione delle info OS già mostrate
@@ -135,7 +248,6 @@ function show_host_info() {
             continue
         fi
         log_debug "$key:"
-        # printf "%s\n" "${HOST_INFO[$key]}" | sed 's/^/  /'
         while IFS= read -r line; do
             log_debug "  $line"
         done <<< "${HOST_INFO[$key]}"
@@ -148,7 +260,7 @@ function show_vm_info() {
     log_info "Nome VM: $VM_NAME"
     log_info "Platform; $VM_OS_TYPE" 
     log_info "vCPUs: $(get_total_vcpus), $VM_SMP_CORES core, $VM_SMP_THREADS thread, $VM_SMP_SOCKETS socket"
-
+    
     local mem_kb_allocated=$(convert_to_kb "$VM_MEMORY_ALLOCATED")
     local mem_mb_allocated=$(kb_to_mb "$mem_kb_allocated")
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
@@ -169,23 +281,22 @@ function show_vm_info() {
     log_info "SWTPM_ENABLED: $SWTPM_ENABLED"
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
      
-    log_info ""
-    log_operation "Dispositivi collegati $(get_device_count) : "
+    log_debug ""
+    log_debug "Dispositivi collegati $(get_device_count) : "
     for dtype in "${VM_DEVICE_TYPES_SUPPORTED[@]}"; do
         local count
         count=$(get_device_count_by_type "$dtype")
-        log_info "  $dtype: $count"
+        log_debug "  $dtype: $count"
     done
-
-    log_operation "Utilizzo : "
-    # da cocnludere per i prossimi options
-    log_info "Per monitor:"
-    log_info "  $SUDO_CMD nc -U ${QEMU_MONITOR_SOCKET_PATHFILE}"
-    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_MONITOR_SOCKET_PATHFILE}"
-    log_info "Per qmp:"
-    log_info "  $SUDO_CMD nc -U ${QEMU_QMP_SOCKET_PATHFILE}"
-    log_info "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
-    log_info "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
+    
+    log_debug "Utilizzo : "
+    log_debug "Per monitor:"
+    log_debug "  $SUDO_CMD nc -U ${QEMU_MONITOR_SOCKET_PATHFILE}"
+    log_debug "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_MONITOR_SOCKET_PATHFILE}"
+    log_debug "Per qmp:"
+    log_debug "  $SUDO_CMD nc -U ${QEMU_QMP_SOCKET_PATHFILE}"
+    log_debug "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
+    log_debug "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
     
     log_debug "Per controllare le pagine allocate"
     log_debug "  cat /proc/sys/vm/nr_hugepages"
@@ -211,7 +322,7 @@ log_array_vm() {
     local -n assoc_array="$1"
     local sep="$VM_CONFIG_CHAR_SEPARATOR"
     local last_prefix=""
-
+    
     for key in $(printf '%s\n' "${!assoc_array[@]}" | sort); do
         current_prefix="${key%%${sep}*}"
         if [[ "$current_prefix" != "$last_prefix" ]]; then
@@ -222,9 +333,28 @@ log_array_vm() {
     done
 }
 
-# # Funzione di default per valori mancanti
-# default() {
-#     local default_value="$1"
-#     read -r input
-#     [[ -n "$input" ]] && echo "$input" || echo "$default_value"
-# }
+# Pulizia finale
+cleanup_all() {
+    log_operation "Pulizia finale ..."
+    
+    # Termina eventuali processi QEMU rimasti
+    if [ -f "$QEMU_PID_PATHFILE" ]; then
+        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
+        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
+            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
+            $SUDO_CMD kill $qemu_pid
+            sleep 1
+        fi
+        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
+        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
+    fi
+    
+    cleanup_hugepages # tenere questo ordine
+    cleanup_virtiofsd
+    cleanup_swtpm
+    
+    echo "cat /proc/sys/vm/nr_hugepages"
+    cat /proc/sys/vm/nr_hugepages
+    
+    log_success "Pulizia finale completata"
+}

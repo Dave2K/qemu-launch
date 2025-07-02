@@ -44,7 +44,7 @@ setup_swtpm() {
         fi
     done
 
-    log_info "Configurazione TPM completata"
+    log_success "Configurazione TPM completata"
 }
 
 cleanup_swtpm() {

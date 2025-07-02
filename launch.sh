@@ -14,13 +14,21 @@ while getopts "c:" opt; do
   esac
 done
 
+# Verifica se il file di configurazione esiste
+if [[ ! -f "$config_file" ]]; then
+    log_error "File di configurazione $config_file non trovato"
+    die
+fi
+
+# Carica il file di configurazione
 source "$config_file"
 SCRIPT_PATH="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 MODULES_PATH="${SCRIPT_PATH}/modules"
-# MODULES_PATH="${BASH_SOURCE%/*}/modules"
 
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
+
+
 if [ -f "$QEMU_PID_PATHFILE" ]; then
   pid=$(sudo cat "$QEMU_PID_PATHFILE")
   if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
@@ -101,6 +109,14 @@ verify_kernel_modules
 
 # Verifica ambiente
 check_environment
+
+# Tentativo di riparazione automatica se permessi insufficienti
+if [[ ! -w /dev/kvm ]] || { [[ "$HUGEPAGES_ENABLED" == "true" ]] && [[ ! -w /dev/hugepages ]]; }; then
+    echo "Tentativo di riparazione automatica permessi..."
+    fix_kvm_perms
+    # Riverifica dopo la riparazione
+    check_environment
+fi
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 setup_hugepages 
