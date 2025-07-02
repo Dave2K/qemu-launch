@@ -40,7 +40,7 @@ file=/My_Disk/QEMU_WorkSpace/storage/ovmf/OVMF_CODE_4M.secboot.fd,id=ovmf-code_1
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,id=ovmf-vars_1,format=raw,if=pflash
 -device
-nvme,id=ctrl_nvme_default_io_uring_16,serial=QMU175140934963507UN9XSA,max_ioqpairs=16
+nvme,id=ctrl_nvme_default_io_uring_16,serial=QMU175141073542615WV9QZL,max_ioqpairs=16
 -drive
 discard=unmap,file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,id=nvme_1,format=qcow2,if=none,aio=io_uring,cache=writeback
 -device
@@ -55,6 +55,10 @@ ide-hd,bus=ctrl_sata_extreme_6.0,drive=sata_1,id=sata_sata_1,rotation_rate=1
 discard=unmap,file=/My_Disk/QEMU_WorkSpace/storage/disco3.qcow2,id=sata_2,format=qcow2,if=none,aio=threads,cache=writeback
 -device
 ide-hd,bus=ctrl_sata_extreme_6.4,drive=sata_2,id=sata_sata_2,rotation_rate=1
+-netdev
+user,id=network_1
+-device
+virtio-net-pci,netdev=network_1,mac=52:54:00:54:6c:f6,mq=on,vectors=4
 -vga
 qxl
 -global
