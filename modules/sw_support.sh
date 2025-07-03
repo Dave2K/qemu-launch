@@ -128,7 +128,6 @@ function verify_dependencies() {
     log_operation "Controllo dipendenze principali ..."
 
     declare -A deps=(
-        # ["qemu-system-x86_64"]="qemu-system-x86"
         ["remote-viewer"]="virt-viewer"
         ["groups"]="coreutils"  # Per il comando groups
     )

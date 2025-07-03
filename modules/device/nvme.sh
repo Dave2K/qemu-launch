@@ -2,11 +2,14 @@
 # File: modules/device/nvme.sh
 # Gestione controller e dispositivi NVMe
 
-# Flag per evitare doppia aggiunta del controller in QEMU
-QEMU_NVME_CONTROLLER_ALREADY_ADDED=false
-
 # Array associativo globale per tracciare i namespace allocati
 declare -gA NVME_NS_ALLOCATIONS
+
+# Array associativo globale per tracciare i controller allocati
+declare -gA NVME_CONTROLLER_ALLOCATIONS
+
+# Array associativo globale per tracciare i controller già aggiunti a QEMU
+declare -gA QEMU_NVME_CONTROLLER_ADDED
 
 
 generate_controller_nvme_id() {
@@ -67,32 +70,21 @@ nvme_attach_device() {
     )
     transfer_params_from_config_to_device "$index_config" "$index_device" nvme_params_requested
 
-    # Crea controller una volta sola
+    # Crea controller una volta sola per controller_id
     local controller_id=$(generate_controller_nvme_id "$index_config" "$index_device")
     local index_controller
-    if [[ -z "${NVME_NS_ALLOCATIONS[$controller_id]}" ]]; then
+    
+    if [[ -z "${NVME_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
-        # set_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME" "$controller_id"
         local max_ioqpairs=$(get_config_param "$index_config" "$DEVICE_PARAM_MAXIOQPAIRS_NAME")
         set_device_param "$index_controller" "$DEVICE_PARAM_SERIAL_NAME" "$(generate_nvme_serial)"
         set_device_param "$index_controller" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" "$max_ioqpairs"
 
+        NVME_CONTROLLER_ALLOCATIONS["$controller_id"]="$index_controller"
         NVME_NS_ALLOCATIONS["$controller_id"]=""
     else
-        # Controller esistente - CERCA l'indice
-        declare -A controller_search=(
-            [type]="$DEVICE_TYPE_CONTROLLER_NAME"
-            [id]="$controller_id"
-        )
-        local matches=$(find_devices_by_params controller_search)
-        read -r -a matches_array <<< "$matches"
-        
-        if [[ ${#matches_array[@]} -ne 1 ]]; then
-            log_error "Controller '$controller_id' non trovato o duplicato"
-            die
-        fi
-        
-        index_controller="${matches_array[0]}"
+        # Controller esistente - recupera l'indice
+        index_controller="${NVME_CONTROLLER_ALLOCATIONS[$controller_id]}"
     fi
     
     # Alloca un nuovo NSID
@@ -120,8 +112,8 @@ qemu_nvme_attach_device() {
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
     local controller_id=$(get_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME")
     
-    # Aggiungi controller se non già fatto
-    if [[ "$QEMU_NVME_CONTROLLER_ALREADY_ADDED" != true ]]; then
+    # Aggiungi controller se non già fatto per questo controller_id
+    if [[ -z "${QEMU_NVME_CONTROLLER_ADDED[$controller_id]}" ]]; then
         local serial=$(get_device_param "$index_controller" "$DEVICE_PARAM_SERIAL_NAME")
         local max_ioqpairs=$(get_device_param "$index_controller" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
 
@@ -131,7 +123,7 @@ qemu_nvme_attach_device() {
             "nvme,id=$controller_id,serial=$serial$controller_opts"
         )
 
-        QEMU_NVME_CONTROLLER_ALREADY_ADDED=true
+        QEMU_NVME_CONTROLLER_ADDED[$controller_id]=1
     fi
 
     # Aggiungi drive
@@ -149,5 +141,3 @@ qemu_nvme_attach_device() {
 
     log_debug "QEMU: drive '$device_id' (nsid=$nsid) collegato al controller '$controller_id'"
 }
-
-

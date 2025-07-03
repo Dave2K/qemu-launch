@@ -232,7 +232,27 @@ parse_and_register_config() {
     # Registra tutti i parametri con la corretta gerarchia
     log_trace "Settaggio dispositivo #$index dal profilo: $DEVICE_PROFILE_TYPE_DEFAULT_NAME" 
     register_params_from_profile "$index" "$config_type" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
+    # if [[ "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
+    #     log_trace "Settaggio dispositivo #$index dal profilo: $device_profile" 
+    #     register_params_from_profile "$index" "$config_type" "$device_profile"
+    # fi
     if [[ "$device_profile" != "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" ]]; then
+        # Verifica se il profilo esiste per questo tipo di dispositivo
+        local profile_exists=false
+        local profile_prefix="$config_type/$device_profile/"
+        
+        for key in "${!VM_DEVICE_TYPE_DEFAULTS[@]}"; do
+            if [[ "$key" == "$profile_prefix"* ]]; then
+                profile_exists=true
+                break
+            fi
+        done
+
+        if ! $profile_exists; then
+            log_error "Profilo '$device_profile' non trovato per il tipo '$config_type'"
+            die
+        fi
+
         log_trace "Settaggio dispositivo #$index dal profilo: $device_profile" 
         register_params_from_profile "$index" "$config_type" "$device_profile"
     fi

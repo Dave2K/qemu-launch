@@ -60,14 +60,12 @@ source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/misc.sh"
 source "${MODULES_PATH}/host_info.sh"
 source "${MODULES_PATH}/sw_support.sh"
-# source "${MODULES_PATH}/device_manager.sh"
+source "${MODULES_PATH}/utils.sh"
 source "${MODULES_PATH}/virtiofs.sh"
 source "${MODULES_PATH}/cpu-pinning.sh"
 source "${MODULES_PATH}/swtpm.sh"
 source "${MODULES_PATH}/input.sh"
 source "${MODULES_PATH}/graphic.sh"
-source "${MODULES_PATH}/usb.sh"
-# source "${MODULES_PATH}/network.sh"
 source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 source "${MODULES_PATH}/vm_config.sh"
@@ -125,6 +123,8 @@ if [[ ! -w /dev/kvm ]] || { [[ "$HUGEPAGES_ENABLED" == "true" ]] && [[ ! -w /dev
     # Riverifica dopo la riparazione
     check_environment
 fi
+
+cleanup_all
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 setup_hugepages 

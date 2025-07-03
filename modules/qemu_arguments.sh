@@ -57,7 +57,6 @@ prepare_qemu_arguments() {
 
     # aggiungo il resto
     local qemu_builders=(
-        build_qemu_usb_args
         build_qemu_input_args
         build_qemu_device_args
         build_qemu_graphic_args

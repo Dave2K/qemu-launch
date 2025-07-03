@@ -274,60 +274,60 @@ print_qemu_info() {
     echo
 }
 
-# CORREZIONE PERMESSI USB CON PADDING 3 CIFRE
-fix_usb_device_permissions() {
-    local bus="$1"
-    local device="$2"
-    # Converti a 3 cifre con padding
-    local bus_padded=$(printf "%03d" "$bus")
-    local device_padded=$(printf "%03d" "$device")
-    local dev_path="/dev/bus/usb/${bus_padded}/${device_padded}"
+# # CORREZIONE PERMESSI USB CON PADDING 3 CIFRE
+# fix_usb_device_permissions() {
+#     local bus="$1"
+#     local device="$2"
+#     # Converti a 3 cifre con padding
+#     local bus_padded=$(printf "%03d" "$bus")
+#     local device_padded=$(printf "%03d" "$device")
+#     local dev_path="/dev/bus/usb/${bus_padded}/${device_padded}"
 
-    if [[ ! -e "$dev_path" ]]; then
-        echo "Il dispositivo USB non esiste: $dev_path" >&2
-        return 1
-    fi
+#     if [[ ! -e "$dev_path" ]]; then
+#         echo "Il dispositivo USB non esiste: $dev_path" >&2
+#         return 1
+#     fi
 
-    # Correzione avanzata dei permessi
-    sudo chown root:kvm "$dev_path"
-    sudo chmod 660 "$dev_path"
-    sudo udevadm trigger --action=change --subsystem-match=usb "$dev_path"
-    sleep 0.5
+#     # Correzione avanzata dei permessi
+#     sudo chown root:kvm "$dev_path"
+#     sudo chmod 660 "$dev_path"
+#     sudo udevadm trigger --action=change --subsystem-match=usb "$dev_path"
+#     sleep 0.5
     
-    echo "✅ Permessi corretti per $dev_path"
-    return 0
-}
+#     echo "✅ Permessi corretti per $dev_path"
+#     return 0
+# }
 
-# Gestisce l'hotplug USB con correzione automatica
-usb_hotplug_with_retry() {
-    local bus="$1"
-    local device="$2"
-    local id="$3"
+# # Gestisce l'hotplug USB con correzione automatica
+# usb_hotplug_with_retry() {
+#     local bus="$1"
+#     local device="$2"
+#     local id="$3"
     
-    local cmd="device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
-    local res
-    local status
+#     local cmd="device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
+#     local res
+#     local status
 
-    # Primo tentativo
-    res=$(qemu_monitor_cmd "$cmd")
-    status=$?
+#     # Primo tentativo
+#     res=$(qemu_monitor_cmd "$cmd")
+#     status=$?
     
-    # Se fallisce, correggi i permessi e ritenta
-    if [[ $status -ne 0 ]]; then
-        log_warn "Primo tentativo fallito, correggo permessi..."
-        fix_usb_device_permissions "$bus" "$device"
+#     # Se fallisce, correggi i permessi e ritenta
+#     if [[ $status -ne 0 ]]; then
+#         log_warn "Primo tentativo fallito, correggo permessi..."
+#         fix_usb_device_permissions "$bus" "$device"
         
-        # Secondo tentativo
-        res=$(qemu_monitor_cmd "$cmd")
-        status=$?
-        if [[ $status -ne 0 ]]; then
-            log_error "Secondo tentativo fallito"
-            return $status
-        fi
-        log_success "Successo al secondo tentativo!"
-        return 0
-    fi
+#         # Secondo tentativo
+#         res=$(qemu_monitor_cmd "$cmd")
+#         status=$?
+#         if [[ $status -ne 0 ]]; then
+#             log_error "Secondo tentativo fallito"
+#             return $status
+#         fi
+#         log_success "Successo al secondo tentativo!"
+#         return 0
+#     fi
     
-    echo "$res"
-    return $status
-}
+#     echo "$res"
+#     return $status
+# }
