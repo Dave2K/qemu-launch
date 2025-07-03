@@ -245,6 +245,8 @@ parse_and_register_config() {
             set_config_param "$index" "$key" "$value"
             log_trace "Registrato parametro/valore : $key = $value"
         else
+            # Se il parametro non ha un valore, lo registriamo come true
+            # DA RIVEDERE: è corretto? forse è meglio customizzare il comportamento
             set_config_param "$index" "$param" "true"
             log_trace "Registrato parametro con valore true: $param"
         fi

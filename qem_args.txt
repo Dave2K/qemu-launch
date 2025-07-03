@@ -5,9 +5,9 @@ type=q35,accel=kvm,usb=on,kernel_irqchip=on,vmport=off,smm=on
 -cpu
 host,+ssse3,+sse4.1,+sse4.2,+avx,+aes,+erms,+invtsc,+xsave,hv_vendor_id=vm_dsx,hv_relaxed,hv_spinlocks=0x1fff,hv_vapic,hv_time,hv_reset,hv_vpindex,hv_runtime,hv_synic,hv_stimer,hv_frequencies,hv_ipi
 -smp
-4,threads=2,sockets=1
+8,threads=1,sockets=1
 -m
-6694M
+6396M
 -rtc
 base=localtime,clock=host
 -pidfile
@@ -40,7 +40,7 @@ file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,id=ovmf-vars_1,f
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,id=ide-hd_1,format=qcow2,media=disk,if=ide,cache=writethrough
 -device
-nvme,id=ctrl_nvme_extreme_io_uring_16,serial=QMU1751517779875B9YG527Z,max_ioqpairs=16
+nvme,id=ctrl_nvme_extreme_io_uring_16,serial=QMU17515225538554EXTT3AW,max_ioqpairs=16
 -drive
 discard=unmap,file=/My_Disk/QEMU_WorkSpace/storage/app_windows.qcow2,id=nvme_1,format=qcow2,if=none,aio=io_uring,cache=writeback
 -device
@@ -48,7 +48,7 @@ nvme-ns,drive=nvme_1,nsid=1,bus=ctrl_nvme_extreme_io_uring_16
 -netdev
 user,id=network_1
 -device
-e1000,netdev=network_1,mac=52:54:00:d4:e4:82
+e1000,netdev=network_1,mac=52:54:00:67:92:23
 -vga
 qxl
 -global
@@ -68,9 +68,9 @@ hda-duplex,audiodev=pa
 -audiodev
 pa,id=pa,server=unix:/run/user/1000/pulse/native,out.buffer-length=16384
 -object
-memory-backend-file,id=mem-numa0,size=6694M,mem-path=/dev/hugepages,prealloc=on,share=on
+memory-backend-file,id=mem-numa0,size=6396M,mem-path=/dev/hugepages,prealloc=on,share=on
 -numa
-node,cpus=0-3,memdev=mem-numa0
+node,cpus=0-7,memdev=mem-numa0
 -chardev
 socket,id=char0,path=/tmp/Windows_virtiofsd.socket
 -device
