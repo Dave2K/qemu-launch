@@ -31,9 +31,7 @@ VIRTIOFS_GUEST_TAG="${VIRTIOFS_GUEST_TAG:=Shared_Folder}"
 
 # =============== SEZIONE DEVICE ===============
 XHCI_QEMU_USB_ID="xhci_qemu_usb"
-XHCI_NEC_USB_ID=xhci_nec_usb
-# XHCI_QEMU_USB_ID="${XHCI_QEMU_USB_ID:=${VM_CONFIG_USB_ID_PREFIX}_0}"
-# XHCI_NEC_USB_ID="${XHCI_NEC_USB_ID:=${VM_CONFIG_USB_ID_PREFIX}_1}"
+XHCI_NEC_USB_ID="xhci_nec_usb"
 
 if ! declare -p VM_DEVICE_REQUESTED &>/dev/null; then
   declare -gA VM_DEVICE_REQUESTED=()
