@@ -1,4 +1,4 @@
-# File: modules/qemu_arguments_ref.sh
+# File: modules/qemu_arguments.sh
 # Descrizione: Funzioni per costruire argomenti QEMU.
 
 add_qemu_args_by_builder() {
@@ -52,7 +52,7 @@ prepare_qemu_arguments() {
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
         -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
-        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait        
+        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
     )
 
     # aggiungo il resto

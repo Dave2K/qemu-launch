@@ -17,8 +17,17 @@ source "$config_file"
 MODULES_PATH="./modules"
 source "${MODULES_PATH}/fallback_config.sh"
 
-# QEMU_REQUIRE_SUDO=true
-maybe_sudo
+# Verifica permessi USB all'avvio
+if ! verify_usb_permissions; then
+    echo
+    echo "⚠️  ATTENZIONE: Problemi di permessi rilevati!"
+    echo "Per utilizzare l'hotplug USB, risolvi i problemi sopra indicati."
+    echo "Premi INVIO per continuare senza USB hotplug o 'q' per uscire."
+    read -n1 key
+    if [[ "$key" == "q" ]]; then
+        exit 1
+    fi
+fi
 
 main_menu() {
   while true; do
@@ -121,7 +130,69 @@ handle_usb_select() {
 
       local id="usbid_${raw_bus}_${raw_device}_${vendorid}_${productid}"
       echo ">> Provo a collegare il device host bus:$bus device:$device vendorid:$vendorid productid:$productid con id:$id alla VM..."
-      qemu_monitor_cmd "device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
+      
+      # Funzione di correzione permessi dispositivo USB
+      fix_usb_device_permissions() {
+          local bus="$1"
+          local device="$2"
+          # Converti a 3 cifre con padding
+          local bus_padded=$(printf "%03d" "$bus")
+          local device_padded=$(printf "%03d" "$device")
+          local dev_path="/dev/bus/usb/${bus_padded}/${device_padded}"
+
+          if [[ ! -e "$dev_path" ]]; then
+              echo "Il dispositivo USB non esiste: $dev_path" >&2
+              return 1
+          fi
+
+          # Correzione permessi avanzata
+          sudo chown root:kvm "$dev_path"
+          sudo chmod 660 "$dev_path"
+          sudo udevadm trigger --action=change --subsystem-match=usb "$dev_path"
+          sleep 0.5
+          
+          echo "✅ Permessi corretti per $dev_path"
+          return 0
+      }
+
+      # Funzione con doppio tentativo di collegamento
+      usb_hotplug_with_retry() {
+          local bus="$1"
+          local device="$2"
+          local id="$3"
+          
+          local cmd="device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
+          local res
+          local status
+
+          # PRIMO TENTATIVO
+          res=$(echo "$cmd" | $SUDO_CMD socat - "UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+          status=$?
+          
+          # Controlla se l'errore indica problemi di permessi
+          if [[ $status -ne 0 ]] || [[ "$res" =~ "failed to open" ]] || [[ "$res" =~ "Permission denied" ]]; then
+              echo "🛠️  Primo tentativo fallito, correzione permessi in corso..."
+              fix_usb_device_permissions "$bus" "$device"
+              
+              # SECONDO TENTATIVO
+              res=$(echo "$cmd" | $SUDO_CMD socat - "UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+              status=$?
+              if [[ $status -ne 0 ]] || [[ "$res" =~ "failed to open" ]]; then
+                  echo "❌ Errore dopo correzione: $res"
+                  return 1
+              fi
+          fi
+          
+          echo "$res"
+          return $status
+      }
+
+      # ESEGUI HOTPLUG CON CORREZIONE AUTOMATICA
+      if ! usb_hotplug_with_retry "$bus" "$device" "$id"; then
+          echo "❌ Collegamento fallito dopo 2 tentativi"
+      else
+          echo "✅ Dispositivo collegato con successo!"
+      fi
     else
       echo "Non riesco a estrarre bus/device dal device host"
     fi
@@ -130,7 +201,15 @@ handle_usb_select() {
     if [[ "$line" =~ ID:\ ([^[:space:]]+) ]]; then
       dev_id="${BASH_REMATCH[1]}"
       echo ">> Provo a rimuovere il device con ID $dev_id dalla VM..."
-      qemu_monitor_cmd "device_del $dev_id"
+      
+      # Esegui comando di rimozione
+      res=$(echo "device_del $dev_id" | $SUDO_CMD socat - "UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+      
+      if [[ "$res" =~ "Error" ]]; then
+          echo "❌ Errore nella rimozione: $res"
+      else
+          echo "✅ Dispositivo rimosso con successo!"
+      fi
     else
       echo "Non riesco a estrarre l'ID del device VM. Provo metodo alternativo..."
 
@@ -138,11 +217,23 @@ handle_usb_select() {
       if [[ "$line" =~ Port:\ ([^[:space:]]+) ]]; then
         dev_id="${BASH_REMATCH[1]}"
         echo ">> Provo a rimuovere il device via porta $dev_id..."
-        qemu_monitor_cmd "device_del $dev_id"
+        res=$(echo "device_del $dev_id" | $SUDO_CMD socat - "UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+        
+        if [[ "$res" =~ "Error" ]]; then
+            echo "❌ Errore nella rimozione: $res"
+        else
+            echo "✅ Dispositivo rimosso con successo!"
+        fi
       elif [[ "$line" =~ Bus:\ ([^[:space:]]+) ]]; then
         dev_id="${BASH_REMATCH[1]}"
         echo ">> Provo a rimuovere il device via bus $dev_id..."
-        qemu_monitor_cmd "device_del $dev_id"
+        res=$(echo "device_del $dev_id" | $SUDO_CMD socat - "UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE" 2>&1)
+        
+        if [[ "$res" =~ "Error" ]]; then
+            echo "❌ Errore nella rimozione: $res"
+        else
+            echo "✅ Dispositivo rimosso con successo!"
+        fi
       else
         echo "Non riesco a determinare un ID alternativo per la rimozione."
       fi
@@ -176,12 +267,6 @@ guest_shutdown() {
   fi
 }
 
-
-# terminate_qemu() {
-#   check_qemu_pid
-#   echo "Terminazione processo QEMU PID $qemu_pid..."
-#   $SUDO_CMD kill -SIGTERM "$qemu_pid"
-# }
 terminate_qemu() {
   check_qemu_pid
   echo -n "ATTENZIONE: Terminazione forzata in corso... sei sicuro? (S/n) "

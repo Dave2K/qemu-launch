@@ -7,13 +7,11 @@ host,+ssse3,+sse4.1,+sse4.2,+avx,+aes,+erms,+invtsc,+xsave,hv_vendor_id=vm_dsx,h
 -smp
 4,threads=2,sockets=1
 -m
-8G
+6694M
 -rtc
 base=localtime,clock=host
 -pidfile
 /tmp/Windows_qemu.pid
--device
-virtio-balloon-pci,id=balloon0
 -global
 ICH9-LPC.disable_s3=1
 -global
@@ -42,7 +40,7 @@ file=/My_Disk/QEMU_WorkSpace/storage/windows/OVMF_VARS_4M.ms.fd,id=ovmf-vars_1,f
 -drive
 file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,id=ide-hd_1,format=qcow2,media=disk,if=ide,cache=writethrough
 -device
-nvme,id=ctrl_nvme_extreme_io_uring_16,serial=QMU17514482666152RVO0ULM,max_ioqpairs=16
+nvme,id=ctrl_nvme_extreme_io_uring_16,serial=QMU1751517779875B9YG527Z,max_ioqpairs=16
 -drive
 discard=unmap,file=/My_Disk/QEMU_WorkSpace/storage/app_windows.qcow2,id=nvme_1,format=qcow2,if=none,aio=io_uring,cache=writeback
 -device
@@ -50,7 +48,7 @@ nvme-ns,drive=nvme_1,nsid=1,bus=ctrl_nvme_extreme_io_uring_16
 -netdev
 user,id=network_1
 -device
-e1000,netdev=network_1,mac=52:54:00:4c:02:2e
+e1000,netdev=network_1,mac=52:54:00:d4:e4:82
 -vga
 qxl
 -global
@@ -69,14 +67,14 @@ ich9-intel-hda
 hda-duplex,audiodev=pa
 -audiodev
 pa,id=pa,server=unix:/run/user/1000/pulse/native,out.buffer-length=16384
+-object
+memory-backend-file,id=mem-numa0,size=6694M,mem-path=/dev/hugepages,prealloc=on,share=on
+-numa
+node,cpus=0-3,memdev=mem-numa0
 -chardev
 socket,id=char0,path=/tmp/Windows_virtiofsd.socket
 -device
 vhost-user-fs-pci,queue-size=1024,tag=VirtioFS_Folder,chardev=char0
--object
-memory-backend-memfd,id=mem,size=8G,share=on
--numa
-node,memdev=mem
 -chardev
 socket,id=chrtpm,path=/tmp/Windows_swtpm.socket
 -tpmdev
@@ -85,3 +83,4 @@ emulator,id=tpm0,chardev=chrtpm
 tpm-tis,tpmdev=tpm0
 -boot
 menu=on
+-daemonize

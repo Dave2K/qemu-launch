@@ -28,6 +28,15 @@ MODULES_PATH="${SCRIPT_PATH}/modules"
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
 
+# ====================================================
+# VERIFICA OBBLIGATORIA GRUPPO KVM
+# ====================================================
+if ! groups | grep -q '\bkvm\b'; then
+    log_error "L'utente non è nel gruppo 'kvm'. Per risolvere:"
+    log_error "  sudo usermod -aG kvm $USER"
+    log_error "e poi esegui un nuovo login o esegui 'newgrp kvm'."
+    die
+fi
 
 if [ -f "$QEMU_PID_PATHFILE" ]; then
   pid=$(sudo cat "$QEMU_PID_PATHFILE")
@@ -40,7 +49,7 @@ if [ -f "$QEMU_PID_PATHFILE" ]; then
     log_warn
     log_warn "Suggerimento: se la VM è bloccata o zombie, rimuovi il PID file:"
     log_warn "    sudo rm \"$QEMU_PID_PATHFILE\""
-    exit 0
+    die
   else
     log_warn "🟡 Attenzione: PID file presente ma il processo non è attivo (PID $pid)"
     log_warn "Pulisco il file $QEMU_PID_PATHFILE..."
@@ -98,7 +107,6 @@ trap 'cleanup_all; exit 143' TERM
 detect_host_info
 # show_host_info
 
-
 build_vmconfig
 build_vmdevices
 
@@ -131,10 +139,12 @@ log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
 log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
-
 show_vm_info
 
 printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
+
+# Imposta umask per creare socket con permessi corretti
+umask 0007
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
@@ -169,11 +179,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     log_info "Trap modificato" 
     log_info "Watcher cleanup_all abilitato" 
 
-
     if [ "$DISPLAY_SPICEAPP" != "true" ]; then
         remote-viewer spice://127.0.0.1:$SPICE_PORT &
     fi
-
 
     # ci pensa tools.sh 
     # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE

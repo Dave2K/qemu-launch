@@ -1,14 +1,18 @@
 #!/bin/bash
 # File: modules/misc.sh
-# Descrizione: Funzioni di utilità generale e verifica ambiente
+# Descrizione: Funzioni di utilità generale e verifica ambiente con interattività
 
-# Verifica ambiente di lavoro
+# Verifica ambiente di lavoro con opzione interattiva
 check_environment() {
     log_operation "Verifica ambiente e permessi ..."
+    
+    local fix_applied=false
+    local issues_found=false
     
     # 1. Verifica gruppo KVM
     local kvm_group_ok=true
     if ! groups | grep -q '\bkvm\b'; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "⚠️  ATTENZIONE: L'utente $(whoami) non è nel gruppo kvm"
@@ -22,7 +26,18 @@ check_environment() {
         echo "     groups | grep kvm"
         echo "===================================================================="
         echo
-        kvm_group_ok=false
+        
+        read -n1 -p "Vuoi aggiungere l'utente al gruppo kvm ora? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo usermod -aG kvm $(whoami)
+            echo "✅ Utente aggiunto al gruppo kvm!"
+            echo "Per rendere effettivo, esegui: newgrp kvm o riloggati"
+            kvm_group_ok=true
+            fix_applied=true
+        else
+            kvm_group_ok=false
+        fi
     else
         log_debug "Verificato gruppo kvm: utente nel gruppo"
     fi
@@ -30,6 +45,7 @@ check_environment() {
     # 2. Verifica permessi /dev/kvm
     local kvm_device_ok=true
     if [[ ! -e /dev/kvm ]]; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "⚠️  ATTENZIONE: Dispositivo /dev/kvm non trovato"
@@ -37,13 +53,12 @@ check_environment() {
         echo "Per risolvere:"
         echo "  1. Verifica che i moduli kernel siano caricati:"
         echo "     sudo modprobe kvm"
-        echo "     sudo modprobe kvm_intel  # per CPU Intel"
-        echo "     sudo modprobe kvm_amd    # per CPU AMD"
         echo "  2. Verifica che la virtualizzazione sia abilitata nel BIOS/UEFI"
         echo "===================================================================="
         echo
         kvm_device_ok=false
     elif [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/kvm"
@@ -53,7 +68,18 @@ check_environment() {
         echo "  sudo chmod 0660 /dev/kvm"
         echo "===================================================================="
         echo
-        kvm_device_ok=false
+        
+        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo chown root:kvm /dev/kvm
+            sudo chmod 0660 /dev/kvm
+            kvm_device_ok=true
+            fix_applied=true
+            echo "✅ Permessi /dev/kvm corretti!"
+        else
+            kvm_device_ok=false
+        fi
     else
         log_debug "Permessi /dev/kvm verificati"
     fi
@@ -62,6 +88,7 @@ check_environment() {
     local hugepages_ok=true
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
         if [[ ! -d /dev/hugepages ]]; then
+            issues_found=true
             echo
             echo "===================================================================="
             echo "⚠️  ATTENZIONE: Directory /dev/hugepages non trovata"
@@ -70,8 +97,19 @@ check_environment() {
             echo "  sudo mkdir -p /dev/hugepages"
             echo "===================================================================="
             echo
-            hugepages_ok=false
+            
+            read -n1 -p "Vuoi creare la directory? (s/n): " answer
+            echo
+            if [[ "$answer" == "s" ]]; then
+                sudo mkdir -p /dev/hugepages
+                hugepages_ok=true
+                fix_applied=true
+                echo "✅ Directory /dev/hugepages creata!"
+            else
+                hugepages_ok=false
+            fi
         elif [[ ! -w /dev/hugepages ]]; then
+            issues_found=true
             echo
             echo "===================================================================="
             echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/hugepages"
@@ -81,7 +119,18 @@ check_environment() {
             echo "  sudo chmod 0770 /dev/hugepages"
             echo "===================================================================="
             echo
-            hugepages_ok=false
+            
+            read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+            echo
+            if [[ "$answer" == "s" ]]; then
+                sudo chown root:kvm /dev/hugepages
+                sudo chmod 0770 /dev/hugepages
+                hugepages_ok=true
+                fix_applied=true
+                echo "✅ Permessi /dev/hugepages corretti!"
+            else
+                hugepages_ok=false
+            fi
         else
             log_debug "Permessi /dev/hugepages verificati"
         fi
@@ -90,6 +139,7 @@ check_environment() {
     # 4. Verifica permessi workspace
     local workspace_ok=true
     if [[ ! -d "$WORKSPACE_PATH" ]]; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "⚠️  ATTENZIONE: Directory di lavoro non trovata: $WORKSPACE_PATH"
@@ -99,8 +149,20 @@ check_environment() {
         echo "  chmod 755 \"$WORKSPACE_PATH\""
         echo "===================================================================="
         echo
-        workspace_ok=false
+        
+        read -n1 -p "Vuoi creare la directory? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            mkdir -p "$WORKSPACE_PATH"
+            chmod 755 "$WORKSPACE_PATH"
+            workspace_ok=true
+            fix_applied=true
+            echo "✅ Directory workspace creata!"
+        else
+            workspace_ok=false
+        fi
     elif [[ ! -w "$WORKSPACE_PATH" ]]; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "⚠️  ATTENZIONE: Permessi insufficienti sulla directory: $WORKSPACE_PATH"
@@ -110,7 +172,18 @@ check_environment() {
         echo "  chmod 755 \"$WORKSPACE_PATH\""
         echo "===================================================================="
         echo
-        workspace_ok=false
+        
+        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo chown -R $USER:$USER "$WORKSPACE_PATH"
+            chmod 755 "$WORKSPACE_PATH"
+            workspace_ok=true
+            fix_applied=true
+            echo "✅ Permessi workspace corretti!"
+        else
+            workspace_ok=false
+        fi
     else
         log_debug "Permessi directory di lavoro verificati"
     fi
@@ -118,6 +191,7 @@ check_environment() {
     # 5. Verifica supporto virtualizzazione CPU
     local cpu_virt_ok=true
     if ! grep -Eq 'svm|vmx' /proc/cpuinfo; then
+        issues_found=true
         echo
         echo "===================================================================="
         echo "❌ ERRORE CRITICO: Virtualizzazione CPU non abilitata nel BIOS/UEFI!"
@@ -137,8 +211,21 @@ check_environment() {
     if ! $kvm_group_ok || ! $kvm_device_ok || ! $hugepages_ok || ! $workspace_ok || ! $cpu_virt_ok; then
         echo
         echo "================================================================"
-        echo "❌ IMPOSSIBILE CONTINUARE: Sono stati rilevati problemi critici"
+        echo "❌ PROBLEMI RILEVATI:"
+        [[ ! $kvm_group_ok ]] && echo " - Utente non nel gruppo kvm"
+        [[ ! $kvm_device_ok ]] && echo " - Problemi con /dev/kvm"
+        [[ ! $hugepages_ok ]] && echo " - Problemi con hugepages"
+        [[ ! $workspace_ok ]] && echo " - Problemi con il workspace"
+        [[ ! $cpu_virt_ok ]] && echo " - Virtualizzazione CPU disabilitata"
         echo "================================================================"
+        
+        if $fix_applied; then
+            echo "Alcune correzioni sono state applicate. Verifica nuovamente..."
+            # Richiama ricorsivamente per verificare le correzioni
+            check_environment
+            return
+        fi
+        
         echo "Risolvi i problemi sopra indicati prima di riprovare"
         die
     fi
@@ -146,7 +233,7 @@ check_environment() {
     log_success "Verifica ambiente e permessi completata"
 }
 
-# Riparazione automatica permessi
+# Riparazione automatica permessi (non interattiva, usata da altre funzioni)
 fix_kvm_perms() {
     log_operation "Tentativo di riparazione automatica permessi ..."
     

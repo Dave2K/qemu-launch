@@ -2,21 +2,6 @@
 # File: tools_utils.sh
 # Funzioni di utilità per gestione QEMU
 
-# Imposta SUDO_CMD se serve
-maybe_sudo() {
-    # Imposta la variabile SUDO_CMD se serve per eseguire comandi con sudo
-    SUDO_CMD=""
-    if [[ "$QEMU_REQUIRE_SUDO" == true ]]; then
-        SUDO_CMD="sudo"
-    fi
-
-    # Se non siamo nel gruppo kvm, forziamo sudo
-    if ! groups | grep -q '\bkvm\b'; then
-        SUDO_CMD="sudo"
-        echo "⚠️  ATTENZIONE: Utente non nel gruppo kvm - forzato uso sudo"
-    fi
-}
-
 # Rileva PID QEMU e verifica che il processo sia attivo
 check_qemu_pid() {
     # Controlla se il file PID esiste, se il processo è attivo e se è un processo QEMU
@@ -42,7 +27,7 @@ check_qemu_pid() {
     qemu_pid="$pid"
 }
 
-# Verifica i permessi per l'hotplug USB
+# Verifica i permessi USB all'avvio
 verify_usb_permissions() {
     # 1. Verifica che l'utente sia nel gruppo kvm
     if ! groups | grep -q '\bkvm\b'; then
@@ -92,7 +77,17 @@ verify_usb_permissions() {
         echo "  sudo chown $USER:kvm $socket"
         echo "===================================================================="
         echo
-        return 1
+        
+        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo chown $USER:kvm "$socket"
+            sudo chmod 660 "$socket"
+            echo "✅ Permessi corretti!"
+            return 0
+        else
+            return 1
+        fi
     fi
     
     # 4. Verifica gruppo del socket
@@ -105,7 +100,16 @@ verify_usb_permissions() {
         echo "  sudo chown :kvm $socket"
         echo "===================================================================="
         echo
-        return 1
+        
+        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo chown :kvm "$socket"
+            echo "✅ Gruppo corretto!"
+            return 0
+        else
+            return 1
+        fi
     fi
     
     echo "✅ Tutti i controlli permessi USB superati"
@@ -268,4 +272,62 @@ print_qemu_info() {
     echo "------ Monitor / SPICE / TPM ------"
     get_qemu_monitor_spice_tpm_info
     echo
+}
+
+# CORREZIONE PERMESSI USB CON PADDING 3 CIFRE
+fix_usb_device_permissions() {
+    local bus="$1"
+    local device="$2"
+    # Converti a 3 cifre con padding
+    local bus_padded=$(printf "%03d" "$bus")
+    local device_padded=$(printf "%03d" "$device")
+    local dev_path="/dev/bus/usb/${bus_padded}/${device_padded}"
+
+    if [[ ! -e "$dev_path" ]]; then
+        echo "Il dispositivo USB non esiste: $dev_path" >&2
+        return 1
+    fi
+
+    # Correzione avanzata dei permessi
+    sudo chown root:kvm "$dev_path"
+    sudo chmod 660 "$dev_path"
+    sudo udevadm trigger --action=change --subsystem-match=usb "$dev_path"
+    sleep 0.5
+    
+    echo "✅ Permessi corretti per $dev_path"
+    return 0
+}
+
+# Gestisce l'hotplug USB con correzione automatica
+usb_hotplug_with_retry() {
+    local bus="$1"
+    local device="$2"
+    local id="$3"
+    
+    local cmd="device_add usb-host,hostbus=$bus,hostaddr=$device,id=$id"
+    local res
+    local status
+
+    # Primo tentativo
+    res=$(qemu_monitor_cmd "$cmd")
+    status=$?
+    
+    # Se fallisce, correggi i permessi e ritenta
+    if [[ $status -ne 0 ]]; then
+        log_warn "Primo tentativo fallito, correggo permessi..."
+        fix_usb_device_permissions "$bus" "$device"
+        
+        # Secondo tentativo
+        res=$(qemu_monitor_cmd "$cmd")
+        status=$?
+        if [[ $status -ne 0 ]]; then
+            log_error "Secondo tentativo fallito"
+            return $status
+        fi
+        log_success "Successo al secondo tentativo!"
+        return 0
+    fi
+    
+    echo "$res"
+    return $status
 }
