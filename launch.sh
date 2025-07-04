@@ -28,6 +28,22 @@ MODULES_PATH="${SCRIPT_PATH}/modules"
 source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/logging.sh"
 
+######################
+die() {
+    # Invia un segnale personalizzato al processo principale
+    kill -s USR1 $$    
+    # Termina il subshell
+    exit 1
+}
+# trappa le subshell #
+handle_die_signal() {
+    echo "Ricevuto segnale di terminazione da un subshell" >&2
+    # cleanup_all
+    exit 1
+}
+trap handle_die_signal USR1
+######################
+
 # ====================================================
 # VERIFICA OBBLIGATORIA GRUPPO KVM
 # ====================================================
@@ -56,6 +72,7 @@ if [ -f "$QEMU_PID_PATHFILE" ]; then
     sudo rm -f "$QEMU_PID_PATHFILE"
   fi
 fi
+
 source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/misc.sh"
 source "${MODULES_PATH}/host_info.sh"
@@ -70,22 +87,6 @@ source "${MODULES_PATH}/audio.sh"
 source "${MODULES_PATH}/qemu_arguments.sh"
 source "${MODULES_PATH}/vm_config.sh"
 source "${MODULES_PATH}/vm_device.sh"
-
-######################
-# trappa le subshell #
-handle_die_signal() {
-    echo "Ricevuto segnale di terminazione da un subshell" >&2
-    # cleanup_all
-    exit 1
-}
-trap handle_die_signal USR1
-die() {
-    # Invia un segnale personalizzato al processo principale
-    kill -s USR1 $$    
-    # Termina il subshell
-    exit 1
-}
-######################
 
 init_logging
 

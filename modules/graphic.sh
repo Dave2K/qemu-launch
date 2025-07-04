@@ -26,8 +26,6 @@ build_qemu_graphic_args() {
                     -vga qxl
                     -global qxl-vga.ram_size=67108864
                     -global qxl-vga.vram_size=67108864
-                    # -device virtio-gpu-pci,max_outputs=1,virgl=on,xres=1920,yres=1080
-                    # -display spice,gl=on
                 )
             # else
 
@@ -45,13 +43,6 @@ build_qemu_graphic_args() {
                 -chardev spicevmc,id=spicechannel0,name=vdagent
                 -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
             )
-            # args_ref+=(
-            #     -vga virtio  # Usa virtio invece di qxl
-            #     -device virtio-gpu-pci
-            #     -device virtio-serial-pci
-            #     -chardev spicevmc,id=spicechannel0,name=vdagent
-            #     -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
-            # )
             ;;
         *)
             log_error "OS $VM_OS_TYPE non riconosciuto (grafica)"
