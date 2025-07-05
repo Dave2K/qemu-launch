@@ -122,7 +122,7 @@ build_qemu_device_args() {
             $DEVICE_TYPE_NETWORK_NAME )
                 qemu_network_attach_device "$index" args_ref ;;
             
-            $DEVICE_TYPE_USB_NAME | \
+            $DEVICE_TYPE_USBHOST_NAME | \
             $DEVICE_TYPE_USBTABLET_NAME | \
             $DEVICE_TYPE_USBKEYBOARD_NAME | \
             $DEVICE_TYPE_USBMOUSE_NAME )

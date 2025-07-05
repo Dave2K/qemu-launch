@@ -238,7 +238,7 @@ build_vmdevices() {
             
             $DEVICE_TYPE_NETWORK_NAME ) network_attach_device "$index_config" "$index_device" ;;
             
-            $DEVICE_TYPE_USB_NAME | \
+            $DEVICE_TYPE_USBHOST_NAME | \
             $DEVICE_TYPE_USBTABLET_NAME | \
             $DEVICE_TYPE_USBKEYBOARD_NAME | \
             $DEVICE_TYPE_USBMOUSE_NAME ) usb_attach_device "$index_config" "$index_device" ;;
