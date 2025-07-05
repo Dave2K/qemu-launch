@@ -175,6 +175,12 @@ generate_namespace_id() {
     echo "${prefix}_${index_device}"
 }
 
+generate_usb_id() {
+    local index_device="$1"
+    local prefix="$VM_CONFIG_USB_ID_PREFIX"
+    echo "${prefix}_${index_device}"
+}
+
 # Aggiunge un elemento in VM_DEVICES settando type e profile
 add_device() {
     local -n device_index_ref=$1
@@ -224,11 +230,19 @@ build_vmdevices() {
             $DEVICE_TYPE_OVMFVARS_NAME | \
             $DEVICE_TYPE_IDECD_NAME | \
             $DEVICE_TYPE_IDEHD_NAME ) drive_attach_device "$index_config" "$index_device" ;;
+
             $DEVICE_TYPE_NVME_NAME ) nvme_attach_device "$index_config" "$index_device" ;;
-            $DEVICE_TYPE_VIRTIO_NAME ) virtio_attach_device "$index_config" "$index_device" ;;
+            $DEVICE_TYPE_VIRTIOBLK_NAME ) virtioblk_attach_device "$index_config" "$index_device" ;;
             $DEVICE_TYPE_SCSI_NAME ) scsi_attach_device "$index_config" "$index_device" ;;
             $DEVICE_TYPE_SATA_NAME ) sata_attach_device "$index_config" "$index_device" ;;
+            
             $DEVICE_TYPE_NETWORK_NAME ) network_attach_device "$index_config" "$index_device" ;;
+            
+            $DEVICE_TYPE_USB_NAME | \
+            $DEVICE_TYPE_USBTABLET_NAME | \
+            $DEVICE_TYPE_USBKEYBOARD_NAME | \
+            $DEVICE_TYPE_USBMOUSE_NAME ) usb_attach_device "$index_config" "$index_device" ;;
+            
             *) 
                 log_error "Tipo dispositivo non supportato: '$device_type'"
                 die

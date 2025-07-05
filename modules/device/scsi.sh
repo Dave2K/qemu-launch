@@ -11,10 +11,11 @@ declare -gA SCSI_CONTROLLER_ALLOCATIONS
 generate_controller_scsi_id() {
     local index_config=$1
     local index_device=$2
+    local type_device=$(get_device_type "$index_device")    
     local profile=$(get_device_param "$index_device" "$DEVICE_PARAM_PROFILE_NAME")
-    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
+    local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME")
     
-    echo $(generate_controller_id "scsi" "${profile}_${queues}")
+    echo $(generate_controller_id "${type_device}" "${profile}_${queues}")
 }
 
 scsi_attach_device() {

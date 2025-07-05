@@ -1,14 +1,14 @@
 #!/bin/bash
-# File: modules/device/virtio.sh
+# File: modules/device/virtioblk.sh
 # Gestione dispositivi VirtIO Block
 
 # Array associativo globale per tracciare i controller già aggiunti a QEMU
-declare -gA QEMU_VIRTIO_CONTROLLER_ALREADY_ADDED
+declare -gA QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED
 
 # Array associativo globale per tracciare i controller allocati
 declare -gA VIRTIO_CONTROLLER_ALLOCATIONS
 
-generate_controller_virtio_id() {
+generate_controller_virtioblkblk_id() {
     local index_device=$1
 
     local type_device=$(get_device_type "$index_device")
@@ -18,13 +18,13 @@ generate_controller_virtio_id() {
     echo $(generate_controller_id "$type_device" "${profile}_${aio}")
 }
 
-virtio_attach_device() {
+virtioblk_attach_device() {
     local index_config=$1
     local index_device=$2
 
     log_trace "Configurazione del dispositivo VirtIO Block (index=$index_config → $index_device)"
 
-    local virtio_params_requested=(
+    local virtioblk_params_requested=(
         "$DEVICE_PARAM_FILE_NAME"
         "$DEVICE_PARAM_FORMAT_NAME"
         "$DEVICE_PARAM_CACHE_NAME"
@@ -33,7 +33,7 @@ virtio_attach_device() {
         "$DEVICE_PARAM_DETECTZEROS_NAME"
         "$DEVICE_PARAM_INTERFACE_NAME"
     )
-    transfer_params_from_config_to_device "$index_config" "$index_device" virtio_params_requested
+    transfer_params_from_config_to_device "$index_config" "$index_device" virtioblk_params_requested
 
     local queues=$(get_config_param "$index_config" "$DEVICE_PARAM_QUEUES_NAME" true)
     # Gestione {auto} per num-queues
@@ -44,7 +44,7 @@ virtio_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" "$queues"
 
     local device_id=$(get_device_id "$index_device")
-    local controller_id=$(generate_controller_virtio_id "$index_device")
+    local controller_id=$(generate_controller_virtioblk_id "$index_device")
     local index_controller
     if [[ -z "${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}" ]]; then
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
@@ -76,15 +76,15 @@ virtio_attach_device() {
     set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
 }
 
-qemu_virtio_attach_device() {
+qemu_virtioblk_attach_device() {
     local index_device=$1
     local -n a_ref=$2
 
     log_trace "Generazione argomenti QEMU per VirtIO Block (index=$index_device)"
 
-    local virtio_args
-    qemu_drive_attach_device "$index_device" virtio_args
-    a_ref+=(${virtio_args[*]})
+    local virtioblk_args
+    qemu_drive_attach_device "$index_device" virtioblk_args
+    a_ref+=(${virtioblk_args[*]})
 
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
 

@@ -34,7 +34,7 @@ Valori comuni:
   scsi          : Controller SCSI
   sata          : Controller SATA AHCI
   floppy        : Controller floppy disk
-  virtio        : Dispositivo paravirtualizzato (prestazioni elevate)
+  virtioblk        : Dispositivo paravirtualizzato (prestazioni elevate)
   pflash        : Dispositivo flash (es. BIOS/UEFI OVMF)
   virtio-scsi-pci : Controller virtio SCSI PCI
 

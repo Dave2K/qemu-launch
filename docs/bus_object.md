@@ -19,7 +19,7 @@ Tipi comuni di bus:
 - scsi
   Controller SCSI, permette molti dispositivi e funzionalità avanzate.
 
-- virtio
+- virtioblk
   Bus paravirtualizzato, ottimizzato per prestazioni in ambienti virtualizzati.
 
 - pflash
@@ -101,6 +101,6 @@ Qui `drive0` è un object di tipo qcow2 backend, collegato tramite device IDE al
 
 - Usare object migliora la modularità e permette configurazioni avanzate (snapshot, encryption, memory sharing).
 
-- Alcuni bus come virtio o scsi sono più flessibili e moderni rispetto a IDE.
+- Alcuni bus come virtioblk o scsi sono più flessibili e moderni rispetto a IDE.
 
 ================================================================================
