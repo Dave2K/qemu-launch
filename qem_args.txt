@@ -35,7 +35,7 @@ usb-kbd,
 -device
 usb-mouse,
 -device
-nvme,id=ctrl_nvme_default_io_uring_16,serial=QMU1751705401440XSZF64WB,max_ioqpairs=16
+nvme,id=ctrl_nvme_default_io_uring_16,serial=QMU1751748249474RHMIRT2E,max_ioqpairs=16
 -drive
 discard=unmap,file=/My_Disk/QEMU_WorkSpace/storage/windows/windows.qcow2,id=nvme_1,format=qcow2,if=none,aio=io_uring,cache=writeback
 -device
@@ -47,7 +47,7 @@ nvme-ns,drive=nvme_2,nsid=2,bus=ctrl_nvme_default_io_uring_16
 -netdev
 user,id=network_1
 -device
-e1000,netdev=network_1,mac=52:54:00:ec:ca:18
+e1000,netdev=network_1,mac=52:54:00:72:d0:b4
 -device
 usb-host,hostbus=1,hostaddr=2
 -vga
@@ -62,12 +62,12 @@ virtio-serial-pci
 spicevmc,id=spicechannel0,name=vdagent
 -device
 virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
+-audiodev
+alsa,id=audio0,out.frequency=44100,out.channels=2
 -device
 ich9-intel-hda
 -device
-hda-duplex,audiodev=pa
--audiodev
-pa,id=pa,server=unix:/run/user/1000/pulse/native,out.buffer-length=16384
+hda-duplex,audiodev=audio0
 -object
 memory-backend-file,id=mem-numa0,size=8192M,mem-path=/dev/hugepages,prealloc=on,share=on
 -numa

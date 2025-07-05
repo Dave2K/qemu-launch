@@ -120,7 +120,7 @@ check_environment
 # Tentativo di riparazione automatica se permessi insufficienti
 if [[ ! -w /dev/kvm ]] || { [[ "$HUGEPAGES_ENABLED" == "true" ]] && [[ ! -w /dev/hugepages ]]; }; then
     echo "Tentativo di riparazione automatica permessi..."
-    fix_kvm_perms
+    fix_environment_perms
     # Riverifica dopo la riparazione
     check_environment
 fi
@@ -135,6 +135,9 @@ prepare_qemu_arguments qemu_arguments
 
 setup_virtiofsd
 setup_swtpm
+
+# FIX PERMESSI DISPOSITIVI (USB, ecc.)
+fix_permissions
 
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")

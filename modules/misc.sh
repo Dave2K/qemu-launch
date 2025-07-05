@@ -5,11 +5,10 @@
 check_environment() {
     log_operation "Verifica ambiente e permessi ..."
     
-    local fix_applied=false
     local issues_found=false
+    local fix_applied=false
     
     # 1. Verifica gruppo KVM
-    local kvm_group_ok=true
     if ! groups | grep -q '\bkvm\b'; then
         issues_found=true
         echo
@@ -26,23 +25,17 @@ check_environment() {
         echo "===================================================================="
         echo
         
-        read -n1 -p "Vuoi aggiungere l'utente al gruppo kvm ora? (s/n): " answer
+        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
             sudo usermod -aG kvm $(whoami)
             echo "✅ Utente aggiunto al gruppo kvm!"
             echo "Per rendere effettivo, esegui: newgrp kvm o riloggati"
-            kvm_group_ok=true
             fix_applied=true
-        else
-            kvm_group_ok=false
         fi
-    else
-        log_debug "Verificato gruppo kvm: utente nel gruppo"
     fi
     
     # 2. Verifica permessi /dev/kvm
-    local kvm_device_ok=true
     if [[ ! -e /dev/kvm ]]; then
         issues_found=true
         echo
@@ -55,7 +48,6 @@ check_environment() {
         echo "  2. Verifica che la virtualizzazione sia abilitata nel BIOS/UEFI"
         echo "===================================================================="
         echo
-        kvm_device_ok=false
     elif [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
         issues_found=true
         echo
@@ -68,23 +60,17 @@ check_environment() {
         echo "===================================================================="
         echo
         
-        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
             sudo chown root:kvm /dev/kvm
             sudo chmod 0660 /dev/kvm
-            kvm_device_ok=true
             fix_applied=true
             echo "✅ Permessi /dev/kvm corretti!"
-        else
-            kvm_device_ok=false
         fi
-    else
-        log_debug "Permessi /dev/kvm verificati"
     fi
     
     # 3. Verifica permessi hugepages (se abilitati)
-    local hugepages_ok=true
     if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
         if [[ ! -d /dev/hugepages ]]; then
             issues_found=true
@@ -101,11 +87,8 @@ check_environment() {
             echo
             if [[ "$answer" == "s" ]]; then
                 sudo mkdir -p /dev/hugepages
-                hugepages_ok=true
                 fix_applied=true
                 echo "✅ Directory /dev/hugepages creata!"
-            else
-                hugepages_ok=false
             fi
         elif [[ ! -w /dev/hugepages ]]; then
             issues_found=true
@@ -119,76 +102,18 @@ check_environment() {
             echo "===================================================================="
             echo
             
-            read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
+            read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
             echo
             if [[ "$answer" == "s" ]]; then
                 sudo chown root:kvm /dev/hugepages
                 sudo chmod 0770 /dev/hugepages
-                hugepages_ok=true
                 fix_applied=true
                 echo "✅ Permessi /dev/hugepages corretti!"
-            else
-                hugepages_ok=false
             fi
-        else
-            log_debug "Permessi /dev/hugepages verificati"
         fi
     fi
     
-    # 4. Verifica permessi workspace
-    local workspace_ok=true
-    if [[ ! -d "$WORKSPACE_PATH" ]]; then
-        issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Directory di lavoro non trovata: $WORKSPACE_PATH"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  mkdir -p \"$WORKSPACE_PATH\""
-        echo "  chmod 755 \"$WORKSPACE_PATH\""
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi creare la directory? (s/n): " answer
-        echo
-        if [[ "$answer" == "s" ]]; then
-            mkdir -p "$WORKSPACE_PATH"
-            chmod 755 "$WORKSPACE_PATH"
-            workspace_ok=true
-            fix_applied=true
-            echo "✅ Directory workspace creata!"
-        else
-            workspace_ok=false
-        fi
-    elif [[ ! -w "$WORKSPACE_PATH" ]]; then
-        issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Permessi insufficienti sulla directory: $WORKSPACE_PATH"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  sudo chown $USER:$USER \"$WORKSPACE_PATH\""
-        echo "  chmod 755 \"$WORKSPACE_PATH\""
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi correggere automaticamente i permessi? (s/n): " answer
-        echo
-        if [[ "$answer" == "s" ]]; then
-            sudo chown -R $USER:$USER "$WORKSPACE_PATH"
-            chmod 755 "$WORKSPACE_PATH"
-            workspace_ok=true
-            fix_applied=true
-            echo "✅ Permessi workspace corretti!"
-        else
-            workspace_ok=false
-        fi
-    else
-        log_debug "Permessi directory di lavoro verificati"
-    fi
-    
-    # 5. Verifica supporto virtualizzazione CPU
-    local cpu_virt_ok=true
+    # 4. Verifica supporto virtualizzazione CPU
     if ! grep -Eq 'svm|vmx' /proc/cpuinfo; then
         issues_found=true
         echo
@@ -201,38 +126,183 @@ check_environment() {
         echo "  3. Salva le impostazioni e riavvia"
         echo "===================================================================="
         echo
-        cpu_virt_ok=false
-    else
-        log_debug "Supporto virtualizzazione CPU verificato"
     fi
     
-    # 6. Verifica finale
-    if ! $kvm_group_ok || ! $kvm_device_ok || ! $hugepages_ok || ! $workspace_ok || ! $cpu_virt_ok; then
+    # 5. Se sono state applicate correzioni, riverifica
+    if $fix_applied; then
+        echo "Correzioni applicate, verifica nuovamente..."
+        check_environment
+        return
+    fi
+    
+    # 6. Se ci sono problemi non risolti, termina
+    if $issues_found; then
         echo
         echo "================================================================"
         echo "❌ PROBLEMI RILEVATI:"
-        [[ ! $kvm_group_ok ]] && echo " - Utente non nel gruppo kvm"
-        [[ ! $kvm_device_ok ]] && echo " - Problemi con /dev/kvm"
-        [[ ! $hugepages_ok ]] && echo " - Problemi con hugepages"
-        [[ ! $workspace_ok ]] && echo " - Problemi con il workspace"
-        [[ ! $cpu_virt_ok ]] && echo " - Virtualizzazione CPU disabilitata"
+        [[ ! -r /dev/kvm ]] && echo " - Problemi con /dev/kvm"
+        [[ "$HUGEPAGES_ENABLED" == "true" && ! -w /dev/hugepages ]] && echo " - Problemi con hugepages"
         echo "================================================================"
-        
-        if $fix_applied; then
-            echo "Alcune correzioni sono state applicate. Verifica nuovamente..."
-            # Richiama ricorsivamente per verificare le correzioni
-            check_environment
-            return
-        fi
-        
-        echo "Risolvi i problemi sopra indicati prima di riprovare"
         die
     fi
     
     log_success "Verifica ambiente e permessi completata"
 }
 
-# Funzione di utilità: mostra in modo leggibile tutte le info nell'array associativo
+# Funzione di riparazione automatica permessi (non interattiva)
+fix_environment_perms() {
+    log_operation "Riparazione automatica permessi ambiente ..."
+    
+    # 1. /dev/kvm
+    if [[ -e /dev/kvm ]]; then
+        sudo chown root:kvm /dev/kvm 2>/dev/null && log_debug "Permessi /dev/kvm corretti"
+        sudo chmod 0660 /dev/kvm 2>/dev/null
+    fi
+    
+    # 2. Hugepages
+    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
+        sudo mkdir -p /dev/hugepages 2>/dev/null
+        sudo chown root:kvm /dev/hugepages 2>/dev/null && log_debug "Permessi /dev/hugepages corretti"
+        sudo chmod 0770 /dev/hugepages 2>/dev/null
+    fi
+    
+    log_success "Riparazione automatica completata"
+}
+
+# RIPARAZIONE PERMESSI USB
+fix_permissions() {
+    log_operation "Verifica permessi dispositivi ..."
+    
+    local device_count=$(get_device_count)
+    for ((index=1; index<=device_count; index++)); do
+        local device_type=$(get_device_type "$index")
+        
+        # Gestione permessi USB
+        if [[ "$device_type" == "usb-host" ]]; then
+            local bus=$(get_device_param "$index" "hostbus" true)
+            local device=$(get_device_param "$index" "hostaddr" true)
+            
+            if [[ -n "$bus" && -n "$device" ]]; then
+                # Converti in formato a 3 cifre
+                bus=$(printf "%03d" "$bus")
+                device=$(printf "%03d" "$device")
+                local dev_path="/dev/bus/usb/$bus/$device"
+                
+                if [[ -e "$dev_path" ]]; then
+                    local current_perm=$(stat -c "%a" "$dev_path")
+                    local current_owner=$(stat -c "%U:%G" "$dev_path")
+                    
+                    if [[ "$current_perm" != "660" || "$current_owner" != "root:kvm" ]]; then
+                        echo
+                        echo "===================================================================="
+                        echo "⚠️  Permessi errati per dispositivo USB:"
+                        echo "  Path: $dev_path"
+                        echo "  Permessi attuali: $current_perm ($current_owner)"
+                        echo "  Permessi richiesti: 660 (root:kvm)"
+                        echo "--------------------------------------------------------------------"
+                        echo "Per risolvere:"
+                        echo "  sudo chown root:kvm $dev_path"
+                        echo "  sudo chmod 660 $dev_path"
+                        echo "===================================================================="
+                        echo
+                        
+                        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+                        echo
+                        if [[ "$answer" == "s" ]]; then
+                            sudo chown root:kvm "$dev_path"
+                            sudo chmod 660 "$dev_path"
+                            echo "✅ Permessi corretti per $dev_path"
+                        else
+                            log_warn "Permessi USB non corretti - problemi possibili"
+                        fi
+                    fi
+                else
+                    log_warn "Dispositivo USB non trovato: $dev_path"
+                fi
+            fi
+        fi
+    done
+    
+    log_success "Verifica permessi dispositivi completata"
+}
+
+# Funzione per verificare se un file esiste
+device_file_exists() {
+    local file=$1
+    [[ -f "$file" ]] && return 0 || return 1
+}
+
+# Funzione per verificare se un file è scrivibile
+device_file_writable() {
+    local file=$1
+    [[ -w "$file" ]] && return 0 || return 1
+}
+
+# Pulizia finale
+cleanup_all() {
+    log_operation "Pulizia finale ..."
+    
+    # Termina eventuali processi QEMU rimasti
+    if [ -f "$QEMU_PID_PATHFILE" ]; then
+        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
+        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
+            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
+            $SUDO_CMD kill $qemu_pid
+            sleep 1
+        fi
+        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
+        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
+    fi
+    
+    cleanup_hugepages # tenere questo ordine
+    cleanup_virtiofsd
+    cleanup_swtpm
+    
+    echo "cat /proc/sys/vm/nr_hugepages"
+    cat /proc/sys/vm/nr_hugepages
+    
+    log_success "Pulizia finale completata"
+}
+
+# converte una stringa con G B K in kb
+convert_to_kb() {
+    local val="${1}"
+    local num unit
+    num=$(echo "$val" | grep -Eo '^[0-9]+')
+    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
+    
+    case "$unit" in
+        k) echo "$num" ;;
+        m) echo $((num * 1024)) ;;
+        g) echo $((num * 1024 * 1024)) ;;
+        *) 
+            log_error "convert_to_kb fallita! Unità sconosciuta: $unit valori accettati: K M G"
+            die
+            ;;
+    esac
+}
+
+# converte da kb a mb
+kb_to_mb() {
+    local kb="$1"
+    echo $((kb / 1024))
+}
+
+# converte da kb a gb
+kb_to_gb() {
+    local kb="$1"
+    echo $((kb / 1024 / 1024))
+}
+
+# uso: total_vcpus=$(get_total_vcpus)
+get_total_vcpus() {
+    local cores="${VM_SMP_CORES:-1}"
+    local threads="${VM_SMP_THREADS:-1}"
+    local sockets="${VM_SMP_SOCKETS:-1}"
+    echo $((cores * threads * sockets))
+}
+
+# Mostra in modo leggibile tutte le info nell'array associativo
 function show_host_info() {
     log_info "=== Informazioni Sistema Operativo ==="
     log_info "Sistema  : $(get_os_name)"
@@ -332,4 +402,3 @@ log_array_vm() {
         log_trace "  $key = ${assoc_array[$key]}"
     done
 }
-
