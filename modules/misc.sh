@@ -176,8 +176,9 @@ fix_permissions() {
     local device_count=$(get_device_count)
     for ((index=1; index<=device_count; index++)); do
         local device_type=$(get_device_type "$index")
+        local device_file=$(get_device_param "$index" "file" true)
         
-        # Gestione permessi USB
+        # 1. Gestione dispositivi USB
         if [[ "$device_type" == "usb-host" ]]; then
             local bus=$(get_device_param "$index" "hostbus" true)
             local device=$(get_device_param "$index" "hostaddr" true)
@@ -189,8 +190,8 @@ fix_permissions() {
                 local dev_path="/dev/bus/usb/$bus/$device"
                 
                 if [[ -e "$dev_path" ]]; then
-                    local current_perm=$(stat -c "%a" "$dev_path")
-                    local current_owner=$(stat -c "%U:%G" "$dev_path")
+                    local current_perm=$(stat -c "%a" "$dev_path" 2>/dev/null)
+                    local current_owner=$(stat -c "%U:%G" "$dev_path" 2>/dev/null)
                     
                     if [[ "$current_perm" != "660" || "$current_owner" != "root:kvm" ]]; then
                         echo
@@ -220,8 +221,77 @@ fix_permissions() {
                     log_warn "Dispositivo USB non trovato: $dev_path"
                 fi
             fi
+        
+        # 2. Gestione dispositivi a blocchi (/dev/*)
+        elif [[ -n "$device_file" && $device_file == /dev/* ]]; then
+            local real_path=$(realpath "$device_file" 2>/dev/null)
+            
+            if [[ -b "$real_path" ]]; then
+                local current_perm=$(stat -c "%a" "$real_path" 2>/dev/null)
+                local current_owner=$(stat -c "%U:%G" "$real_path" 2>/dev/null)
+                
+                # Determina il gruppo corretto in base al tipo di dispositivo
+                local target_group="disk"
+                if [[ "$real_path" =~ /dev/nvme ]]; then
+                    target_group="disk"  # NVMe
+                elif [[ "$real_path" =~ /dev/sd ]]; then
+                    target_group="disk"  # SATA/SCSI
+                elif [[ "$real_path" =~ /dev/vd ]]; then
+                    target_group="disk"  # VirtIO
+                fi
+                
+                if [[ "$current_perm" != "660" || "$current_owner" != "root:$target_group" ]]; then
+                    echo
+                    echo "===================================================================="
+                    echo "⚠️  Permessi errati per dispositivo a blocchi:"
+                    echo "  Dispositivo: $real_path"
+                    echo "  Permessi attuali: $current_perm ($current_owner)"
+                    echo "  Permessi richiesti: 660 (root:$target_group)"
+                    echo "--------------------------------------------------------------------"
+                    echo "Per risolvere:"
+                    echo "  sudo chown root:$target_group $real_path"
+                    echo "  sudo chmod 660 $real_path"
+                    echo "===================================================================="
+                    echo
+                    
+                    read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+                    echo
+                    if [[ "$answer" == "s" ]]; then
+                        sudo chown root:$target_group "$real_path"
+                        sudo chmod 660 "$real_path"
+                        echo "✅ Permessi corretti per $real_path"
+                    else
+                        log_warn "Permessi dispositivo non corretti - problemi possibili"
+                    fi
+                fi
+            else
+                log_warn "Percorso non valido o non un dispositivo a blocchi: $device_file"
+            fi
         fi
     done
+    
+    # 3. Verifica aggiuntiva per /dev/kvm (sempre necessario)
+    if [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
+        echo
+        echo "===================================================================="
+        echo "⚠️  Permessi insufficienti su /dev/kvm"
+        echo "--------------------------------------------------------------------"
+        echo "Per risolvere:"
+        echo "  sudo chown root:kvm /dev/kvm"
+        echo "  sudo chmod 0660 /dev/kvm"
+        echo "===================================================================="
+        echo
+        
+        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            sudo chown root:kvm /dev/kvm
+            sudo chmod 0660 /dev/kvm
+            echo "✅ Permessi /dev/kvm corretti!"
+        else
+            log_warn "Permessi /dev/kvm insufficienti - problemi possibili"
+        fi
+    fi
     
     log_success "Verifica permessi dispositivi completata"
 }
@@ -352,7 +422,7 @@ function show_vm_info() {
     log_info "VIRTIOFS_ENABLED: $VIRTIOFS_ENABLED"
      
     log_debug ""
-    log_debug "Dispositivi collegati $(get_device_count) : "
+    log_debug "Oggetti collegati $(get_device_count) : "
     for dtype in "${VM_DEVICE_TYPES_SUPPORTED[@]}"; do
         local count
         count=$(get_device_count_by_type "$dtype")

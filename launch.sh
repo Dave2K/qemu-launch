@@ -117,14 +117,7 @@ verify_kernel_modules
 # Verifica ambiente
 check_environment
 
-# Tentativo di riparazione automatica se permessi insufficienti
-if [[ ! -w /dev/kvm ]] || { [[ "$HUGEPAGES_ENABLED" == "true" ]] && [[ ! -w /dev/hugepages ]]; }; then
-    echo "Tentativo di riparazione automatica permessi..."
-    fix_environment_perms
-    # Riverifica dopo la riparazione
-    check_environment
-fi
-
+# Verifica se il file di log esiste e lo rimuove   
 cleanup_all
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments

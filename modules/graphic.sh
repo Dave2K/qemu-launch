@@ -24,9 +24,16 @@ build_qemu_graphic_args() {
 
                 args_ref+=(
                     -vga qxl
-                    -global qxl-vga.ram_size=67108864
-                    -global qxl-vga.vram_size=67108864
+                #     -global qxl-vga.ram_size=67108864
+                #     -global qxl-vga.vram_size=67108864
                 )
+
+                # args_ref+=(
+                #     -device virtio-gpu-gl,edid=on,hostmem=1024M,blob=true,xres=1920,yres=1080
+                #     -vga virtio
+                #     -display gtk,gl=on
+                # )
+
             # else
 
                 # args_ref+=(
