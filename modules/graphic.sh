@@ -11,40 +11,20 @@ build_qemu_graphic_args() {
             )
             ;;
         WINDOWS | LINUX)
-            # if [[ "$VM_HAS_GUESTTOOLS" == "true" ]]; then
-            #     args_ref+=(
-            #         -vga qxl
-            #     )
-            # else
-            #     args_ref+=(
-            #         -vga virtio
-            #     )
-            # fi
-            # if [[ "$VM_HAS_GUESTTOOLS" == "true" ]]; then
+            args_ref+=(
+                -vga qxl
+                -global qxl-vga.ram_size=67108864
+                -global qxl-vga.vram_size=67108864
+            )
 
-                args_ref+=(
-                    -vga qxl
-                #     -global qxl-vga.ram_size=67108864
-                #     -global qxl-vga.vram_size=67108864
-                )
+            # args_ref+=(
+            #     # -device virtio-vga-gl
+            #     # -display gtk,gl=on,show-cursor=on
 
-                # args_ref+=(
-                #     -device virtio-gpu-gl,edid=on,hostmem=1024M,blob=true,xres=1920,yres=1080
-                #     -vga virtio
-                #     -display gtk,gl=on
-                # )
+            #     -device virtio-vga,virgl=off,rombar=0
+            #     -device qxl-vga
+            # )
 
-            # else
-
-                # args_ref+=(
-                #     # -vga std
-                #     -vga virtio
-                #     -device virtio-gpu-pci
-                #     -global virtio-gpu.ram_size=67108864
-                #     -global virtio-gpu.vram_size=67108864     
-                #     -display gtk 
-                # )
-            # fi
             args_ref+=(
                 -device virtio-serial-pci
                 -chardev spicevmc,id=spicechannel0,name=vdagent
