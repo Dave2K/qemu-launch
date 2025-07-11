@@ -43,12 +43,6 @@ prepare_qemu_arguments() {
     # abilito SPICE
     qemu_arguments_ref+=( -spice $SPICE_PARAMS )
 
-    # aggiungo controller USB
-    # qemu_arguments_ref+=(
-    #     -usb
-    #     -device qemu-xhci,id=$XHCI_QEMU_USB_ID
-    #     -device nec-usb-xhci,id=$XHCI_NEC_USB_ID
-    # )
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
         -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
@@ -57,7 +51,6 @@ prepare_qemu_arguments() {
 
     # aggiungo il resto
     local qemu_builders=(
-        # build_qemu_input_args
         build_qemu_device_args
         build_qemu_graphic_args
         build_qemu_audio_args

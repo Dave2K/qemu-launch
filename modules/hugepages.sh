@@ -92,11 +92,16 @@ build_qemu_hugepages_args() {
     args_ref=()
     
     if [[ "$HUGEPAGES_ALLOCATION_SUCCESS" == "true" ]]; then    
-        local cpu_last_index=$(( VM_SMP_CORES - 1 ))
+        # local cpu_last_index=$(( VM_SMP_CORES - 1 ))
 
+        # args_ref+=(
+        #     -object "memory-backend-file,id=mem-numa0,size=${VM_MEMORY_ALLOCATED},mem-path=/dev/hugepages,prealloc=on,share=on"
+        #     -numa node,cpus=0-$cpu_last_index,memdev=mem-numa0
+        # )
+        
         args_ref+=(
             -object "memory-backend-file,id=mem-numa0,size=${VM_MEMORY_ALLOCATED},mem-path=/dev/hugepages,prealloc=on,share=on"
-            -numa node,cpus=0-$cpu_last_index,memdev=mem-numa0
+            -numa node,memdev=mem-numa0
         )
     fi
 }
