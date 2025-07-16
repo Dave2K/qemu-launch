@@ -138,7 +138,7 @@ log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
 show_vm_info
 
-printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qem_args.txt
+printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qemu_args.txt
 
 # Imposta umask per creare socket con permessi corretti
 umask 0007
