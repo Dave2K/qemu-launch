@@ -137,7 +137,8 @@ verify_spice_client() {
 
     local version major
     version="$(remote-viewer --version 2>/dev/null)"
-    major="$(sed -nE 's/.*version ([0-9]+)(\\..*)?$/\\1/p' <<< "$version")"
+    major="${version##*version }"
+    major="${major%%.*}"
     if [[ -z "$major" || "$major" -lt 8 ]]; then
         log_error "Versione remote-viewer non compatibile: ${version:-sconosciuta}"
         log_error "È richiesta la versione 8.0 o successiva."
