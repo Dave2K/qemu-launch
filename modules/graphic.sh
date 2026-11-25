@@ -11,20 +11,12 @@ build_qemu_graphic_args() {
             )
             ;;
         WINDOWS | LINUX)
-            args_ref+=(
-                -vga std
-                # -global qxl-vga.ram_size=67108864
-                # -global qxl-vga.vram_size=67108864
-                
-                # -display gtk
-
-                # -device vfio-pci,host=02:00.0,rombar=0
-            )            
-            args_ref+=(
-                # -device virtio-serial-pci
-                # -chardev spicevmc,id=spicechannel0,name=vdagent
-                # -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
-            )
+            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+                # QXL + SPICE permettono all'agente guest di richiedere risoluzioni dinamiche.
+                args_ref+=( -vga qxl )
+            else
+                args_ref+=( -vga std )
+            fi
             ;;
         *)
             log_error "OS $VM_OS_TYPE non riconosciuto (grafica)"
