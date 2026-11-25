@@ -52,7 +52,7 @@ nvme_allocate_namespace_id() {
 generate_nvme_serial() {
     local prefix="QMU"
     local timestamp=$(date +%s%N | cut -b1-13)
-    local random=$(head /dev/urandom | tr -dc A-Z0-9 | head -c 8)
+    local random=$(head /dev/urandom | tr -dc A-Z0-9 | head -c 4)
     echo "${prefix}${timestamp}${random}"
 }
 

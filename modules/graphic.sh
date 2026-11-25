@@ -12,18 +12,18 @@ build_qemu_graphic_args() {
             ;;
         WINDOWS | LINUX)
             args_ref+=(
-                -vga qxl
-                -global qxl-vga.ram_size=67108864
-                -global qxl-vga.vram_size=67108864
+                -vga std
+                # -global qxl-vga.ram_size=67108864
+                # -global qxl-vga.vram_size=67108864
                 
                 # -display gtk
 
                 # -device vfio-pci,host=02:00.0,rombar=0
             )            
             args_ref+=(
-                -device virtio-serial-pci
-                -chardev spicevmc,id=spicechannel0,name=vdagent
-                -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
+                # -device virtio-serial-pci
+                # -chardev spicevmc,id=spicechannel0,name=vdagent
+                # -device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0
             )
             ;;
         *)

@@ -18,9 +18,11 @@ setup_swtpm() {
     
     # Avvio swtpm con gestione PID
     log_debug "Avvio swtpm... "
-    swtpm socket --tpmstate dir="$WORKSPACE_TEMP_PATH" \
+    mkdir -p "$SWTPM_STATE_PATH"
+    chmod 700 "$SWTPM_STATE_PATH"
+    swtpm socket --tpmstate dir="$SWTPM_STATE_PATH" \
       --ctrl type=unixio,path="$SWTPM_SOCKET_PATHFILE" \
-      --log level=20 \
+      --log file="$SWTPM_LOG_PATHFILE",level=20,truncate \
       --tpm2 \
       --daemon \
       --pid file="$SWTPM_PID_PATHFILE" 
@@ -31,14 +33,18 @@ setup_swtpm() {
         sleep 0.2
         if [ -S "$SWTPM_SOCKET_PATHFILE" ]; then
             log_debug "OK (Dopo ${i} tentativi)"
-            # chmod 777 "$SWTPM_SOCKET_PATHFILE" || die "Impossibile impostare permessi socket"
-            chmod 777 "$SWTPM_SOCKET_PATHFILE" || { log_error "Impossibile impostare permessi socket"; die; }
+            # chmod 600 "$SWTPM_SOCKET_PATHFILE" || die "Impossibile impostare permessi socket"
+            chmod 600 "$SWTPM_SOCKET_PATHFILE" || { log_error "Impossibile impostare permessi socket"; die; }
 
             break
         elif [ $i -eq 15 ]; then
             log_error "Timeout! Socket non creato"
             log_error "Ultimi 10 righe del log:"
-            sudo tail -n 10 $SWTPM_LOG_PATHFILE
+            if [ -f "$SWTPM_LOG_PATHFILE" ]; then
+                ${SUDO_CMD} tail -n 10 "$SWTPM_LOG_PATHFILE"
+            else
+                log_warn "Log TPM non disponibile: $SWTPM_LOG_PATHFILE"
+            fi
             log_error "Errore critico durante l'avvio di swtpm"
             die 
         fi
@@ -52,17 +58,17 @@ cleanup_swtpm() {
     
     log_operation "Pulizia TPM ..."
     
-    if sudo test -e "$SWTPM_PID_PATHFILE"; then
-        log_debug "Terminazione processo: $(sudo cat "$SWTPM_PID_PATHFILE")"
-        sudo kill -TERM "$(sudo cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
+    if ${SUDO_CMD} test -e "$SWTPM_PID_PATHFILE"; then
+        log_debug "Terminazione processo: $(${SUDO_CMD} cat "$SWTPM_PID_PATHFILE")"
+        ${SUDO_CMD} kill -TERM "$(${SUDO_CMD} cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
         log_debug "Rimozione file PID: $SWTPM_PID_PATHFILE ... "
-        sudo rm "$SWTPM_PID_PATHFILE"
+        ${SUDO_CMD} rm "$SWTPM_PID_PATHFILE"
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
     fi    
-    if sudo test -e "$SWTPM_SOCKET_PATHFILE"; then
+    if ${SUDO_CMD} test -e "$SWTPM_SOCKET_PATHFILE"; then
         log_debug "Rimozione file SOCKET: $SWTPM_SOCKET_PATHFILE ... "
-        sudo rm "$SWTPM_SOCKET_PATHFILE" 2>/dev/null
+        ${SUDO_CMD} rm "$SWTPM_SOCKET_PATHFILE" 2>/dev/null
     else
         log_debug "File SOCKET non trovato: $SWTPM_SOCKET_PATHFILE"
     fi 

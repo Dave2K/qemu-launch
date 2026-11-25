@@ -436,7 +436,7 @@ function show_vm_info() {
     log_debug "Per qmp:"
     log_debug "  $SUDO_CMD nc -U ${QEMU_QMP_SOCKET_PATHFILE}"
     log_debug "  $SUDO_CMD socat - UNIX-CONNECT:${QEMU_QMP_SOCKET_PATHFILE}"
-    log_debug "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
+    # log_debug "Per spice: remote-viewer spice://127.0.0.1:$SPICE_PORT"
     log_debug "Per RDP: xfreerdp /v:vm-windows /u:davide /p:1 /dynamic-resolution"
     
     log_debug "Per controllare le pagine allocate"

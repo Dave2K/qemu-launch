@@ -176,9 +176,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     log_info "Trap modificato" 
     log_info "Watcher cleanup_all abilitato" 
 
-    if [ "$DISPLAY_SPICEAPP" != "true" ]; then
-        remote-viewer spice://127.0.0.1:$SPICE_PORT &
-    fi
+    # if [ "$DISPLAY_SPICEAPP" != "true" ]; then
+    #     remote-viewer spice://127.0.0.1:$SPICE_PORT &
+    # fi
 
     # ci pensa tools.sh 
     # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE

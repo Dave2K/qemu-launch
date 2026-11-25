@@ -128,7 +128,7 @@ function verify_dependencies() {
     log_operation "Controllo dipendenze principali ..."
 
     declare -A deps=(
-        ["remote-viewer"]="virt-viewer"
+        # ["remote-viewer"]="virt-viewer"
         ["groups"]="coreutils"  # Per il comando groups
     )
 

@@ -28,6 +28,7 @@ network_attach_device() {
 qemu_network_attach_device() {
     local index=$1
     local -n a_ref=$2
+    local device_opts=""
 
     local id=$(get_device_id "$index")
     local driver=$(get_device_param "$index" "$DEVICE_PARAM_DRIVER_NAME")

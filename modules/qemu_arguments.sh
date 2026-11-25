@@ -41,7 +41,7 @@ prepare_qemu_arguments() {
     # seleziono tastiera italiana
     qemu_arguments_ref+=( -k it )
     # abilito SPICE
-    qemu_arguments_ref+=( -spice $SPICE_PARAMS )
+    # qemu_arguments_ref+=( -spice $SPICE_PARAMS )
 
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
@@ -67,8 +67,8 @@ prepare_qemu_arguments() {
     [ "$QEMU_BOOT_MENU_ENABLED" = "true" ] && qemu_arguments_ref+=( -boot menu=on,splash-time=10 )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
-    [ "$QEMU_WINDOW" = "true" ] && qemu_arguments_ref+=( -display gtk,gl=on,show-cursor=on)
-    [ "$DISPLAY_SPICEAPP" = "true" ] && qemu_arguments_ref+=( -display spice-app)
+    [ "$QEMU_WINDOW" = "true" ] && qemu_arguments_ref+=( -display gtk,show-cursor=on)
+    # [ "$DISPLAY_SPICEAPP" = "true" ] && qemu_arguments_ref+=( -display spice-app)
     [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
 
     log_success "Preparazione argomenti QEMU completata" 
