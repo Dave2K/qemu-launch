@@ -40,8 +40,14 @@ prepare_qemu_arguments() {
     qemu_arguments_ref+=( -global ICH9-LPC.disable_s3=1 -global ICH9-LPC.disable_s4=1 )
     # seleziono tastiera italiana
     qemu_arguments_ref+=( -k it )
-    # abilito SPICE
-    # qemu_arguments_ref+=( -spice $SPICE_PARAMS )
+    # Canale VirtIO-Serial per il clipboard QEMU vdagent (senza server SPICE)
+    if [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]]; then
+        qemu_arguments_ref+=(
+            -device virtio-serial-pci,id=virtio-serial0
+            -chardev qemu-vdagent,id=vdagent,name=vdagent,clipboard=on,mouse=off
+            -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
+        )
+    fi
 
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
@@ -67,7 +73,11 @@ prepare_qemu_arguments() {
     [ "$QEMU_BOOT_MENU_ENABLED" = "true" ] && qemu_arguments_ref+=( -boot menu=on,splash-time=10 )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
-    [ "$QEMU_WINDOW" = "true" ] && qemu_arguments_ref+=( -display gtk,show-cursor=on)
+    if [[ "$QEMU_WINDOW" == "true" ]]; then
+        local display_options="gtk,show-cursor=on"
+        [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]] && display_options="gtk,clipboard=on,show-cursor=on"
+        qemu_arguments_ref+=( -display "$display_options" )
+    fi
     # [ "$DISPLAY_SPICEAPP" = "true" ] && qemu_arguments_ref+=( -display spice-app)
     [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
 
