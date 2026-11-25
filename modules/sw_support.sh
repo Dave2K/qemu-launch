@@ -93,7 +93,7 @@ verify_kernel_modules() {
     log_operation "Verifica moduli kernel ..."
 
     local kernel_modules=(kvm)
-    
+
     # Verifica se HOST_INFO è stato popolato
     if [[ -z "${HOST_INFO['cpu_vendor']:-}" ]]; then
         log_error "Dati detect_host_info non rilevati!"
@@ -104,7 +104,7 @@ verify_kernel_modules() {
     case "$vendor" in
         intel) kernel_modules+=("kvm_intel") ;;
         amd)   kernel_modules+=("kvm_amd") ;;
-        *)    
+        *)
             log_warn "Vendor CPU sconosciuto: $vendor"
             # Prova a caricare entrambi i moduli
             kernel_modules+=("kvm_intel" "kvm_amd")
@@ -124,6 +124,45 @@ verify_kernel_modules() {
     log_success "Verifica moduli kernel completata"
 }
 
+verify_spice_client() {
+    # QEMU -display spice-app delega l'apertura della sessione al gestore URI
+    # desktop: non basta che il backend SPICE sia compilato in QEMU.
+    log_operation "Verifica client SPICE ..."
+
+    if ! check_bin remote-viewer; then
+        log_error "Client SPICE non installato o non disponibile nel PATH."
+        log_error "Installa il pacchetto richiesto: sudo apt install virt-viewer"
+        die
+    fi
+
+    local version major
+    version="$(remote-viewer --version 2>/dev/null)"
+    major="$(sed -nE 's/.*version ([0-9]+)(\\..*)?$/\\1/p' <<< "$version")"
+    if [[ -z "$major" || "$major" -lt 8 ]]; then
+        log_error "Versione remote-viewer non compatibile: ${version:-sconosciuta}"
+        log_error "È richiesta la versione 8.0 o successiva."
+        log_error "Aggiorna il pacchetto virt-viewer."
+        die
+    fi
+
+    if ! command -v gio >/dev/null 2>&1; then
+        log_error "Comando gio non disponibile: impossibile verificare il gestore URI SPICE."
+        log_error "Verifica l'installazione di GLib/GIO (pacchetto libglib2.0-bin)."
+        die
+    fi
+
+    local handler_info
+    handler_info="$(gio mime x-scheme-handler/spice+unix 2>&1)"
+    if ! grep -m1 -q 'remote-viewer.desktop' <<< "$handler_info"; then
+        log_error "Nessun gestore predefinito compatibile per lo schema spice+unix."
+        log_error "Installa/aggiorna virt-viewer e verifica l'associazione desktop di remote-viewer."
+        log_error "Dettaglio: $(head -n1 <<< "$handler_info")"
+        die
+    fi
+
+    log_success "Client SPICE ${version} e gestore URI spice+unix disponibili"
+}
+
 function verify_dependencies() {
     log_operation "Controllo dipendenze principali ..."
 
@@ -141,6 +180,10 @@ function verify_dependencies() {
     fi
 
     check_packages deps
+
+    if [[ "${DISPLAY_SPICEAPP:-false}" == "true" && "${QEMU_WINDOW:-false}" == "true" ]]; then
+        verify_spice_client
+    fi
 
     log_success "Controllo dipendenze principali verificati"
 }
