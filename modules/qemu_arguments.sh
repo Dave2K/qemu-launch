@@ -40,13 +40,22 @@ prepare_qemu_arguments() {
     qemu_arguments_ref+=( -global ICH9-LPC.disable_s3=1 -global ICH9-LPC.disable_s4=1 )
     # seleziono tastiera italiana
     qemu_arguments_ref+=( -k it )
-    # Canale VirtIO-Serial per il clipboard QEMU vdagent (senza server SPICE)
+    # Canale VirtIO-Serial per l'agente guest.
+    # In modalità SPICE usa spicevmc (clipboard + configurazione dinamica del display).
+    # In modalità GTK mantiene il backend QEMU vdagent già supportato.
     if [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]]; then
-        qemu_arguments_ref+=(
-            -device virtio-serial-pci,id=virtio-serial0
-            -chardev qemu-vdagent,id=vdagent,name=vdagent,clipboard=on,mouse=off
-            -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
-        )
+        qemu_arguments_ref+=( -device virtio-serial-pci,id=virtio-serial0 )
+        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+            qemu_arguments_ref+=(
+                -chardev spicevmc,id=vdagent,name=vdagent
+                -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
+            )
+        else
+            qemu_arguments_ref+=(
+                -chardev qemu-vdagent,id=vdagent,name=vdagent,clipboard=on,mouse=off
+                -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
+            )
+        fi
     fi
 
     # abilito servizi di cominucazione QEMU
@@ -74,11 +83,14 @@ prepare_qemu_arguments() {
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
     if [[ "$QEMU_WINDOW" == "true" ]]; then
-        local display_options="gtk,show-cursor=on"
-        [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]] && display_options="gtk,clipboard=on,show-cursor=on"
-        qemu_arguments_ref+=( -display "$display_options" )
+        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+            qemu_arguments_ref+=( -display spice-app )
+        else
+            local display_options="gtk,show-cursor=on"
+            [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]] && display_options="gtk,clipboard=on,show-cursor=on"
+            qemu_arguments_ref+=( -display "$display_options" )
+        fi
     fi
-    # [ "$DISPLAY_SPICEAPP" = "true" ] && qemu_arguments_ref+=( -display spice-app)
     [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
 
     log_success "Preparazione argomenti QEMU completata" 
