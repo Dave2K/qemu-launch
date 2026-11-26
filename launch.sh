@@ -2,47 +2,50 @@
 # File: launch.sh
 # Descrizione: Script principale per avviare la VM. Carica tutti i moduli e gestisce il ciclo di vita.
 
-# set -euo pipefail
-
-# Defaults
-config_file="windows.conf"
-# Opzioni CLI
-while getopts "c:" opt; do
-  case $opt in
-    c) config_file="$OPTARG";;
-    *) echo "Uso: $0 [-c config_file]"; exit 1;;
-  esac
-done
-
-# Verifica se il file di configurazione esiste
-if [[ ! -f "$config_file" ]]; then
-    log_error "File di configurazione $config_file non trovato"
-    die
-fi
-
-# Carica il file di configurazione
-source "$config_file"
-SCRIPT_PATH="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+# Risolvi i percorsi rispetto allo script, non alla directory corrente.
+SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 MODULES_PATH="${SCRIPT_PATH}/modules"
 
-source "${MODULES_PATH}/fallback_config.sh"
-source "${MODULES_PATH}/logging.sh"
+# Logger minimo disponibile anche prima del caricamento della configurazione.
+SCRIPT_LOG_ENABLED=false
+SCRIPT_LOG_LEVEL=error
+SCRIPT_LOG_TO_CONSOLE=true
 
-######################
+source "${MODULES_PATH}/logging.sh"
+source "${MODULES_PATH}/error_handling.sh"
+script_install_error_handling
+trap 'exit 1' USR1
+
+# die() propaga gli errori anche quando viene chiamata da una command substitution.
 die() {
-    # Invia un segnale personalizzato al processo principale
-    kill -s USR1 $$    
-    # Termina il subshell
-    exit 1
+    local status="${1:-1}"
+    [[ "$status" =~ ^[0-9]+$ ]] || status=1
+    kill -s USR1 "$SCRIPT_MAIN_PID" 2>/dev/null || exit "$status"
+    exit "$status"
 }
-# trappa le subshell #
-handle_die_signal() {
-    echo "Ricevuto segnale di terminazione da un subshell" >&2
-    # cleanup_all
+
+# Defaults e opzioni CLI
+config_file="windows.conf"
+while getopts "c:" opt; do
+    case $opt in
+        c) config_file="$OPTARG" ;;
+        *) echo "Uso: $0 [-c config_file]" >&2; exit 2 ;;
+    esac
+done
+
+# Se il percorso relativo non esiste nella directory corrente, prova accanto allo script.
+if [[ "$config_file" != /* && ! -f "$config_file" && -f "${SCRIPT_PATH}/$config_file" ]]; then
+    config_file="${SCRIPT_PATH}/$config_file"
+fi
+
+if [[ ! -f "$config_file" ]]; then
+    log_error "File di configurazione $config_file non trovato"
     exit 1
-}
-trap handle_die_signal USR1
-######################
+fi
+
+source "$config_file"
+source "${MODULES_PATH}/fallback_config.sh"
+
 
 # ====================================================
 # VERIFICA OBBLIGATORIA GRUPPO KVM
@@ -89,6 +92,7 @@ source "${MODULES_PATH}/vm_config.sh"
 source "${MODULES_PATH}/vm_device.sh"
 
 init_logging
+SCRIPT_CLEANUP_READY=true
 
 case "$VM_OS_TYPE" in
     WINDOWS | LINUX | MACOS) ;;
@@ -97,10 +101,6 @@ case "$VM_OS_TYPE" in
       die
       ;;
 esac
-
-trap 'cleanup_all' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
 # Rileva hardware prima di tutto
 detect_host_info
@@ -144,10 +144,18 @@ printf "%s\n" "${qemu_arguments[@]}" > ${SCRIPT_PATH}/qemu_args.txt
 umask 0007
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
-$SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > $QEMU_LOG_STDOUTERR_PATHFILE 2>&1
+if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
+    exit_code=0
+else
+    exit_code=$?
+fi
 
-exit_code=$?
-if [ "$QEMU_DAEMONIZE" = "true" ]; then    
+if [ "$QEMU_DAEMONIZE" = "true" ]; then
+    if (( exit_code != 0 )); then
+        log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
+        [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
+        exit "$exit_code"
+    fi    
     # Attendi che il file PID sia creato e leggilo
     for i in {1..10}; do
         sleep 0.25
@@ -166,14 +174,15 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     log_debug "Watcher cleanup_all in abilitazione..." 
     # Watcher per la terminazione di QEMU
     (
+        trap - EXIT ERR INT TERM USR1
         while ${SUDO_CMD} kill -0 "$QEMU_PID" 2>/dev/null; do
             sleep 0.5
         done
         cleanup_all
     ) &
-    # Rimuove il trap iniziale con cleanup_all
-    trap - EXIT INT TERM  
-    log_info "Trap modificato" 
+    # In modalità daemon la pulizia viene affidata al watcher: il processo
+    # principale non deve terminare la VM appena avviata.
+    SCRIPT_CLEANUP_READY=false
     log_info "Watcher cleanup_all abilitato" 
 
     # if [ "$DISPLAY_SPICEAPP" != "true" ]; then
@@ -200,25 +209,13 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     #     ;;
     # esac
 else
-  # QEMU è terminato in foreground: esegui la pulizia una sola volta
-  # e conserva il suo exit code originale.
-  trap - EXIT INT TERM
-  cleanup_all
+    # La trap EXIT si occupa sempre della pulizia e dell'eventuale pausa.
+    if [[ $exit_code -eq 0 ]]; then
+        log_success "=== VM SPENTA CON SUCCESSO ==="
+    else
+        log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
+        [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
+    fi
 
-  if [[ $exit_code -eq 0 ]]; then
-      log_success "=== VM SPENTA CON SUCCESSO ==="
-  else
-      log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
-      cat "$QEMU_LOG_STDOUTERR_PATHFILE"
-  fi
-
-  # In caso di errore lascia leggere il messaggio e attendi un tasto.
-  # Se QEMU termina correttamente, esci subito e chiudi il terminale.
-  if [[ $exit_code -ne 0 && -t 0 ]]; then
-      echo
-      read -r -n 1 -s -p "Premi un tasto per continuare"
-      echo
-  fi
-
-  exit "$exit_code"
+    exit "$exit_code"
 fi
