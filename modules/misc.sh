@@ -315,7 +315,7 @@ cleanup_all() {
     log_operation "Pulizia finale ..."
 
     if [[ -n "${QEMU_PID_PATHFILE:-}" && -f "$QEMU_PID_PATHFILE" ]]; then
-        local qemu_pid qemu_exe remove_pidfile=true
+        local qemu_pid qemu_exe remove_pidfile=true qemu_still_running=false
         qemu_pid="$($SUDO_CMD cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
 
         if [[ "$qemu_pid" =~ ^[0-9]+$ ]] && $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
@@ -336,6 +336,7 @@ cleanup_all() {
                     # Evita SIGKILL automatici: potrebbero interrompere scritture sul disco VM.
                     log_warn "QEMU è ancora attivo dopo 10 secondi; non forzo SIGKILL e conservo il PID file."
                     remove_pidfile=false
+                    qemu_still_running=true
                 fi
             else
                 log_warn "Il PID $qemu_pid nel file non identifica QEMU: terminazione rifiutata."
@@ -347,9 +348,14 @@ cleanup_all() {
         fi
     fi
 
-    cleanup_hugepages || log_warn "Pulizia HugePages non completata."
-    cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
-    cleanup_swtpm || log_warn "Pulizia TPM non completata."
+    if [[ "$qemu_still_running" == true ]]; then
+        # Non rimuovere risorse ancora utilizzate da una VM che non si è fermata.
+        log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU risulta ancora attivo."
+    else
+        cleanup_hugepages || log_warn "Pulizia HugePages non completata."
+        cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
+        cleanup_swtpm || log_warn "Pulizia TPM non completata."
+    fi
 
     log_success "Pulizia finale completata"
 }
