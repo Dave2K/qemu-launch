@@ -7,7 +7,10 @@ SCRIPT_ENABLE_ERR_TRAP=false
 source "${SCRIPT_PATH}/modules/error_handling.sh"
 script_install_error_handling
 
-source "${SCRIPT_PATH}/tools_utils.sh"
+if ! source "${SCRIPT_PATH}/tools_utils.sh"; then
+    echo "Errore: impossibile caricare tools_utils.sh" >&2
+    exit 1
+fi
 
 config_file="windows.conf"
 while getopts "c:" opt; do
@@ -32,7 +35,10 @@ if ! source "$config_file"; then
 fi
 
 MODULES_PATH="${SCRIPT_PATH}/modules"
-source "${MODULES_PATH}/fallback_config.sh"
+if ! source "${MODULES_PATH}/fallback_config.sh"; then
+    echo "Errore: impossibile caricare fallback_config.sh" >&2
+    exit 1
+fi
 
 # Verifica permessi USB all'avvio
 if ! verify_usb_permissions; then
