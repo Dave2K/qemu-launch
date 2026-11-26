@@ -57,23 +57,27 @@ if ! groups | grep -q '\bkvm\b'; then
     die
 fi
 
-if [ -f "$QEMU_PID_PATHFILE" ]; then
-  pid=$(sudo cat "$QEMU_PID_PATHFILE")
-  if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
-    exe=$(sudo readlink -f "/proc/$pid/exe" 2>/dev/null)
-    log_warn "⚠️  QEMU sembra già in esecuzione per questa sessione:"
-    log_warn "    → PID: $pid"
-    log_warn "    → Binario: $exe"
-    log_warn "    → PID file: $QEMU_PID_PATHFILE"
-    log_warn
-    log_warn "Suggerimento: se la VM è bloccata o zombie, rimuovi il PID file:"
-    log_warn "    sudo rm \"$QEMU_PID_PATHFILE\""
-    die
-  else
-    log_warn "🟡 Attenzione: PID file presente ma il processo non è attivo (PID $pid)"
-    log_warn "Pulisco il file $QEMU_PID_PATHFILE..."
+if [[ -f "$QEMU_PID_PATHFILE" ]]; then
+    pid="$(sudo cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
+    exe=""
+
+    if [[ "$pid" =~ ^[0-9]+$ && -d "/proc/$pid" ]]; then
+        exe="$(sudo readlink -f "/proc/$pid/exe" 2>/dev/null)" || exe=""
+    fi
+
+    if [[ "$exe" == *qemu-system-* ]]; then
+        log_warn "⚠️  QEMU sembra già in esecuzione per questa sessione:"
+        log_warn "    → PID: $pid"
+        log_warn "    → Binario: $exe"
+        log_warn "    → PID file: $QEMU_PID_PATHFILE"
+        log_warn
+        log_warn "Suggerimento: se la VM è bloccata, prima verifica il processo e poi rimuovi il PID file:"
+        log_warn "    sudo rm \"$QEMU_PID_PATHFILE\""
+        die
+    fi
+
+    log_warn "PID file obsoleto o non associato a QEMU: rimuovo $QEMU_PID_PATHFILE"
     sudo rm -f "$QEMU_PID_PATHFILE"
-  fi
 fi
 
 source "${MODULES_PATH}/hugepages.sh"
