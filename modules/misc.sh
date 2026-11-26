@@ -190,8 +190,9 @@ fix_permissions() {
                 local dev_path="/dev/bus/usb/$bus/$device"
                 
                 if [[ -e "$dev_path" ]]; then
-                    local current_perm=$(stat -c "%a" "$dev_path" 2>/dev/null)
-                    local current_owner=$(stat -c "%U:%G" "$dev_path" 2>/dev/null)
+                    local current_perm current_owner
+                    current_perm="$(stat -c "%a" "$dev_path" 2>/dev/null)" || current_perm=""
+                    current_owner="$(stat -c "%U:%G" "$dev_path" 2>/dev/null)" || current_owner=""
                     
                     if [[ "$current_perm" != "660" || "$current_owner" != "root:kvm" ]]; then
                         echo
@@ -224,11 +225,12 @@ fix_permissions() {
         
         # 2. Gestione dispositivi a blocchi (/dev/*)
         elif [[ -n "$device_file" && $device_file == /dev/* ]]; then
-            local real_path=$(realpath "$device_file" 2>/dev/null)
-            
+            local real_path current_perm current_owner
+            real_path="$(realpath "$device_file" 2>/dev/null)" || real_path=""
+
             if [[ -b "$real_path" ]]; then
-                local current_perm=$(stat -c "%a" "$real_path" 2>/dev/null)
-                local current_owner=$(stat -c "%U:%G" "$real_path" 2>/dev/null)
+                current_perm="$(stat -c "%a" "$real_path" 2>/dev/null)" || current_perm=""
+                current_owner="$(stat -c "%U:%G" "$real_path" 2>/dev/null)" || current_owner=""
                 
                 # Determina il gruppo corretto in base al tipo di dispositivo
                 local target_group="disk"
