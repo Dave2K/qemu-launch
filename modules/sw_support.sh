@@ -137,9 +137,14 @@ verify_spice_client() {
 
     local version major
     version="$(remote-viewer --version 2>/dev/null)"
-    major="${version##*version }"
-    major="${major%%.*}"
-    if [[ -z "$major" || "$major" -lt 8 ]]; then
+    # Le versioni localizzate possono riportare "versione 11.0" anziché
+    # "version 11.0": estrai il numero senza dipendere dalla lingua.
+    if [[ "$version" =~ ([0-9]+)(\\.[0-9]+)? ]]; then
+        major="${BASH_REMATCH[1]}"
+    else
+        major=""
+    fi
+    if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 8 )); then
         log_error "Versione remote-viewer non compatibile: ${version:-sconosciuta}"
         log_error "È richiesta la versione 8.0 o successiva."
         log_error "Aggiorna il pacchetto virt-viewer."
