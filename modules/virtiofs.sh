@@ -65,6 +65,8 @@ setup_virtiofsd() {
         --socket-path="$VIRTIOFSD_SOCKET_PATHFILE"
         --cache=auto
         --sandbox=none
+        # Workaround temporaneo: registra e non blocca le syscall non previste dal filtro seccomp.
+        --seccomp=log
         --allow-direct-io
         --writeback
         --log-level="$VIRTIOFSD_LOG_LEVEL"
