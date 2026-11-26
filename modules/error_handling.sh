@@ -16,6 +16,8 @@ script_handle_unexpected_error() {
     # Gli errori nelle command substitution devono raggiungere la shell principale:
     # altrimenti un'assegnazione potrebbe nasconderli.
     if (( BASH_SUBSHELL > 0 )); then
+        printf '\nERRORE: comando non riuscito (codice %s, riga %s):\n  %s\n' \
+            "$status" "$failed_line" "$failed_command" >&2
         kill -s USR1 "$SCRIPT_MAIN_PID" 2>/dev/null || true
         exit "$status"
     fi
