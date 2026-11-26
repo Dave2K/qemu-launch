@@ -98,9 +98,9 @@ case "$VM_OS_TYPE" in
       ;;
 esac
 
-trap 'cleanup_all; exit $?' EXIT
-trap 'cleanup_all; exit 130' INT
-trap 'cleanup_all; exit 143' TERM
+trap 'cleanup_all' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Rileva hardware prima di tutto
 detect_host_info
@@ -200,11 +200,24 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     #     ;;
     # esac
 else
+  # QEMU è terminato in foreground: esegui la pulizia una sola volta
+  # e conserva il suo exit code originale.
+  trap - EXIT INT TERM
+  cleanup_all
+
   if [[ $exit_code -eq 0 ]]; then
       log_success "=== VM SPENTA CON SUCCESSO ==="
   else
       log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
-      cat $QEMU_LOG_STDOUTERR_PATHFILE
+      cat "$QEMU_LOG_STDOUTERR_PATHFILE"
   fi
-  exit $exit_code
+
+  # Mantieni aperto il terminale solo fino alla conferma dell'utente.
+  if [[ -t 0 ]]; then
+      echo
+      read -r -n 1 -s -p "Premi un tasto per chiudere questa finestra..."
+      echo
+  fi
+
+  exit "$exit_code"
 fi
