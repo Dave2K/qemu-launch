@@ -212,10 +212,11 @@ else
       cat "$QEMU_LOG_STDOUTERR_PATHFILE"
   fi
 
-  # Mantieni aperto il terminale solo fino alla conferma dell'utente.
-  if [[ -t 0 ]]; then
+  # In caso di errore lascia leggere il messaggio e attendi un tasto.
+  # Se QEMU termina correttamente, esci subito e chiudi il terminale.
+  if [[ $exit_code -ne 0 && -t 0 ]]; then
       echo
-      read -r -n 1 -s -p "Premi un tasto per chiudere questa finestra..."
+      read -r -n 1 -s -p "Premi un tasto per continuare"
       echo
   fi
 
