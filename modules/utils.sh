@@ -45,24 +45,6 @@ fix_kvm_perms() {
     log_success "Riparazione automatica completata"
 }
 
-# converte una stringa con G B K in kb
-convert_to_kb() {
-    local val="${1}"
-    local num unit
-    num=$(echo "$val" | grep -Eo '^[0-9]+')
-    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
-    
-    case "$unit" in
-        k) echo "$num" ;;
-        m) echo $((num * 1024)) ;;
-        g) echo $((num * 1024 * 1024)) ;;
-        *) 
-            log_error "convert_to_kb fallita! Unità sconosciuta: $unit valori accettati: K M G"
-            die
-            ;;
-    esac
-}
-
 # converte da kb a mb
 kb_to_mb() {
     local kb="$1"
@@ -95,28 +77,3 @@ device_file_writable() {
     [[ -w "$file" ]] && return 0 || return 1
 }
 
-# Pulizia finale
-cleanup_all() {
-    log_operation "Pulizia finale ..."
-    
-    # Termina eventuali processi QEMU rimasti
-    if [ -f "$QEMU_PID_PATHFILE" ]; then
-        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
-        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
-            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
-            $SUDO_CMD kill $qemu_pid
-            sleep 1
-        fi
-        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
-        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
-    fi
-    
-    cleanup_hugepages # tenere questo ordine
-    cleanup_virtiofsd
-    cleanup_swtpm
-    
-    echo "cat /proc/sys/vm/nr_hugepages"
-    cat /proc/sys/vm/nr_hugepages
-    
-    log_success "Pulizia finale completata"
-}
