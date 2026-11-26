@@ -25,7 +25,7 @@ die() {
 }
 
 # Defaults e opzioni CLI
-config_file="windows.conf"
+config_file="windows-qemu-ubuntu.conf"
 while getopts "c:" opt; do
     case $opt in
         c) config_file="$OPTARG" ;;
