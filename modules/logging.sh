@@ -1,10 +1,12 @@
 # File: modules/logging.sh
 # Descrizione: Sistema di logging avanzato (file + console).
 
+SCRIPT_LOG_FDS_OPEN=false
+
 init_logging() {
     if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
         exec 3>&1 4>&2
-        trap 'cleanup_logging' EXIT
+        SCRIPT_LOG_FDS_OPEN=true
 
         mkdir -p "$(dirname "$SCRIPT_LOG_PATHFILE")"
         : > "$SCRIPT_LOG_PATHFILE" 2>/dev/null || true
@@ -12,9 +14,10 @@ init_logging() {
 }
 
 cleanup_logging() {
-    if [[ "$SCRIPT_LOG_ENABLED" == true ]]; then
+    if [[ "${SCRIPT_LOG_FDS_OPEN:-false}" == true ]]; then
         exec 1>&3 2>&4
         exec 3>&- 4>&-
+        SCRIPT_LOG_FDS_OPEN=false
     fi
 }
 
