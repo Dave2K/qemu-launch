@@ -58,6 +58,6 @@ script_install_error_handling() {
 
     if [[ "${SCRIPT_ENABLE_ERR_TRAP:-true}" == true ]]; then
         set -E
-        trap 'script_handle_unexpected_error "$?" "$BASH_COMMAND" "${BASH_LINENO[0]:-$LINENO}"' ERR
+        trap 'script_handle_unexpected_error "$?" "$BASH_COMMAND" "$LINENO"' ERR
     fi
 }
