@@ -308,45 +308,65 @@ device_file_writable() {
     [[ -w "$file" ]] && return 0 || return 1
 }
 
-# Pulizia finale
+# Pulizia finale: best effort e con verifica del PID prima di terminare QEMU.
 cleanup_all() {
     log_operation "Pulizia finale ..."
-    
-    # Termina eventuali processi QEMU rimasti
-    if [ -f "$QEMU_PID_PATHFILE" ]; then
-        local qemu_pid=$($SUDO_CMD cat "$QEMU_PID_PATHFILE")
-        if $SUDO_CMD kill -0 $qemu_pid 2>/dev/null; then
-            log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
-            $SUDO_CMD kill $qemu_pid
-            sleep 1
+
+    if [[ -n "${QEMU_PID_PATHFILE:-}" && -f "$QEMU_PID_PATHFILE" ]]; then
+        local qemu_pid qemu_exe
+        qemu_pid="$($SUDO_CMD cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
+
+        if [[ "$qemu_pid" =~ ^[0-9]+$ ]] && $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+            qemu_exe="$($SUDO_CMD readlink -f "/proc/$qemu_pid/exe" 2>/dev/null)" || qemu_exe=""
+
+            if [[ "$qemu_exe" == *qemu-system-* ]]; then
+                log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
+                $SUDO_CMD kill -TERM "$qemu_pid" 2>/dev/null || true
+
+                for _ in {1..10}; do
+                    $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null || break
+                    sleep 0.2
+                done
+
+                if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+                    log_warn "QEMU non ha terminato entro 2 secondi: invio SIGKILL (PID: $qemu_pid)"
+                    $SUDO_CMD kill -KILL "$qemu_pid" 2>/dev/null || log_error "Impossibile terminare QEMU (PID: $qemu_pid)"
+                fi
+            else
+                log_warn "Il PID $qemu_pid nel file non identifica QEMU: terminazione rifiutata."
+            fi
         fi
-        log_debug "Rimozione file QEMU PID: QEMU_PID_PATHFILE"
-        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE"
+
+        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE" 2>/dev/null || log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
     fi
-    
-    cleanup_hugepages # tenere questo ordine
-    cleanup_virtiofsd
-    cleanup_swtpm
-    
-    echo "cat /proc/sys/vm/nr_hugepages"
-    cat /proc/sys/vm/nr_hugepages
-    
+
+    cleanup_hugepages || log_warn "Pulizia HugePages non completata."
+    cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
+    cleanup_swtpm || log_warn "Pulizia TPM non completata."
+
     log_success "Pulizia finale completata"
 }
 
-# converte una stringa con G B K in kb
+# Converte una quantità con suffisso K, M o G in kB.
+
 convert_to_kb() {
-    local val="${1}"
+    local val="${1:-}"
     local num unit
-    num=$(echo "$val" | grep -Eo '^[0-9]+')
-    unit=$(echo "$val" | grep -Eo '[kKmMgG]$' | tr '[:upper:]' '[:lower:]')
-    
+
+    if [[ "$val" =~ ^([0-9]+)[[:space:]]*([kKmMgG])$ ]]; then
+        num=$((10#${BASH_REMATCH[1]}))
+        unit="${BASH_REMATCH[2],,}"
+    else
+        log_error "convert_to_kb fallita! Valore non valido: '$val'. Unità accettate: K, M, G."
+        die
+    fi
+
     case "$unit" in
         k) echo "$num" ;;
         m) echo $((num * 1024)) ;;
         g) echo $((num * 1024 * 1024)) ;;
-        *) 
-            log_error "convert_to_kb fallita! Unità sconosciuta: $unit valori accettati: K M G"
+        *)
+            log_error "convert_to_kb fallita! Unità sconosciuta: $unit. Valori accettati: K M G."
             die
             ;;
     esac
