@@ -136,7 +136,10 @@ verify_spice_client() {
     fi
 
     local version major
-    version="$(remote-viewer --version 2>/dev/null)"
+    if ! version="$(remote-viewer --version 2>/dev/null)"; then
+        log_error "Impossibile ottenere la versione di remote-viewer."
+        die
+    fi
     # Le versioni localizzate possono riportare "versione 11.0" anziché
     # "version 11.0": estrai il numero senza dipendere dalla lingua.
     if [[ "$version" =~ ([0-9]+)(\\.[0-9]+)? ]]; then
@@ -158,7 +161,11 @@ verify_spice_client() {
     fi
 
     local handler_info
-    handler_info="$(gio mime x-scheme-handler/spice+unix 2>&1)"
+    if ! handler_info="$(gio mime x-scheme-handler/spice+unix 2>&1)"; then
+        log_error "Impossibile verificare il gestore URI SPICE."
+        log_error "Dettaglio: $(head -n1 <<< "$handler_info")"
+        die
+    fi
     if ! grep -m1 -q 'remote-viewer.desktop' <<< "$handler_info"; then
         log_error "Nessun gestore predefinito compatibile per lo schema spice+unix."
         log_error "Installa/aggiorna virt-viewer e verifica l'associazione desktop di remote-viewer."
