@@ -10,7 +10,16 @@ build_qemu_graphic_args() {
                 -vga vmware
             )
             ;;
-        WINDOWS | LINUX)
+        WINDOWS)
+            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+                # 64 MiB di framebuffer QXL consentono risoluzioni oltre 2560x1600.
+                # ram_size_mb deve essere almeno il doppio di vgamem_mb.
+                args_ref+=( -device qxl-vga,vgamem_mb=64,ram_size_mb=128 )
+            else
+                args_ref+=( -vga std )
+            fi
+            ;;
+        LINUX)
             if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
                 # QXL + SPICE permettono all'agente guest di richiedere risoluzioni dinamiche.
                 args_ref+=( -vga qxl )
