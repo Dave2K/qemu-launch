@@ -2,19 +2,36 @@
 # File: tools.sh
 # Tool interattivo QEMU - solo menu e logica contestuale
 
-source "./tools_utils.sh"
+SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_ENABLE_ERR_TRAP=false
+source "${SCRIPT_PATH}/modules/error_handling.sh"
+script_install_error_handling
+
+source "${SCRIPT_PATH}/tools_utils.sh"
 
 config_file="windows.conf"
-
 while getopts "c:" opt; do
-  case $opt in
-    c) config_file="$OPTARG";;
-    *) echo "Uso: $0 [-c config_file]"; exit 1;;
-  esac
+    case $opt in
+        c) config_file="$OPTARG" ;;
+        *) echo "Uso: $0 [-c config_file]" >&2; exit 2 ;;
+    esac
 done
 
-source "$config_file"
-MODULES_PATH="./modules"
+if [[ "$config_file" != /* && ! -f "$config_file" && -f "${SCRIPT_PATH}/$config_file" ]]; then
+    config_file="${SCRIPT_PATH}/$config_file"
+fi
+
+if [[ ! -f "$config_file" ]]; then
+    echo "Errore: file di configurazione non trovato: $config_file" >&2
+    exit 1
+fi
+
+if ! source "$config_file"; then
+    echo "Errore durante il caricamento della configurazione: $config_file" >&2
+    exit 1
+fi
+
+MODULES_PATH="${SCRIPT_PATH}/modules"
 source "${MODULES_PATH}/fallback_config.sh"
 
 # Verifica permessi USB all'avvio
