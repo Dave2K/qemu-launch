@@ -142,7 +142,7 @@ verify_spice_client() {
     fi
     # Le versioni localizzate possono riportare "versione 11.0" anziché
     # "version 11.0": estrai il numero senza dipendere dalla lingua.
-    if [[ "$version" =~ ([0-9]+)(\\.[0-9]+)? ]]; then
+    if [[ "$version" =~ ([0-9]+)(\.[0-9]+)? ]]; then
         major="${BASH_REMATCH[1]}"
     else
         major=""
