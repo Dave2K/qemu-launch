@@ -313,31 +313,36 @@ cleanup_all() {
     log_operation "Pulizia finale ..."
 
     if [[ -n "${QEMU_PID_PATHFILE:-}" && -f "$QEMU_PID_PATHFILE" ]]; then
-        local qemu_pid qemu_exe
+        local qemu_pid qemu_exe remove_pidfile=true
         qemu_pid="$($SUDO_CMD cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
 
         if [[ "$qemu_pid" =~ ^[0-9]+$ ]] && $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
             qemu_exe="$($SUDO_CMD readlink -f "/proc/$qemu_pid/exe" 2>/dev/null)" || qemu_exe=""
 
             if [[ "$qemu_exe" == *qemu-system-* ]]; then
-                log_debug "Terminazione processo QEMU (PID: $qemu_pid)"
-                $SUDO_CMD kill -TERM "$qemu_pid" 2>/dev/null || true
-
-                for _ in {1..10}; do
-                    $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null || break
-                    sleep 0.2
-                done
+                log_debug "Invio SIGTERM a QEMU (PID: $qemu_pid)"
+                if $SUDO_CMD kill -TERM "$qemu_pid" 2>/dev/null; then
+                    for _ in {1..50}; do
+                        $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null || break
+                        sleep 0.2
+                    done
+                else
+                    log_warn "Impossibile inviare SIGTERM a QEMU (PID: $qemu_pid)"
+                fi
 
                 if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
-                    log_warn "QEMU non ha terminato entro 2 secondi: invio SIGKILL (PID: $qemu_pid)"
-                    $SUDO_CMD kill -KILL "$qemu_pid" 2>/dev/null || log_error "Impossibile terminare QEMU (PID: $qemu_pid)"
+                    # Evita SIGKILL automatici: potrebbero interrompere scritture sul disco VM.
+                    log_warn "QEMU è ancora attivo dopo 10 secondi; non forzo SIGKILL e conservo il PID file."
+                    remove_pidfile=false
                 fi
             else
                 log_warn "Il PID $qemu_pid nel file non identifica QEMU: terminazione rifiutata."
             fi
         fi
 
-        $SUDO_CMD rm -f "$QEMU_PID_PATHFILE" 2>/dev/null || log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+        if [[ "$remove_pidfile" == true ]]; then
+            $SUDO_CMD rm -f "$QEMU_PID_PATHFILE" 2>/dev/null || log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+        fi
     fi
 
     cleanup_hugepages || log_warn "Pulizia HugePages non completata."
