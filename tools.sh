@@ -2,6 +2,7 @@
 # File: tools.sh
 # Tool interattivo QEMU - solo menu e logica contestuale
 
+
 SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 SCRIPT_ENABLE_ERR_TRAP=false
 source "${SCRIPT_PATH}/modules/error_handling.sh"
@@ -62,6 +63,7 @@ main_menu() {
     echo " [2] Spegni la VM (shutdown guest)"
     echo " [3] Chiudi QEMU (termina processo)"
     echo " [4] Info QEMU"
+    echo " [5] Riprendi la finestra QEMU"
     echo " [q] Esci"
     echo "================================="
     read -rsn1 key
@@ -70,6 +72,7 @@ main_menu() {
       2) guest_shutdown ;;
       3) terminate_qemu ;;
       4) info_qemu_menu ;;
+      5) riprendi_finestra_qemu ;;
       q) exit 0 ;;
     esac
   done
@@ -451,4 +454,28 @@ info_qemu_menu() {
   done
 }
 
+riprendi_finestra_qemu() {
+  local spice_socket="/run/user/1000/qemu/VM-Windows/spice.sock"
+
+  if ! command -v remote-viewer >/dev/null 2>&1; then
+    echo "Errore: remote-viewer non è installato o non è disponibile nel PATH." >&2
+    read -rsn1 -p "Premi un tasto per continuare..."
+    echo
+    return 1
+  fi
+
+  if [[ ! -S "$spice_socket" ]]; then
+    echo "Errore: socket SPICE non trovato: $spice_socket" >&2
+    echo "Controlla che la VM Windows sia ancora in esecuzione e che il socket sia corretto." >&2
+    read -rsn1 -p "Premi un tasto per continuare..."
+    echo
+    return 1
+  fi
+
+  remote-viewer "spice+unix://$spice_socket" >/dev/null 2>&1 &
+  echo "Finestra QEMU riaperta tramite SPICE (remote-viewer PID $!)."
+  return 0
+}
+
+  
 main_menu
