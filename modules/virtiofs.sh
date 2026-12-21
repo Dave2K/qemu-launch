@@ -57,7 +57,8 @@ setup_virtiofsd() {
     log_debug "Avvio virtiofsd in corso ..."
 
     sudo mkdir -p "$VIRTIOFS_HOST_PATH"
-    sudo chown -R "$(whoami)" "$VIRTIOFS_HOST_PATH"
+    # Corregge solo la directory condivisa: mai modificare ricorsivamente i file interni.
+    sudo chown "$(whoami):$(id -gn)" "$VIRTIOFS_HOST_PATH"
     sudo chmod 770 "$VIRTIOFS_HOST_PATH"
 
     local virtiofsd_args=(
@@ -117,4 +118,3 @@ build_qemu_share_args() {
         )
     fi
 }
-
