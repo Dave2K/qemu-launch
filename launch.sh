@@ -96,6 +96,26 @@ source "${MODULES_PATH}/vm_config.sh"
 source "${MODULES_PATH}/vm_device.sh"
 
 init_logging
+
+# Misura in millisecondi la durata di ogni fase principale dell'avvio.
+STARTUP_TIMER_START_NS=$(date +%s%N)
+run_timed_step() {
+    local label="$1"
+    shift
+    local start_ns end_ns elapsed_ms status
+    start_ns=$(date +%s%N)
+    log_operation "Avvio: $label"
+    if "$@"; then
+        status=0
+    else
+        status=$?
+    fi
+    end_ns=$(date +%s%N)
+    elapsed_ms=$(((end_ns - start_ns) / 1000000))
+    log_info "Durata [$label]: ${elapsed_ms} ms"
+    return "$status"
+}
+
 SCRIPT_CLEANUP_READY=true
 
 case "$VM_OS_TYPE" in
@@ -107,40 +127,40 @@ case "$VM_OS_TYPE" in
 esac
 
 # Rileva hardware prima di tutto
-detect_host_info
+run_timed_step "Rilevamento hardware host" detect_host_info || die
 # show_host_info
 
-build_vmconfig
-build_vmdevices
+run_timed_step "Configurazione VM" build_vmconfig || die
+run_timed_step "Configurazione dispositivi VM" build_vmdevices || die
 
 # Verifica dipendenze e permessi
-verify_sudo_privileges
-verify_dependencies
-verify_kernel_modules
+run_timed_step "Verifica privilegi sudo" verify_sudo_privileges || die
+run_timed_step "Verifica dipendenze" verify_dependencies || die
+run_timed_step "Verifica moduli kernel" verify_kernel_modules || die
 
 # Verifica ambiente
-check_environment
+run_timed_step "Verifica ambiente" check_environment || die
 
 # Verifica se il file di log esiste e lo rimuove   
-cleanup_all
+run_timed_step "Pulizia precedente" cleanup_all || die
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
-setup_hugepages 
+run_timed_step "Preparazione HugePages" setup_hugepages || die
 
 qemu_arguments=()
-prepare_qemu_arguments qemu_arguments
+run_timed_step "Preparazione argomenti QEMU" prepare_qemu_arguments qemu_arguments || die
 
-setup_virtiofsd
-setup_swtpm
+run_timed_step "Inizializzazione VirtIOFS" setup_virtiofsd || die
+run_timed_step "Inizializzazione TPM" setup_swtpm || die
 
 # FIX PERMESSI DISPOSITIVI (USB, ecc.)
-fix_permissions
+run_timed_step "Permessi dispositivi" fix_permissions || die
 
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
 log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
 
-show_vm_info
+run_timed_step "Riepilogo VM" show_vm_info || die
 
 printf "%s\n" "${qemu_arguments[@]}" > "${SCRIPT_PATH}/qemu_args.txt"
 
@@ -148,11 +168,18 @@ printf "%s\n" "${qemu_arguments[@]}" > "${SCRIPT_PATH}/qemu_args.txt"
 umask 0007
 
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
+QEMU_START_NS=$(date +%s%N)
 if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
     exit_code=0
 else
     exit_code=$?
 fi
+QEMU_END_NS=$(date +%s%N)
+QEMU_ELAPSED_MS=$(((QEMU_END_NS - QEMU_START_NS) / 1000000))
+STARTUP_END_NS=$(date +%s%N)
+STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
+log_info "Durata avvio processo QEMU: ${QEMU_ELAPSED_MS} ms"
+log_info "Durata totale preparazione + avvio: ${STARTUP_TOTAL_MS} ms"
 
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
