@@ -172,10 +172,18 @@ STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
 log_info "Durata totale preparazione VM (prima di QEMU): ${STARTUP_TOTAL_MS} ms"
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 QEMU_START_NS=$(date +%s%N)
-if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
-    exit_code=0
+if [[ "$QEMU_LOG_ENABLED" == "true" ]]; then
+    if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
+        exit_code=0
+    else
+        exit_code=$?
+    fi
 else
-    exit_code=$?
+    if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > /dev/null 2>&1; then
+        exit_code=0
+    else
+        exit_code=$?
+    fi
 fi
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
