@@ -74,7 +74,7 @@ setup_virtiofsd() {
         --thread-pool-size="$(nproc)"
     )
 
-    "$VIRTIOFSD_BIN_PATHFILE" "${virtiofsd_args[@]}" > "$VIRTIOFSD_LOG_PATHFILE" 2>&1 &
+    "$VIRTIOFSD_BIN_PATHFILE" "${virtiofsd_args[@]}" > /dev/null 2>&1 &
     VIRTIOFSD_PID=$!
 
     # Verifica che il processo sia partito
