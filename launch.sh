@@ -167,6 +167,9 @@ printf "%s\n" "${qemu_arguments[@]}" > "${SCRIPT_PATH}/qemu_args.txt"
 # Imposta umask per creare socket con permessi corretti
 umask 0007
 
+STARTUP_END_NS=$(date +%s%N)
+STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
+log_info "Durata totale preparazione VM (prima di QEMU): ${STARTUP_TOTAL_MS} ms"
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 QEMU_START_NS=$(date +%s%N)
 if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
@@ -174,13 +177,6 @@ if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_
 else
     exit_code=$?
 fi
-QEMU_END_NS=$(date +%s%N)
-QEMU_ELAPSED_MS=$(((QEMU_END_NS - QEMU_START_NS) / 1000000))
-STARTUP_END_NS=$(date +%s%N)
-STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
-log_info "Durata avvio processo QEMU: ${QEMU_ELAPSED_MS} ms"
-log_info "Durata totale preparazione + avvio: ${STARTUP_TOTAL_MS} ms"
-
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
