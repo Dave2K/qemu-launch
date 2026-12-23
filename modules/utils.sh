@@ -24,7 +24,7 @@ fix_kvm_perms() {
     # 4. Inform user about group membership
     if ! groups | grep -q '\bkvm\b'; then
         log_warn "⚠️  ATTENZIONE: L'utente $USER non è nel gruppo kvm"
-        log_warn "Per rendere effettiva la regola USB, esegui:"
+        log_warn "Per utilizzare il passthrough USB, aggiungi l’utente al gruppo kvm:"
         log_warn "  sudo usermod -aG kvm $USER"
         log_warn "e poi esegui il logout e login."
     fi
