@@ -54,25 +54,51 @@ setup_swtpm() {
 }
 
 cleanup_swtpm() {
-    [ "$SWTPM_ENABLED" != "true" ] && return
-    
+    [ "$SWTPM_ENABLED" != "true" ] && return 0
+
     log_operation "Pulizia TPM ..."
-    
-    if ${SUDO_CMD} test -e "$SWTPM_PID_PATHFILE"; then
-        log_debug "Terminazione processo: $(${SUDO_CMD} cat "$SWTPM_PID_PATHFILE")"
-        ${SUDO_CMD} kill -TERM "$(${SUDO_CMD} cat "$SWTPM_PID_PATHFILE")" 2>/dev/null || true
-        log_debug "Rimozione file PID: $SWTPM_PID_PATHFILE ... "
-        ${SUDO_CMD} rm "$SWTPM_PID_PATHFILE"
+
+    local swtpm_pid="" swtpm_exe="" process_stopped=true
+    if ${SUDO_CMD} test -f "$SWTPM_PID_PATHFILE"; then
+        swtpm_pid="$("${SUDO_CMD}" cat "$SWTPM_PID_PATHFILE" 2>/dev/null)" || swtpm_pid=""
+
+        if [[ ! "$swtpm_pid" =~ ^[0-9]+$ ]]; then
+            log_error "PID file swtpm non valido; lascio invariati PID e socket."
+            return 1
+        fi
+
+        if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
+            swtpm_exe="$("${SUDO_CMD}" readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || swtpm_exe=""
+            if [[ "${swtpm_exe##*/}" != "swtpm" ]]; then
+                log_error "Il PID $swtpm_pid non identifica swtpm ($swtpm_exe); terminazione rifiutata."
+                return 1
+            fi
+
+            log_debug "Invio SIGTERM a swtpm (PID: $swtpm_pid)"
+            ${SUDO_CMD} kill -TERM "$swtpm_pid" 2>/dev/null || {
+                log_error "Impossibile terminare swtpm (PID: $swtpm_pid)."
+                return 1
+            }
+
+            for _ in {1..50}; do
+                ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null || break
+                sleep 0.1
+            done
+            if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
+                log_error "swtpm è ancora attivo dopo 5 secondi; conservo PID e socket."
+                process_stopped=false
+            fi
+        fi
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
-    fi    
-    if ${SUDO_CMD} test -e "$SWTPM_SOCKET_PATHFILE"; then
-        log_debug "Rimozione file SOCKET: $SWTPM_SOCKET_PATHFILE ... "
-        ${SUDO_CMD} rm "$SWTPM_SOCKET_PATHFILE" 2>/dev/null
-    else
-        log_debug "File SOCKET non trovato: $SWTPM_SOCKET_PATHFILE"
-    fi 
-       
+    fi
+
+    if [[ "$process_stopped" != true ]]; then
+        return 1
+    fi
+
+    ${SUDO_CMD} rm -f "$SWTPM_PID_PATHFILE" || return 1
+    ${SUDO_CMD} rm -f "$SWTPM_SOCKET_PATHFILE" || return 1
     log_success "Pulizia TPM completata"
 }
 
