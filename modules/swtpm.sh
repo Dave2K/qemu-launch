@@ -91,6 +91,10 @@ cleanup_swtpm() {
         fi
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
+        if ${SUDO_CMD} test -S "$SWTPM_SOCKET_PATHFILE"; then
+            log_error "Socket swtpm presente senza PID file: non lo rimuovo per evitare di interrompere un servizio non identificato."
+            return 1
+        fi
     fi
 
     if [[ "$process_stopped" != true ]]; then
