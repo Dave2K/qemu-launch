@@ -41,6 +41,12 @@ VIRTIOFS_ENABLED="${VIRTIOFS_ENABLED:=false}"
 VIRTIOFS_HOST_PATH="${VIRTIOFS_HOST_PATH:=${WORKSPACE_PATH}}"
 VIRTIOFS_GUEST_TAG="${VIRTIOFS_GUEST_TAG:=Shared_Folder}"
 
+# Argomenti QEMU aggiuntivi, forniti come array Bash nel file .conf.
+# Esempio: VM_PARAMS_EXTRA=( -device qxl )
+if ! declare -p VM_PARAMS_EXTRA &>/dev/null; then
+    declare -ga VM_PARAMS_EXTRA=()
+fi
+
 # =============== SEZIONE DEVICE ===============
 # XHCI_QEMU_USB_ID="xhci_qemu"
 # XHCI_NEC_USB_ID="xhci_nec"
