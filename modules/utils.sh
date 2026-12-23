@@ -19,22 +19,9 @@ fix_kvm_perms() {
     sudo chown -R $USER:$USER "$WORKSPACE_PATH" 2>/dev/null && log_debug "Permessi workspace corretti"
     chmod 755 "$WORKSPACE_PATH" 2>/dev/null
     
-    # 4. USB devices: temporary fix
-    if [[ -d /dev/bus/usb ]]; then
-        sudo chmod 0666 /dev/bus/usb/*/* 2>/dev/null && log_debug "Permessi USB temporanei impostati"
-    fi
-    
-    # 5. USB permanent fix
-    local udev_rules_dir="/etc/udev/rules.d"
-    local udev_rule_file="${udev_rules_dir}/99-usb.rules"
-    if [[ ! -f "$udev_rule_file" ]]; then
-        echo 'SUBSYSTEM=="usb", MODE="0660", GROUP="kvm"' | sudo tee "$udev_rule_file" >/dev/null
-        sudo udevadm control --reload-rules
-        sudo udevadm trigger
-        log_debug "Regola udev per USB creata e applicata"
-    fi
-    
-    # 6. Inform user about group membership
+    # Non modificare in blocco i permessi di tutti i dispositivi USB:
+    # le autorizzazioni vanno configurate con regole udev specifiche.
+    # 4. Inform user about group membership
     if ! groups | grep -q '\bkvm\b'; then
         log_warn "⚠️  ATTENZIONE: L'utente $USER non è nel gruppo kvm"
         log_warn "Per rendere effettiva la regola USB, esegui:"
