@@ -83,7 +83,10 @@ qemu_virtioblk_attach_device() {
     local iothread_option=""
     if [[ -n "$index_iothread" ]]; then
         local iothread_id=$(get_device_id "$index_iothread")
-        a_ref+=("-object" "iothread,id=$iothread_id")
+        if [[ -z "${QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED[$iothread_id]:-}" ]]; then
+            a_ref+=("-object" "iothread,id=$iothread_id")
+            QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED["$iothread_id"]=1
+        fi
         iothread_option=",iothread=$iothread_id"
         log_debug "VirtIO: IOThread creato con id=$iothread_id"
     fi
