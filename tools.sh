@@ -303,21 +303,32 @@ terminate_qemu() {
   fi
 
   echo "Terminazione processo QEMU PID $qemu_pid..."
-  $SUDO_CMD kill -SIGTERM "$qemu_pid"
+  if ! $SUDO_CMD kill -SIGTERM "$qemu_pid"; then
+    echo "Impossibile inviare SIGTERM al processo QEMU $qemu_pid"
+    return 1
+  fi
   
-  # Attesa effettiva della terminazione
+  # Attesa effettiva della terminazione (verifica con gli stessi privilegi).
   echo -n "Attesa terminazione processo"
   local timeout=15
-  while kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+  while $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
     sleep 1
     echo -n "."
     ((timeout--))
   done
   echo
   
-  if kill -0 "$qemu_pid" 2>/dev/null; then
+  if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
     echo "Forzatura terminazione con SIGKILL"
-    $SUDO_CMD kill -SIGKILL "$qemu_pid"
+    if ! $SUDO_CMD kill -SIGKILL "$qemu_pid"; then
+      echo "Errore: impossibile inviare SIGKILL a QEMU $qemu_pid"
+      return 1
+    fi
+    sleep 1
+    if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+      echo "Errore: QEMU risulta ancora attivo dopo SIGKILL"
+      return 1
+    fi
   fi
   return 0
 }
