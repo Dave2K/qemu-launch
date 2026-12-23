@@ -58,7 +58,7 @@ cleanup_swtpm() {
 
     log_operation "Pulizia TPM ..."
 
-    local swtpm_pid="" swtpm_exe="" process_stopped=true
+    local swtpm_pid="" swtpm_exe="" swtpm_cmdline="" process_stopped=true
     if ${SUDO_CMD} test -f "$SWTPM_PID_PATHFILE"; then
         swtpm_pid="$("${SUDO_CMD}" cat "$SWTPM_PID_PATHFILE" 2>/dev/null)" || swtpm_pid=""
 
@@ -69,8 +69,9 @@ cleanup_swtpm() {
 
         if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
             swtpm_exe="$("${SUDO_CMD}" readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || swtpm_exe=""
-            if [[ "${swtpm_exe##*/}" != "swtpm" ]]; then
-                log_error "Il PID $swtpm_pid non identifica swtpm ($swtpm_exe); terminazione rifiutata."
+            swtpm_cmdline="$( ${SUDO_CMD} cat "/proc/$swtpm_pid/cmdline" 2>/dev/null | tr '\\0' ' ' )" || swtpm_cmdline=""
+            if [[ "${swtpm_exe##*/}" != "swtpm" || "$swtpm_cmdline" != *"$SWTPM_SOCKET_PATHFILE"* ]]; then
+                log_error "Il PID $swtpm_pid non identifica l’istanza swtpm attesa ($swtpm_exe); terminazione rifiutata."
                 return 1
             fi
 
