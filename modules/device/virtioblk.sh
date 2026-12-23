@@ -84,7 +84,7 @@ qemu_virtioblk_attach_device() {
 
     local virtioblk_args
     qemu_drive_attach_device "$index_device" virtioblk_args
-    a_ref+=(${virtioblk_args[*]})
+    a_ref+=("${virtioblk_args[@]}")
 
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
 
@@ -98,15 +98,14 @@ qemu_virtioblk_attach_device() {
         log_debug "VirtIO: IOThread creato con id=$iothread_id"
     fi
 
-    local controller_id=$(get_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME")
     local drive_id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
-    # Device options - attach to the controller    
-    local device_opts="drive=$drive_id,id=$controller_id"
+    # Ogni virtio-blk-pci è un device autonomo: l’ID deve essere univoco.
+    local device_opts="drive=$drive_id,id=$drive_id"
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     [[ -n "$queues" ]] && device_opts+=",num-queues=$queues"
     device_opts+="$iothread_option"
 
     a_ref+=("-device" "virtio-blk-pci,$device_opts")
 
-    log_debug "QEMU: dispositivo VirtIO Block '$id' configurato"
+    log_debug "QEMU: dispositivo VirtIO Block '$drive_id' configurato"
 }
