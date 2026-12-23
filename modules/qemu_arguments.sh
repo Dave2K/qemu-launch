@@ -122,7 +122,7 @@ build_qemu_device_args() {
             $DEVICE_TYPE_NVME_NAME) 
                 qemu_nvme_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_VIRTIOBLK_NAME) 
-                qemu_virtio_attach_device "$index" args_ref ;;
+                qemu_virtioblk_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_SCSI_NAME )
                 qemu_scsi_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_SATA_NAME )
