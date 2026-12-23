@@ -41,7 +41,11 @@ VIRTIOFS_ENABLED="${VIRTIOFS_ENABLED:=false}"
 VIRTIOFS_HOST_PATH="${VIRTIOFS_HOST_PATH:=${WORKSPACE_PATH}}"
 VIRTIOFS_GUEST_TAG="${VIRTIOFS_GUEST_TAG:=Shared_Folder}"
 
-# Argomenti QEMU aggiuntivi, forniti come stringa nel file .conf.
+# Dispositivi grafici (uno o più schermi), forniti come stringa nel file .conf.
+# Esempio: VM_GRAPHIC_DEVICES="-device qxl-vga -device qxl"
+VM_GRAPHIC_DEVICES="${VM_GRAPHIC_DEVICES:=}"
+
+# Argomenti QEMU aggiuntivi generici, forniti come stringa nel file .conf.
 # Esempio: VM_PARAMS_EXTRA="-device qxl"
 VM_PARAMS_EXTRA="${VM_PARAMS_EXTRA:=}"
 
