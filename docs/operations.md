@@ -1,7 +1,29 @@
 # Note operative
 
 Questa pagina descrive il comportamento operativo introdotto nella fase di
-stabilizzazione del launcher.
+stabilizzazione del launcher e le impostazioni d'esempio per guest Linux.
+
+## Profilo Kubuntu e SPICE
+
+Il file `kubuntu.conf` è un esempio per Kubuntu 26.04: assegna 8 GiB di RAM e 8 vCPU,
+usa un disco VirtIO Block qcow2 e collega l'ISO di installazione come CD-ROM IDE.
+Il profilo imposta `VM_OS_TYPE=LINUX`; il builder grafico del launcher seleziona
+QXL quando `DISPLAY_SPICEAPP=true`.
+
+SPICE non richiede un'ISO da montare nel guest. Occorre distinguere:
+
+- **Host:** QEMU deve essere compilato/pacchettizzato con il frontend `spice-app`,
+  perché il launcher passa `-display spice-app`. Verificare con
+  `qemu-system-x86_64 -display help`; se il backend non è elencato, installare una
+  build/pacchetto QEMU che lo includa oppure adeguare il profilo a un display backend
+  disponibile.
+- **Guest Kubuntu:** `spice-vdagent` fornisce l'integrazione desktop, inclusa la
+  clipboard tramite il canale virtio-serial/SPICE. Installarlo nel guest con
+  `sudo apt install spice-vdagent` se non è già installato.
+- **ISO guest tools:** non è necessaria un'ISO SPICE separata per questa integrazione.
+
+Il profilo abilita `VM_CLIPBOARD_ENABLED=true`; ciò configura il canale lato QEMU,
+ma la clipboard dipende anche dal backend SPICE host e dall'agente nel guest.
 
 ## Logging globale
 
