@@ -12,11 +12,13 @@ QXL quando `DISPLAY_SPICEAPP=true`.
 
 SPICE non richiede un'ISO da montare nel guest. Occorre distinguere:
 
-- **Host:** QEMU deve essere compilato/pacchettizzato con il frontend `spice-app`,
-  perché il launcher passa `-display spice-app`. Verificare con
-  `qemu-system-x86_64 -display help`; se il backend non è elencato, installare una
-  build/pacchetto QEMU che lo includa oppure adeguare il profilo a un display backend
-  disponibile.
+- **Host Ubuntu:** installare i componenti QEMU grafici, i moduli SPICE e il client
+  GTK. Sulle release che forniscono questi pacchetti:
+  `sudo apt install qemu-system-gui qemu-system-modules-spice spice-client-gtk`.
+- **Backend host:** il launcher passa `-display spice-app`, che avvia il client SPICE
+  predefinito. Verificare che il backend sia elencato da
+  `qemu-system-x86_64 -display help`. La disponibilità dipende dalla build QEMU e
+  dai pacchetti della release.
 - **Guest Kubuntu:** `spice-vdagent` fornisce l'integrazione desktop, inclusa la
   clipboard tramite il canale virtio-serial/SPICE. Installarlo nel guest con
   `sudo apt install spice-vdagent` se non è già installato.
