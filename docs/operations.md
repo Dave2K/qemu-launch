@@ -1,0 +1,97 @@
+# Note operative
+
+Questa pagina descrive il comportamento operativo introdotto nella fase di
+stabilizzazione del launcher.
+
+## Logging globale
+
+Impostare nel file di configurazione della VM:
+
+```bash
+LOG_ENABLED=false
+```
+
+Con il valore esatto `false` (e, in generale, con qualsiasi valore diverso dalla
+stringa esatta `true`) vengono disattivati:
+
+| Componente | Comportamento |
+|---|---|
+| Script | Logging su file e console disabilitato |
+| QEMU | Log QEMU e redirezione dell'output standard su file disabilitati |
+| virtiofsd | Livello di verbosity impostato a `off` |
+| swtpm | Output del file di log indirizzato a `/dev/null` |
+
+Per lasciare attive le impostazioni dei singoli componenti impostare
+`LOG_ENABLED=true`. In tal caso fanno fede anche le opzioni specifiche, ad esempio
+`QEMU_LOG_ENABLED` e `VIRTIOFSD_LOG_LEVEL`.
+
+### Seccomp di virtiofsd
+
+L'opzione `--seccomp=log` è distinta dal normale logging di virtiofsd: riguarda il
+comportamento del filtro seccomp e non viene disattivata dall'interruttore globale.
+Non rimuoverla o modificarla senza una valutazione separata delle implicazioni di
+sicurezza e compatibilità.
+
+## VirtIOFS
+
+Il socket Unix di virtiofsd viene limitato a:
+
+- modalità `0660`;
+- gruppo `kvm`.
+
+L'utente/processo che usa il socket deve quindi avere accesso tramite proprietario o
+gruppo. Se l'avvio o la connessione falliscono con `Permission denied`, verificare
+gruppo, proprietario e permessi del socket, oltre ai permessi sul percorso condiviso.
+
+Il cleanup usa il PID file associato al socket e verifica che il PID sia numerico,
+che il processo sia `virtiofsd` e che la command line corrisponda al socket atteso.
+Se il controllo fallisce o il processo non termina, il cleanup si interrompe e
+conserva PID file e socket: non eliminare manualmente questi file senza aver prima
+verificato il processo.
+
+## swtpm
+
+Anche il cleanup di swtpm valida il PID e verifica eseguibile e socket atteso prima
+di inviare segnali. Se il processo non è identificabile con certezza o resta attivo
+dopo SIGTERM, i file associati vengono conservati. Se esiste un socket ma manca il
+PID file, il socket non viene rimosso automaticamente.
+
+## QEMU e PID file
+
+Il PID letto da un PID file viene validato prima dell'accesso a `/proc`. La
+terminazione di QEMU controlla il processo con i privilegi configurati per QEMU e
+verifica l'esito dei segnali di terminazione. Un PID file non è, da solo, prova
+sufficiente che un processo appartenga alla VM: verificare sempre il binario e la
+command line prima di interventi manuali.
+
+## USB passthrough
+
+Il launcher non rende più tutti i device USB accessibili globalmente con
+`chmod 0666` e non installa una regola udev generica. Per usare un dispositivo USB
+come passthrough:
+
+1. identificare vendor ID e product ID del dispositivo;
+2. creare una regola udev specifica per quel dispositivo;
+3. assegnare accesso soltanto all'utente o al gruppo autorizzato;
+4. ricaricare le regole udev e riconnettere il dispositivo;
+5. verificare i permessi effettivi sotto `/dev/bus/usb`.
+
+Evitare regole che concedono accesso in lettura/scrittura a tutti i dispositivi USB.
+
+## Argomenti e dispositivi storage
+
+I builder dei dispositivi preservano i confini degli argomenti Bash tramite array
+quotati. In particolare, VirtIO Block separa l'ID del device dall'ID del controller
+e riutilizza controller/IOThread allocati; un oggetto IOThread condiviso viene
+emesso una sola volta. Per NVMe le opzioni del controller vengono inizializzate
+esplicitamente.
+
+Per la configurazione QEMU di dettaglio consultare le guide dedicate in questa
+directory.
+
+## Validazione
+
+Il workflow `.github/workflows/validate-shell.yml` controlla la sintassi Bash e
+Python. Un esito positivo di questi controlli non dimostra che la VM sia avviabile:
+eseguire anche test runtime sul sistema host con la combinazione effettiva di
+controller, dischi, IOThread, VirtIOFS, TPM e USB.
