@@ -60,8 +60,8 @@ prepare_qemu_arguments() {
 
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
-        -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
-        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
+        -qmp "unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait"
+        -monitor "unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait"
     )
 
     # aggiungo il resto
@@ -91,7 +91,7 @@ prepare_qemu_arguments() {
             qemu_arguments_ref+=( -display "$display_options" )
         fi
     fi
-    [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
+    [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D "$QEMU_LOG_PATHFILE" -d guest_errors)
 
     log_success "Preparazione argomenti QEMU completata" 
 }
