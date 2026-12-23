@@ -91,10 +91,12 @@ prepare_qemu_arguments() {
             qemu_arguments_ref+=( -display "$display_options" )
         fi
     fi
-    # Parametri aggiuntivi definiti dal file .conf (array Bash, senza eval o word-splitting).
-    if ((${#VM_PARAMS_EXTRA[@]})); then
-        qemu_arguments_ref+=( "${VM_PARAMS_EXTRA[@]}" )
-        log_debug "Aggiunti ${#VM_PARAMS_EXTRA[@]} parametri QEMU extra"
+    # Parametri aggiuntivi definiti come stringa nel file .conf.
+    if [[ -n "${VM_PARAMS_EXTRA//[[:space:]]/}" ]]; then
+        local extra_args=()
+        read -r -a extra_args <<< "$VM_PARAMS_EXTRA"
+        qemu_arguments_ref+=( "${extra_args[@]}" )
+        log_debug "Aggiunti ${#extra_args[@]} parametri QEMU extra"
     fi
 
     [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D "$QEMU_LOG_PATHFILE" -d guest_errors)
