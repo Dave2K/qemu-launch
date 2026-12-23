@@ -11,7 +11,7 @@ VM e gestisce componenti ausiliari come VirtIOFS e swtpm.
 - Bash.
 - Appartenenza dell'utente al gruppo `kvm`.
 - Dipendenze aggiuntive in base alle funzionalità abilitate: `virtiofsd`, `swtpm`,
-  SPICE, OVMF/UEFI e strumenti di supporto.
+  backend grafico SPICE, OVMF/UEFI e strumenti di supporto.
 
 L'utente deve effettuare un nuovo login dopo essere stato aggiunto al gruppo `kvm`.
 
@@ -38,20 +38,51 @@ La configurazione è un file Bash `.conf` caricato con `source`: contiene quindi
 assegnazioni e array Bash, non un formato dati isolato. Usare soltanto file di
 configurazione fidati.
 
-`windows.conf` è un esempio di configurazione. Le opzioni principali comprendono:
+- `windows.conf`: esempio di configurazione Windows 11.
+- `kubuntu.conf`: esempio Linux/Kubuntu 26.04 con 8 GiB RAM, 8 vCPU, disco VirtIO Block,
+  ISO di installazione, grafica QXL/SPICE e clipboard SPICE.
 
-- workspace e percorsi di storage;
-- memoria e topologia CPU;
-- binario QEMU e modalità di esecuzione;
-- firmware UEFI, CPU e macchina virtuale;
-- TPM software (`SWTPM_*`);
-- condivisione VirtIOFS (`VIRTIOFS_*`);
-- dispositivi virtuali tramite `VM_DEVICE_REQUESTED`.
+Le opzioni principali comprendono workspace e percorsi di storage, memoria e topologia
+CPU, binario QEMU, firmware, CPU/macchina, TPM software (`SWTPM_*`), condivisione
+VirtIOFS (`VIRTIOFS_*`) e dispositivi virtuali tramite `VM_DEVICE_REQUESTED`.
 
-I dispositivi vengono richiesti nell'array `VM_DEVICE_REQUESTED`; la sintassi dei
-singoli elementi dipende dal tipo. Per i dettagli sullo storage consultare
+Per creare il disco indicato nell'esempio Kubuntu:
+
+```bash
+mkdir -p "/home/davide/My_Workspace/VirtualMachines/Kubuntu"
+qemu-img create -f qcow2 \
+  "/home/davide/My_Workspace/VirtualMachines/Kubuntu/kubuntu.qcow2" 60G
+```
+
+I 60G sono la capacità virtuale massima; un'immagine qcow2 cresce man mano che il guest
+scrive dati. Il comando va eseguito una sola volta e non va ripetuto su un disco già
+contenente dati.
+
+Per i dettagli sullo storage consultare
 [`docs/drive.md`](docs/drive.md), [`docs/nvme.md`](docs/nvme.md) e
 [`docs/bus_object.md`](docs/bus_object.md).
+
+## Grafica SPICE
+
+Il profilo Kubuntu usa `-display spice-app` e QXL. Non serve un'ISO SPICE separata:
+SPICE è un backend grafico lato host e l'agente guest è un pacchetto software Linux.
+L'host deve avere una build di QEMU con il frontend `spice-app`; verificarne la
+disponibilità con:
+
+```bash
+qemu-system-x86_64 -display help
+```
+
+Nel guest Kubuntu, installare/abilitare `spice-vdagent` se non è già presente per
+clipboard e integrazione desktop:
+
+```bash
+sudo apt install spice-vdagent
+```
+
+La disponibilità di `spice-app` dipende dalla build e dai pacchetti QEMU installati
+sull'host. Se l'opzione non compare nell'output di `-display help`, il profilo non
+potrà avviare la finestra SPICE così configurata.
 
 ## Logging
 
