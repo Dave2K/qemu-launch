@@ -64,10 +64,16 @@ Per i dettagli sullo storage consultare
 
 ## Grafica SPICE
 
-Il profilo Kubuntu usa `-display spice-app` e QXL. Non serve un'ISO SPICE separata:
-SPICE è un backend grafico lato host e l'agente guest è un pacchetto software Linux.
-L'host deve avere una build di QEMU con il frontend `spice-app`; verificarne la
-disponibilità con:
+Il profilo Kubuntu usa `-display spice-app` e QXL. Non serve un'ISO SPICE separata.
+Su host Ubuntu, i pacchetti per QEMU grafico, moduli SPICE e client GTK sono:
+
+```bash
+sudo apt install qemu-system-gui qemu-system-modules-spice spice-client-gtk
+```
+
+Il nome e la disponibilità dei pacchetti dipendono dalla release Ubuntu e dalla
+provenienza della build QEMU. Il backend `spice-app` avvia il client SPICE predefinito;
+verificarne la disponibilità con:
 
 ```bash
 qemu-system-x86_64 -display help
@@ -80,9 +86,7 @@ clipboard e integrazione desktop:
 sudo apt install spice-vdagent
 ```
 
-La disponibilità di `spice-app` dipende dalla build e dai pacchetti QEMU installati
-sull'host. Se l'opzione non compare nell'output di `-display help`, il profilo non
-potrà avviare la finestra SPICE così configurata.
+La clipboard richiede sia il canale configurato lato QEMU sia l'agente nel guest.
 
 ## Logging
 
