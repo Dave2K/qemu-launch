@@ -21,7 +21,7 @@ cleanup_virtiofsd() {
 
         if sudo kill -0 "$virtiofsd_pid" 2>/dev/null; then
             virtiofsd_exe="$(sudo readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || virtiofsd_exe=""
-            virtiofsd_cmdline="$(sudo tr '\0' ' ' < "/proc/$virtiofsd_pid/cmdline" 2>/dev/null)" || virtiofsd_cmdline=""
+            virtiofsd_cmdline="$(sudo cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || virtiofsd_cmdline=""
             if [[ "${virtiofsd_exe##*/}" != *virtiofsd* || "$virtiofsd_cmdline" != *"$VIRTIOFSD_SOCKET_PATHFILE"* ]]; then
                 log_error "Il PID $virtiofsd_pid non corrisponde al virtiofsd atteso; terminazione rifiutata."
                 return 1
@@ -54,7 +54,10 @@ setup_virtiofsd() {
     [ "$VIRTIOFS_ENABLED" != "true" ] && return
 
     log_debug "Controllo/Pulizia virtiofsd precedente ..."
-    cleanup_virtiofsd
+    cleanup_virtiofsd || {
+        log_error "Pulizia del precedente virtiofsd non riuscita; avvio annullato."
+        die
+    }
 
     log_debug "Avvio virtiofsd in corso ..."
 
