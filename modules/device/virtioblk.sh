@@ -50,28 +50,18 @@ virtioblk_attach_device() {
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
         set_device_param "$index_controller" "$DEVICE_PARAM_DRIVEID_NAME" "$device_id"
         
-        VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]=""
+        VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]="$index_controller"
 
         local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
         if [[ "$iothread" == "true" ]]; then
+            local index_iothread
             add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-
             set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADINDEX_NAME" "$index_iothread"
-
-            log_debug "VirtIO: IOThread creato con id=$iothread_id per il controller $controller_id"
+            log_debug "VirtIO: IOThread creato con indice=$index_iothread per il controller $controller_id"
         fi
     else
-        # Controller esistente - CERCA l'indice
-        declare -A controller_search=(
-            [type]="$DEVICE_TYPE_CONTROLLER_NAME"
-            [id]="$controller_id"
-        )
-        local matches=$(find_devices_by_params controller_search)
-        if [[ -z "$matches" ]]; then
-            log_error "Controller VirtIO Block '$controller_id' non trovato!"
-            die
-        fi
-        index_controller=$(get_device_index "${matches[0]}")
+        # Riutilizza l’indice del controller già allocato.
+        index_controller="${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}"
     fi    
     set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
 }
