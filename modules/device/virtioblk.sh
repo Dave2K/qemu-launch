@@ -8,7 +8,7 @@ declare -gA QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED
 # Array associativo globale per tracciare i controller allocati
 declare -gA VIRTIO_CONTROLLER_ALLOCATIONS
 
-generate_controller_virtioblkblk_id() {
+generate_controller_virtioblk_id() {
     local index_device=$1
 
     local type_device=$(get_device_type "$index_device")
