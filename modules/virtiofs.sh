@@ -38,6 +38,11 @@ cleanup_virtiofsd() {
                 return 1
             fi
         fi
+    else
+        if [[ -S "$VIRTIOFSD_SOCKET_PATHFILE" ]]; then
+            log_error "Socket virtiofsd presente senza PID file: non lo rimuovo per evitare di scollegare un daemon non identificato."
+            return 1
+        fi
     fi
 
     rm -f "$pid_file" || return 1
