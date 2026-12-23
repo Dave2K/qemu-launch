@@ -20,9 +20,15 @@ setup_swtpm() {
     log_debug "Avvio swtpm... "
     mkdir -p "$SWTPM_STATE_PATH"
     chmod 700 "$SWTPM_STATE_PATH"
+    local swtpm_log_target="$SWTPM_LOG_PATHFILE"
+    if [[ "${SWTPM_LOG_ENABLED:-true}" != "true" ]]; then
+        # Mantiene il logging interno di swtpm disattivato senza creare file.
+        swtpm_log_target="/dev/null"
+    fi
+
     swtpm socket --tpmstate dir="$SWTPM_STATE_PATH" \
       --ctrl type=unixio,path="$SWTPM_SOCKET_PATHFILE" \
-      --log file="$SWTPM_LOG_PATHFILE",level=20,truncate \
+      --log file="$swtpm_log_target",level=20,truncate \
       --tpm2 \
       --daemon \
       --pid file="$SWTPM_PID_PATHFILE" 
