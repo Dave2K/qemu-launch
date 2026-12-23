@@ -13,6 +13,18 @@ SCRIPT_LOG_PATHFILE="${SCRIPT_LOG_PATHFILE:=${LOG_PATH}/${VM_NAME_SANITIZED}_scr
 SCRIPT_LOG_LEVEL="${SCRIPT_LOG_LEVEL:=debug}"
 SCRIPT_LOG_TO_CONSOLE="${SCRIPT_LOG_TO_CONSOLE:=true}"
 
+# Interruttore globale: LOG_ENABLED=false disabilita tutti i log applicativi
+# (script, QEMU, virtiofsd e swtpm), mantenendo invariati gli output operativi.
+LOG_ENABLED="${LOG_ENABLED:=true}"
+SWTPM_LOG_ENABLED="${SWTPM_LOG_ENABLED:=$LOG_ENABLED}"
+if [[ "$LOG_ENABLED" != "true" ]]; then
+    SCRIPT_LOG_ENABLED=false
+    SCRIPT_LOG_TO_CONSOLE=false
+    QEMU_LOG_ENABLED=false
+    VIRTIOFSD_LOG_LEVEL=off
+    SWTPM_LOG_ENABLED=false
+fi
+
 VM_MACHINE_FEATURES="${VM_MACHINE_FEATURES:=q35,accel=kvm}"
 VM_CPU_FEATURES="${VM_CPU_FEATURES:=host}"
 
