@@ -116,6 +116,7 @@ qemu_nvme_attach_device() {
     if [[ -z "${QEMU_NVME_CONTROLLER_ADDED[$controller_id]}" ]]; then
         local serial=$(get_device_param "$index_controller" "$DEVICE_PARAM_SERIAL_NAME")
         local max_ioqpairs=$(get_device_param "$index_controller" "$DEVICE_PARAM_MAXIOQPAIRS_NAME" true)
+        local controller_opts=""
 
         [[ -n "$max_ioqpairs" ]] && controller_opts+=",max_ioqpairs=$max_ioqpairs"
         a_ref+=(
@@ -129,7 +130,7 @@ qemu_nvme_attach_device() {
     # Aggiungi drive
     local drive_args
     qemu_drive_attach_device "$index_device" drive_args
-    a_ref+=(${drive_args[*]})
+    a_ref+=("${drive_args[@]}")
     
     # Aggiungi namespace
     local index_namespace=$(get_device_param "$index_device" "$DEVICE_PARAM_NAMESPACEINDEX_NAME")
