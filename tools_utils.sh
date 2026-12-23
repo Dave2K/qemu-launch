@@ -13,6 +13,11 @@ check_qemu_pid() {
     fi
 
     local pid=$($SUDO_CMD cat "$pid_file")
+    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+        echo "Errore: PID non valido nel file $pid_file"
+        exit 1
+    fi
+
     if ! $SUDO_CMD test -d "/proc/$pid"; then
         echo "Errore: processo QEMU non attivo (PID: $pid)"
         exit 1
