@@ -26,13 +26,13 @@ for connection_index in range(3):
     connection, _ = server.accept()
     with connection:
         stream = connection.makefile("rwb")
-        stream.write(b'{"QMP":{"version":{},"capabilities":[]}}\\r\\n')
+        stream.write(b'{"QMP":{"version":{},"capabilities":[]}}\r\n')
         stream.flush()
 
         command = json.loads(stream.readline())
         if command.get("execute") != "qmp_capabilities":
             raise SystemExit("qmp_capabilities atteso")
-        stream.write(b'{"return":{}}\\r\\n')
+        stream.write(b'{"return":{}}\r\n')
         stream.flush()
 
         command = json.loads(stream.readline())
@@ -41,12 +41,12 @@ for connection_index in range(3):
                 raise SystemExit("system_powerdown atteso")
             with open(powerdown_marker, "w", encoding="utf-8") as output:
                 output.write("powerdown")
-            stream.write(b'{"return":{}}\\r\\n')
+            stream.write(b'{"return":{}}\r\n')
             stream.flush()
         elif connection_index == 1:
             if command.get("execute") != "query-status":
                 raise SystemExit("query-status atteso")
-            stream.write(b'{"return":{"status":"shutdown","running":false}}\\r\\n')
+            stream.write(b'{"return":{"status":"shutdown","running":false}}\r\n')
             stream.flush()
         else:
             if command.get("execute") != "quit":
