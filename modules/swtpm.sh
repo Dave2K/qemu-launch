@@ -1,5 +1,6 @@
 # File: modules/tpm.sh
 # Descrizione: Gestione TPM via swtpm per QEMU.
+# Dipendenze: logging.sh, fallback_config.sh, process_manager.sh (per process_is_zombie)
 
 setup_swtpm() {
     [ "$SWTPM_ENABLED" != "true" ] && return 0
