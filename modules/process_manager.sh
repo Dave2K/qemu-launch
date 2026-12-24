@@ -28,6 +28,16 @@ qemu_process_matches_vm() {
         [[ -d "/proc/$pid" ]] && return 2
         return 1
     fi
+
+    # Un processo zombie non esegue più QEMU: /proc può restare presente
+    # finché il processo padre non lo raccoglie, ma le risorse guest sono rilasciate.
+    if [[ -r "/proc/$pid/stat" ]]; then
+        local proc_stat proc_state
+        proc_stat="$(<"/proc/$pid/stat")" || return 2
+        proc_state="${proc_stat##*) }"
+        proc_state="${proc_state%% *}"
+        [[ "$proc_state" == "Z" ]] && return 1
+    fi
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
 
     exe="$("${privilege[@]}" readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 2
