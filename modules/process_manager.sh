@@ -24,7 +24,10 @@ qemu_process_matches_vm() {
     local pid="$1" exe base name="" pidfile="" i arg
     local -a privilege=()
     [[ "$pid" =~ ^[0-9]+$ ]] || return 1
-    ${SUDO_CMD:-} kill -0 "$pid" 2>/dev/null || return 1
+    if ! ${SUDO_CMD:-} kill -0 "$pid" 2>/dev/null; then
+        [[ -d "/proc/$pid" ]] && return 2
+        return 1
+    fi
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
 
     exe="$("${privilege[@]}" readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 2
