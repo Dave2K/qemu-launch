@@ -204,29 +204,45 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
         exit "$exit_code"
     fi    
-    # Attendi che il file PID sia creato e leggilo
+    # Attendi che il file PID sia creato e leggilo.
+    QEMU_PID=""
     for ((i=1; i<=QEMU_STARTUP_TIMEOUT*2; i++)); do
         sleep 0.25
-        if [ -f "$QEMU_PID_PATHFILE" ]; then
-            QEMU_PID=$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE")
-            break
+        if [[ -f "$QEMU_PID_PATHFILE" ]]; then
+            QEMU_PID=$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE" 2>/dev/null) || QEMU_PID=""
+            [[ -n "$QEMU_PID" ]] && break
         fi
         sleep 0.25
     done
-    if [ -z "$QEMU_PID" ]; then
-        log_error "Impossibile ottenere il PID di QEMU dal file: $QEMU_PID_PATHFILE"
+    if [[ ! "$QEMU_PID" =~ ^[0-9]+$ ]]; then
+        log_error "PID QEMU assente o non valido nel file: $QEMU_PID_PATHFILE"
+        die
+    fi
+
+    if qemu_process_matches_vm "$QEMU_PID"; then
+        :
+    else
+        qemu_identity_status=$?
+        log_error "Impossibile confermare l'identità di QEMU (PID $QEMU_PID, stato $qemu_identity_status)."
         die
     fi
     log_info "pid qemu: $QEMU_PID"
-    
-    log_debug "Watcher cleanup_all in abilitazione..." 
-    # Watcher per la terminazione di QEMU
+
+    log_debug "Watcher cleanup_all in abilitazione..."
+    # Il watcher pulisce solo quando il PID non identifica più questa VM.
     (
         trap - EXIT ERR INT TERM USR1
-        while ${SUDO_CMD} kill -0 "$QEMU_PID" 2>/dev/null; do
-            sleep 0.5
+        while :; do
+            if qemu_process_matches_vm "$QEMU_PID"; then
+                sleep 0.5
+            else
+                qemu_identity_status=$?
+                case "$qemu_identity_status" in
+                    1) cleanup_all; break ;;
+                    2) log_warn "Watcher: identità QEMU non verificabile; pulizia automatica sospesa."; break ;;
+                esac
+            fi
         done
-        cleanup_all
     ) &
     # In modalità daemon la pulizia viene affidata al watcher: il processo
     # principale non deve terminare la VM appena avviata.
