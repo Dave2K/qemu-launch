@@ -11,9 +11,9 @@ run_exit_case() {
 
     set +e
     bash -c '
+        source "$1"
         SCRIPT_CLEANUP_READY=true
         SCRIPT_CLEANUP_DONE=false
-        source "$1"
         cleanup_result="$2"
         cleanup_all() { return "$cleanup_result"; }
         cleanup_logging() { return 0; }
