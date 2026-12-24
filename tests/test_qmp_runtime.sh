@@ -26,19 +26,19 @@ for connection_index in range(2):
     connection, _ = server.accept()
     with connection:
         stream = connection.makefile("rwb")
-        stream.write(b'{"QMP":{"version":{},"capabilities":[]}}\\r\\n')
+        stream.write(b'{"QMP":{"version":{},"capabilities":[]}}\r\n')
         stream.flush()
         command = json.loads(stream.readline())
         if command.get("execute") != "qmp_capabilities":
             raise SystemExit("qmp_capabilities atteso")
-        stream.write(b'{"return":{}}\\r\\n')
+        stream.write(b'{"return":{}}\r\n')
         stream.flush()
 
         command = json.loads(stream.readline())
         if connection_index == 0:
             if command.get("execute") != "query-status":
                 raise SystemExit("query-status atteso")
-            stream.write(b'{"return":{"status":"shutdown","running":false}}\\r\\n')
+            stream.write(b'{"return":{"status":"shutdown","running":false}}\r\n')
             stream.flush()
         else:
             if command.get("execute") != "quit":
