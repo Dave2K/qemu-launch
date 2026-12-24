@@ -5,8 +5,8 @@
 # Variabili globali usate: VIRTIOFSD_SOCKET_PATHFILE, VIRTIOFS_HOST_PATH
 
 cleanup_virtiofsd() {
-    [ "$VIRTIOFS_ENABLED" != "true" ] && return 0
-
+    # La pulizia controlla sempre eventuali residui, anche se la funzione è
+    # disabilitata nella configurazione corrente della VM.
     log_operation "Pulizia virtiofsd ..."
 
     local pid_file="${VIRTIOFSD_SOCKET_PATHFILE}.pid"
