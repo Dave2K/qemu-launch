@@ -22,7 +22,9 @@ printf '%s\n' "${MOCK_EXE:-/usr/bin/qemu-system-x86_64}"
 MOCK
 cat > "$tmp/bin/cat" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "${1:-}" == "/proc/${TEST_PID}/cmdline" ]]; then
+if [[ "${1:-}" == "/proc/${TEST_PID}/stat" && "${MOCK_PROC_STATE:-}" == "Z" ]]; then
+    printf '%s (qemu test) Z 1 1 1\\n' "$TEST_PID"
+elif [[ "${1:-}" == "/proc/${TEST_PID}/cmdline" ]]; then
     [[ "${MOCK_CAT_FAIL:-false}" == true ]] && exit 1
     printf '%s\0' "qemu-system-x86_64"
     if [[ "${MOCK_NO_NAME:-false}" != true ]]; then
@@ -107,6 +109,15 @@ else
     [[ $? -eq 1 ]] || fail "PID non numerico deve restituire status 1"
 fi
 pass "rifiuta PID non numerico"
+
+export MOCK_PROC_STATE=Z
+if qemu_process_matches_vm "$"; then
+    fail "accetta un processo QEMU zombie come attivo"
+else
+    [[ $? -eq 1 ]] || fail "un processo zombie deve restituire status 1"
+fi
+pass "riconosce i processi zombie come terminati"
+unset MOCK_PROC_STATE
 
 export MOCK_EXE=/usr/bin/qemu-system-x86_64 MOCK_VM_NAME=test-vm MOCK_PID_FILE="$QEMU_PID_PATHFILE"
 found_pids="$(qemu_find_vm_pids)"
