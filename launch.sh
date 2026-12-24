@@ -110,7 +110,7 @@ handle_existing_vm() {
     # Se manca, è malformato o punta a un PID non più valido, cerca il processo
     # QEMU tramite nome VM e percorso -pidfile effettivamente configurati.
     if [[ -f "$QEMU_PID_PATHFILE" ]]; then
-        pid="$(" ${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
+        pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
         if [[ "$pid" =~ ^[0-9]+$ ]]; then
             if qemu_process_matches_vm "$pid"; then
                 identity_status=0
@@ -136,7 +136,7 @@ handle_existing_vm() {
             1)
                 pid="${matching_pids[0]}"
                 log_warn "Processo QEMU della VM trovato tramite /proc (PID $pid); ripristino il PID file."
-                if ! printf '%s\\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
+                if ! printf '%s\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
                     log_error "Impossibile ripristinare il PID file: $QEMU_PID_PATHFILE"
                     return 2
                 fi
@@ -166,11 +166,11 @@ handle_existing_vm() {
                 done
 
                 if [[ "$runtime_residue" == true ]]; then
-                    printf '\\nSono presenti file runtime residui della VM "%s".\\n' "$VM_NAME"
-                    printf '  1) Elimina i residui e continua con l’avvio\\n'
-                    printf '  q) Esci senza modifiche\\n'
+                    printf '\nSono presenti file runtime residui della VM "%s".\n' "$VM_NAME"
+                    printf '  1) Elimina i residui e continua con l’avvio\n'
+                    printf '  q) Esci senza modifiche\n'
                     IFS= read -r -n 1 -p "Scelta: " choice || choice="q"
-                    printf '\\n'
+                    printf '\n'
                     case "$choice" in
                         1)
                             SCRIPT_PRE_QEMU_CLEANUP=true
