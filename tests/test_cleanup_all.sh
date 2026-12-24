@@ -23,8 +23,6 @@ HUGEPAGES_ENABLED=true
 VIRTIOFS_ENABLED=true
 SWTPM_ENABLED=true
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
-pass() { echo "PASS: $*"; }
 qemu_process_matches_vm() { return "$MOCK_QEMU_MATCH_STATUS"; }
 cleanup_hugepages() { ((HUGEPAGES_FAIL)) && return 1; return 0; }
 cleanup_virtiofsd() { ((VIRTIOFS_FAIL)) && return 1; return 0; }
