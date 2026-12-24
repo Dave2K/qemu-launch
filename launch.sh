@@ -151,12 +151,13 @@ run_timed_step "Verifica moduli kernel" verify_kernel_modules || die
 # Verifica ambiente
 run_timed_step "Verifica ambiente" check_environment || die
 
-# Verifica se il file di log esiste e lo rimuove   
-run_timed_step "Pulizia precedente" cleanup_all || die
-
-# Da questo punto le risorse runtime create dal launcher sono di sua proprietà.
-# In assenza di QEMU, un errore durante la preparazione deve rilasciarle.
+# Da questo punto il launcher gestisce i percorsi runtime configurati.
+# La pulizia preventiva verifica prima l'eventuale presenza di QEMU e dei daemon ausiliari.
+# In assenza di QEMU, i residui appartenenti a questa VM possono essere rimossi in sicurezza.
 SCRIPT_PRE_QEMU_CLEANUP=true
+
+# Pulizia dei residui della precedente esecuzione.
+run_timed_step "Pulizia precedente" cleanup_all || die
 
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 run_timed_step "Preparazione HugePages" setup_hugepages || die
