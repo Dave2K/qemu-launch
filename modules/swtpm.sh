@@ -105,6 +105,12 @@ cleanup_swtpm() {
                 log_error "swtpm è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 process_stopped=false
             fi
+        else
+            if [[ -d "/proc/$swtpm_pid" ]]; then
+                log_error "PID swtpm esistente ma non verificabile: conservo PID e socket."
+                return 1
+            fi
+        fi
         fi
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
