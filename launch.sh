@@ -190,18 +190,18 @@ STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
 log_info "Durata totale preparazione VM (prima di QEMU): ${STARTUP_TOTAL_MS} ms"
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 QEMU_START_NS=$(date +%s%N)
-if [[ "$QEMU_LOG_ENABLED" == "true" ]]; then
-    if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_LOG_STDOUTERR_PATHFILE" 2>&1; then
-        exit_code=0
-    else
-        exit_code=$?
-    fi
+# Anche con logging disabilitato conserva temporaneamente stderr/stdout di QEMU:
+# in caso di errore il messaggio deve essere visibile, non sostituito dal solo prompt "Premi q".
+QEMU_CAPTURE_PATH="$QEMU_LOG_STDOUTERR_PATHFILE"
+QEMU_CAPTURE_TEMP=false
+if [[ "$QEMU_LOG_ENABLED" != "true" ]]; then
+    QEMU_CAPTURE_PATH="$(mktemp "${TMPDIR:-/tmp}/${VM_NAME_SANITIZED}_qemu-error.XXXXXX")" || die
+    QEMU_CAPTURE_TEMP=true
+fi
+if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_CAPTURE_PATH" 2>&1; then
+    exit_code=0
 else
-    if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > /dev/null 2>&1; then
-        exit_code=0
-    else
-        exit_code=$?
-    fi
+    exit_code=$?
 fi
 # Dopo il ritorno di QEMU in foreground il processo guest è terminato:
 # la pulizia delle risorse preparate è sicura anche senza PID file.
@@ -213,7 +213,7 @@ fi
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
-        [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
+        [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
         exit "$exit_code"
     fi    
     # Attendi che il file PID sia creato e leggilo.
@@ -338,5 +338,8 @@ else
         [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
     fi
 
+    if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
+        rm -f -- "$QEMU_CAPTURE_PATH"
+    fi
     exit "$exit_code"
 fi
