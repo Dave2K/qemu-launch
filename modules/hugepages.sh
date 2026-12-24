@@ -6,7 +6,8 @@ _hugepages_lock_acquire() {
     local lock_file="/run/lock/qemu-launch-hugepages.lock"
 
     sudo touch "$lock_file" || return 1
-    sudo chmod 0666 "$lock_file" || return 1
+    sudo chown root:kvm "$lock_file" || return 1
+    sudo chmod 0660 "$lock_file" || return 1
     exec {HUGEPAGES_LOCK_FD}<> "$lock_file" || return 1
     if ! flock -x "$HUGEPAGES_LOCK_FD"; then
         exec {HUGEPAGES_LOCK_FD}>&-
@@ -62,16 +63,19 @@ setup_hugepages() {
         return 1
     fi
 
+    HUGEPAGES_PAGES_RESERVED=$pages_request
     total_allocated=$(awk '/^HugePages_Total:/ {print $2}' /proc/meminfo 2>/dev/null) || total_allocated=""
     if [[ ! "$total_allocated" =~ ^[0-9]+$ ]]; then
         _hugepages_lock_release
         log_error "Impossibile verificare il totale HugePages dopo l'allocazione."
+        cleanup_hugepages
         return 1
     fi
 
     HUGEPAGES_PAGES_ALLOCATED=$((total_allocated - current_total))
-    (( HUGEPAGES_PAGES_ALLOCATED < 0 )) && HUGEPAGES_PAGES_ALLOCATED=0
-    HUGEPAGES_PAGES_RESERVED=$pages_request
+    if (( HUGEPAGES_PAGES_ALLOCATED < 0 )); then
+        HUGEPAGES_PAGES_ALLOCATED=0
+    fi
     _hugepages_lock_release
 
     local pages_tolerated=$((pages_request * (100 - HUGEPAGES_ALLOC_TOLERANCE_PERCENT) / 100))
@@ -106,7 +110,9 @@ setup_hugepages() {
 
 cleanup_hugepages() {
     [ "$HUGEPAGES_ENABLED" != "true" ] && return
-    (( ${HUGEPAGES_PAGES_RESERVED:-0} > 0 )) || return
+    if [[ ! "${HUGEPAGES_PAGES_RESERVED:-0}" =~ ^[0-9]+$ ]] || (( HUGEPAGES_PAGES_RESERVED == 0 )); then
+        return 0
+    fi
 
     log_info "Deallocazione HugePages..."
 
