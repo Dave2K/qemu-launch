@@ -123,8 +123,15 @@ cleanup_swtpm() {
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
         if ${SUDO_CMD} test -S "$SWTPM_SOCKET_PATHFILE"; then
-            log_error "Socket swtpm presente senza PID file: non lo rimuovo per evitare di interrompere un servizio non identificato."
-            return 1
+            local unix_socket_table
+            unix_socket_table="$("${SUDO_CMD}" cat /proc/net/unix 2>/dev/null)" || {
+                log_error "Impossibile verificare i socket Unix: conservo il socket swtpm."
+                return 1
+            }
+            if awk -v path="$SWTPM_SOCKET_PATHFILE" '$NF == path { found=1 } END { exit !found }' <<< "$unix_socket_table"; then
+                log_error "Socket swtpm ancora attivo senza PID file: non lo rimuovo."
+                return 1
+            fi
         fi
     fi
 
