@@ -384,10 +384,12 @@ cleanup_all() {
         cleanup_swtpm || { log_warn "Pulizia TPM non completata."; cleanup_status=1; }
     fi
 
-    if (( cleanup_status == 0 )); then
+    if [[ "$qemu_still_running" == true ]]; then
+        log_warn "Pulizia finale rinviata: risorse runtime conservate."
+    elif (( cleanup_status == 0 )); then
         log_success "Pulizia finale completata"
     else
-        log_warn "Pulizia finale completata con errori o operazioni rinviate."
+        log_warn "Pulizia finale completata con errori."
     fi
     return "$cleanup_status"
 }
