@@ -14,9 +14,12 @@ process_manager_read_cmdline() {
         PROCESS_MANAGER_CMDLINE+=("$arg")
     done < <("${privilege[@]}" cat "/proc/$pid/cmdline" 2>/dev/null)
 
-    (("${#PROCESS_MANAGER_CMDLINE[@]}" > 0))
+    (("${#PROCESS_MANAGER_CMDLINE[@]}" > 0)) || return 2
+    return 0
 }
 
+# Return: 0 = VM corrispondente; 1 = mismatch certo/processo assente;
+#         2 = identità non verificabile.
 qemu_process_matches_vm() {
     local pid="$1" exe base name="" pidfile="" i arg
     local -a privilege=()
@@ -24,7 +27,8 @@ qemu_process_matches_vm() {
     ${SUDO_CMD:-} kill -0 "$pid" 2>/dev/null || return 1
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
 
-    exe="$("${privilege[@]}" readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 1
+    exe="$("${privilege[@]}" readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 2
+    [[ -n "$exe" ]] || return 2
     base="${exe##*/}"
     [[ "$base" == qemu-system-* ]] || return 1
     process_manager_read_cmdline "$pid" || return 2
@@ -45,6 +49,7 @@ qemu_process_matches_vm() {
         esac
     done
 
-    [[ -n "${VM_NAME_SANITIZED:-${VM_NAME:-}}" && "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
+    [[ -n "${VM_NAME_SANITIZED:-${VM_NAME:-}}" &&
+       -n "$name" && "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
        -n "${QEMU_PID_PATHFILE:-}" && "$pidfile" == "$QEMU_PID_PATHFILE" ]]
 }
