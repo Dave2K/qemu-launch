@@ -101,39 +101,107 @@ run_timed_step() {
 #         1 = nessuna VM attiva / residui rimossi (proseguire),
 #         2 = identità o pulizia non sicura (interrompere).
 handle_existing_vm() {
-    [[ -f "$QEMU_PID_PATHFILE" ]] || return 1
-
     local pid="" identity_status=0 choice="" spice_uri="" viewer_status=0
-    local -a privilege=()
+    local runtime_path runtime_residue=false
+    local -a privilege=() matching_pids=()
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
-    pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
 
-    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
-        log_error "PID file non valido o non leggibile: $QEMU_PID_PATHFILE"
-        log_error "Non elimino file senza aver verificato a quale processo appartengono."
-        return 2
-    fi
-
-    if qemu_process_matches_vm "$pid"; then
-        identity_status=0
+    # Prima usa il PID file, ma non lo considera l'unica fonte di verità.
+    # Se manca, è malformato o punta a un PID non più valido, cerca il processo
+    # QEMU tramite nome VM e percorso -pidfile effettivamente configurati.
+    if [[ -f "$QEMU_PID_PATHFILE" ]]; then
+        pid="$(" ${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
+        if [[ "$pid" =~ ^[0-9]+$ ]]; then
+            if qemu_process_matches_vm "$pid"; then
+                identity_status=0
+            else
+                identity_status=$?
+            fi
+            if (( identity_status == 2 )); then
+                log_error "Identità del PID $pid non verificabile: nessuna risorsa verrà rimossa."
+                return 2
+            fi
+        else
+            log_warn "PID file non valido o illeggibile: $QEMU_PID_PATHFILE"
+            pid=""
+            identity_status=1
+        fi
     else
-        identity_status=$?
-    fi
-
-    if (( identity_status == 2 )); then
-        log_error "Identità del PID $pid non verificabile: nessuna risorsa verrà rimossa."
-        return 2
+        identity_status=1
     fi
 
     if (( identity_status == 1 )); then
-        log_warn "PID file obsoleto: il PID $pid non identifica più la VM '$VM_NAME'."
-        SCRIPT_PRE_QEMU_CLEANUP=true
-        cleanup_all || return 2
-        [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
-            log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
-            return 2
-        }
-        return 1
+        mapfile -t matching_pids < <(qemu_find_vm_pids)
+        case "${#matching_pids[@]}" in
+            1)
+                pid="${matching_pids[0]}"
+                log_warn "Processo QEMU della VM trovato tramite /proc (PID $pid); ripristino il PID file."
+                if ! printf '%s\\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
+                    log_error "Impossibile ripristinare il PID file: $QEMU_PID_PATHFILE"
+                    return 2
+                fi
+                identity_status=0
+                ;;
+            0)
+                # Nessun processo QEMU corrisponde a questa VM: il PID file
+                # rimasto è certamente obsoleto e può essere rimosso.
+                if [[ -e "$QEMU_PID_PATHFILE" ]]; then
+                    log_warn "Nessun processo QEMU corrispondente; rimuovo il PID file residuo."
+                    "${privilege[@]}" rm -f -- "$QEMU_PID_PATHFILE" || return 2
+                fi
+
+                for runtime_path in \
+                    "${QEMU_QMP_SOCKET_PATHFILE:-}" \
+                    "${QEMU_MONITOR_SOCKET_PATHFILE:-}" \
+                    "${SPICE_SOCKET_PATHFILE:-}" \
+                    "${VIRTIOFSD_SOCKET_PATHFILE:-}" \
+                    "${VIRTIOFSD_SOCKET_PATHFILE:-}.pid" \
+                    "${SWTPM_PID_PATHFILE:-}" \
+                    "${SWTPM_SOCKET_PATHFILE:-}"; do
+                    [[ -n "$runtime_path" ]] || continue
+                    if [[ -e "$runtime_path" || -S "$runtime_path" ]]; then
+                        runtime_residue=true
+                        break
+                    fi
+                done
+
+                if [[ "$runtime_residue" == true ]]; then
+                    printf '\\nSono presenti file runtime residui della VM "%s".\\n' "$VM_NAME"
+                    printf '  1) Elimina i residui e continua con l’avvio\\n'
+                    printf '  q) Esci senza modifiche\\n'
+                    IFS= read -r -n 1 -p "Scelta: " choice || choice="q"
+                    printf '\\n'
+                    case "$choice" in
+                        1)
+                            SCRIPT_PRE_QEMU_CLEANUP=true
+                            cleanup_all || {
+                                log_error "Pulizia dei residui non completata."
+                                return 2
+                            }
+                            [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
+                                log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
+                                return 2
+                            }
+                            log_success "Residui runtime rimossi."
+                            ;;
+                        q|Q|"")
+                            log_info "Operazione annullata: nessun file runtime modificato."
+                            return 0
+                            ;;
+                        *)
+                            log_error "Scelta non valida: nessun file runtime modificato."
+                            return 2
+                            ;;
+                    esac
+                fi
+                return 1
+                ;;
+            *)
+                log_error "Trovate più istanze QEMU che dichiarano la stessa VM e lo stesso PID file."
+                log_error "Non avvio una seconda istanza e non modifico i file runtime."
+                return 2
+                ;;
+        esac
     fi
 
     # QEMU può restare vivo dopo lo shutdown del guest (ad esempio con
