@@ -1,0 +1,26 @@
+{
+  "config_version": 1,
+  "qemu": {
+    "daemonize": false,
+    "require_sudo": false,
+    "log_enabled": true,
+    "binary": "qemu-system-x86_64"
+  },
+  "runtime": {
+    "temp_directory": "/tmp",
+    "pid_file_suffix": "_qemu.pid",
+    "qmp_socket_suffix": "_qemu_qmp.socket",
+    "monitor_socket_suffix": "_qemu_monitor.socket",
+    "swtpm_pid_suffix": "_swtpm.pid",
+    "swtpm_socket_suffix": "_swtpm.socket",
+    "virtiofs_socket_suffix": "_virtiofsd.socket"
+  },
+  "logging": {
+    "enabled": true
+  },
+  "timeouts": {
+    "startup": 10,
+    "shutdown": 15,
+    "auxiliary_process": 5
+  }
+}

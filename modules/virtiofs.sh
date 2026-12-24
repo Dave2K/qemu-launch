@@ -19,22 +19,22 @@ cleanup_virtiofsd() {
             return 1
         fi
 
-        if sudo kill -0 "$virtiofsd_pid" 2>/dev/null; then
-            virtiofsd_exe="$(sudo readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || virtiofsd_exe=""
-            virtiofsd_cmdline="$(sudo cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || virtiofsd_cmdline=""
+        if kill -0 "$virtiofsd_pid" 2>/dev/null; then
+            virtiofsd_exe="$(readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || virtiofsd_exe=""
+            virtiofsd_cmdline="$(cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || virtiofsd_cmdline=""
             if [[ "${virtiofsd_exe##*/}" != *virtiofsd* || "$virtiofsd_cmdline" != *"$VIRTIOFSD_SOCKET_PATHFILE"* ]]; then
                 log_error "Il PID $virtiofsd_pid non corrisponde al virtiofsd atteso; terminazione rifiutata."
                 return 1
             fi
 
             log_debug "Invio SIGTERM a virtiofsd (PID: $virtiofsd_pid)"
-            sudo kill -TERM "$virtiofsd_pid" 2>/dev/null || return 1
-            for _ in {1..50}; do
-                sudo kill -0 "$virtiofsd_pid" 2>/dev/null || break
+            kill -TERM "$virtiofsd_pid" 2>/dev/null || return 1
+            for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*10; attempt++)); do
+                kill -0 "$virtiofsd_pid" 2>/dev/null || break
                 sleep 0.1
             done
-            if sudo kill -0 "$virtiofsd_pid" 2>/dev/null; then
-                log_error "virtiofsd è ancora attivo dopo 5 secondi; conservo PID e socket."
+            if kill -0 "$virtiofsd_pid" 2>/dev/null; then
+                log_error "virtiofsd è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 return 1
             fi
         fi
@@ -46,7 +46,7 @@ cleanup_virtiofsd() {
     fi
 
     rm -f "$pid_file" || return 1
-    sudo rm -f "$VIRTIOFSD_SOCKET_PATHFILE" || return 1
+    rm -f "$VIRTIOFSD_SOCKET_PATHFILE" || return 1
     log_success "Pulizia virtiofsd completata"
 }
 
@@ -95,7 +95,7 @@ setup_virtiofsd() {
         die 
     fi
 
-    for i in {1..10}; do
+    for ((i=1; i<=AUXILIARY_PROCESS_TIMEOUT*10; i++)); do
         sleep 0.10
         if [ -S "$VIRTIOFSD_SOCKET_PATHFILE" ]; then
             sudo chown "$USER:kvm" "$VIRTIOFSD_SOCKET_PATHFILE" || {

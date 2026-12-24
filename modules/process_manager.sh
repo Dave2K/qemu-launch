@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Identificazione rigorosa dei processi QEMU appartenenti alla VM configurata.
+
+PROCESS_MANAGER_CMDLINE=()
+
+process_manager_read_cmdline() {
+    local pid="$1" arg
+    local -a privilege=()
+    PROCESS_MANAGER_CMDLINE=()
+    [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    while IFS= read -r -d '' arg; do
+        PROCESS_MANAGER_CMDLINE+=("$arg")
+    done < <("${privilege[@]}" cat "/proc/$pid/cmdline" 2>/dev/null)
+
+    (("${#PROCESS_MANAGER_CMDLINE[@]}" > 0))
+}
+
+qemu_process_matches_vm() {
+    local pid="$1" exe base name="" pidfile="" i arg
+    local -a privilege=()
+    [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+    ${SUDO_CMD:-} kill -0 "$pid" 2>/dev/null || return 1
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    exe="$("${privilege[@]}" readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 1
+    base="${exe##*/}"
+    [[ "$base" == qemu-system-* ]] || return 1
+    process_manager_read_cmdline "$pid" || return 2
+
+    for ((i=0; i<${#PROCESS_MANAGER_CMDLINE[@]}; i++)); do
+        arg="${PROCESS_MANAGER_CMDLINE[$i]}"
+        case "$arg" in
+            -name)
+                ((i + 1 < ${#PROCESS_MANAGER_CMDLINE[@]})) || return 2
+                name="${PROCESS_MANAGER_CMDLINE[++i]}"
+                name="${name%%,*}"
+                name="${name#guest=}"
+                ;;
+            -pidfile)
+                ((i + 1 < ${#PROCESS_MANAGER_CMDLINE[@]})) || return 2
+                pidfile="${PROCESS_MANAGER_CMDLINE[++i]}"
+                ;;
+        esac
+    done
+
+    [[ -n "${VM_NAME_SANITIZED:-${VM_NAME:-}}" && "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
+       -n "${QEMU_PID_PATHFILE:-}" && "$pidfile" == "$QEMU_PID_PATHFILE" ]]
+}

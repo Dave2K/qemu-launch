@@ -20,8 +20,13 @@ L'utente deve effettuare un nuovo login dopo essere stato aggiunto al gruppo `kv
 Dalla directory del progetto:
 
 ```bash
-./launch.sh
+./launch.sh -c windows.conf
 ```
+
+I valori globali predefiniti sono definiti in `config/defaults.json` e validati da
+`config/load_defaults.py` (Python 3 standard library). Il file `.conf` della VM viene
+caricato dopo i default e può sovrascriverli. La precedenza è quindi:
+`defaults.json` → configurazione VM `.conf`. Il parametro CLI `-c` seleziona il file `.conf`.
 
 Per usare un file di configurazione differente:
 

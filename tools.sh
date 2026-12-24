@@ -4,6 +4,13 @@
 
 
 SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+DEFAULTS_LOADER="${SCRIPT_PATH}/config/load_defaults.py"
+if [[ ! -f "$DEFAULTS_LOADER" ]] || ! command -v python3 >/dev/null 2>&1; then
+    echo "Errore: loader JSON o Python 3 non disponibile." >&2
+    exit 1
+fi
+defaults_assignments="$(python3 "$DEFAULTS_LOADER")" || exit 1
+eval "$defaults_assignments"
 SCRIPT_ENABLE_ERR_TRAP=false
 source "${SCRIPT_PATH}/modules/error_handling.sh"
 script_install_error_handling
@@ -46,6 +53,8 @@ if ! source "${MODULES_PATH}/fallback_config.sh"; then
     echo "Errore: impossibile caricare fallback_config.sh" >&2
     exit 1
 fi
+
+source "${MODULES_PATH}/process_manager.sh"
 
 # Verifica permessi USB all'avvio
 if ! verify_usb_permissions; then
@@ -316,7 +325,7 @@ terminate_qemu() {
   
   # Attesa effettiva della terminazione (verifica con gli stessi privilegi).
   echo -n "Attesa terminazione processo"
-  local timeout=15
+  local timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
   while $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
     sleep 1
     echo -n "."

@@ -5,6 +5,13 @@
 # Risolvi i percorsi rispetto allo script, non alla directory corrente.
 SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 MODULES_PATH="${SCRIPT_PATH}/modules"
+DEFAULTS_LOADER="${SCRIPT_PATH}/config/load_defaults.py"
+if [[ ! -f "$DEFAULTS_LOADER" ]] || ! command -v python3 >/dev/null 2>&1; then
+    echo "Errore: loader JSON o Python 3 non disponibile." >&2
+    exit 1
+fi
+defaults_assignments="$(python3 "$DEFAULTS_LOADER")" || exit 1
+eval "$defaults_assignments"
 
 # Logger minimo disponibile anche prima del caricamento della configurazione.
 SCRIPT_LOG_ENABLED=false
@@ -50,6 +57,7 @@ fi
 
 source "$config_file"
 source "${MODULES_PATH}/fallback_config.sh"
+source "${MODULES_PATH}/process_manager.sh"
 
 
 # ====================================================
@@ -63,26 +71,23 @@ if ! groups | grep -q '\bkvm\b'; then
 fi
 
 if [[ -f "$QEMU_PID_PATHFILE" ]]; then
-    pid="$(sudo cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
-    exe=""
-
-    if [[ "$pid" =~ ^[0-9]+$ && -d "/proc/$pid" ]]; then
-        exe="$(sudo readlink -f "/proc/$pid/exe" 2>/dev/null)" || exe=""
-    fi
-
-    if [[ "$exe" == *qemu-system-* ]]; then
-        log_warn "⚠️  QEMU sembra già in esecuzione per questa sessione:"
-        log_warn "    → PID: $pid"
-        log_warn "    → Binario: $exe"
-        log_warn "    → PID file: $QEMU_PID_PATHFILE"
-        log_warn
-        log_warn "Suggerimento: se la VM è bloccata, prima verifica il processo e poi rimuovi il PID file:"
-        log_warn "    sudo rm \"$QEMU_PID_PATHFILE\""
+    pid="$( ${SUDO_CMD} cat "$QEMU_PID_PATHFILE" 2>/dev/null )" || pid=""
+    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+        log_warn "PID file non valido: rimuovo soltanto il file $QEMU_PID_PATHFILE"
+        ${SUDO_CMD} rm -f "$QEMU_PID_PATHFILE" || die
+    elif qemu_process_matches_vm "$pid"; then
+        log_error "La VM '$VM_NAME' risulta già attiva (PID $pid)."
+        log_error "Identità verificata tramite eseguibile, -name e -pidfile."
         die
+    else
+        match_status=$?
+        if [[ "$match_status" -eq 2 ]]; then
+            log_error "Impossibile verificare l'identità del processo PID $pid; avvio annullato."
+            die
+        fi
+        log_warn "PID file obsoleto o riferito a un'altra istanza: rimuovo $QEMU_PID_PATHFILE"
+        ${SUDO_CMD} rm -f "$QEMU_PID_PATHFILE" || die
     fi
-
-    log_warn "PID file obsoleto o non associato a QEMU: rimuovo $QEMU_PID_PATHFILE"
-    sudo rm -f "$QEMU_PID_PATHFILE"
 fi
 
 source "${MODULES_PATH}/hugepages.sh"
@@ -200,7 +205,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         exit "$exit_code"
     fi    
     # Attendi che il file PID sia creato e leggilo
-    for i in {1..10}; do
+    for ((i=1; i<=QEMU_STARTUP_TIMEOUT*2; i++)); do
         sleep 0.25
         if [ -f "$QEMU_PID_PATHFILE" ]; then
             QEMU_PID=$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE")

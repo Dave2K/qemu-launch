@@ -35,7 +35,7 @@ setup_swtpm() {
     #   2>$SWTPM_LOG_PATHFILE &
 
     # Attesa socket con timeout
-    for i in {1..15}; do
+    for ((i=1; i<=AUXILIARY_PROCESS_TIMEOUT*5; i++)); do
         sleep 0.2
         if [ -S "$SWTPM_SOCKET_PATHFILE" ]; then
             log_debug "OK (Dopo ${i} tentativi)"
@@ -43,7 +43,7 @@ setup_swtpm() {
             chmod 600 "$SWTPM_SOCKET_PATHFILE" || { log_error "Impossibile impostare permessi socket"; die; }
 
             break
-        elif [ $i -eq 15 ]; then
+        elif (( i == AUXILIARY_PROCESS_TIMEOUT*5 )); then
             log_error "Timeout! Socket non creato"
             log_error "Ultimi 10 righe del log:"
             if [ -f "$SWTPM_LOG_PATHFILE" ]; then
@@ -74,7 +74,7 @@ cleanup_swtpm() {
         fi
 
         if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
-            swtpm_exe="$("${SUDO_CMD}" readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || swtpm_exe=""
+            swtpm_exe="$(${SUDO_CMD} readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || swtpm_exe=""
             swtpm_cmdline="$( ${SUDO_CMD} cat "/proc/$swtpm_pid/cmdline" 2>/dev/null | tr '\0' ' ' )" || swtpm_cmdline=""
             if [[ "${swtpm_exe##*/}" != "swtpm" || "$swtpm_cmdline" != *"$SWTPM_SOCKET_PATHFILE"* ]]; then
                 log_error "Il PID $swtpm_pid non identifica l’istanza swtpm attesa ($swtpm_exe); terminazione rifiutata."
@@ -87,12 +87,12 @@ cleanup_swtpm() {
                 return 1
             }
 
-            for _ in {1..50}; do
+            for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*10; attempt++)); do
                 ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null || break
                 sleep 0.1
             done
             if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
-                log_error "swtpm è ancora attivo dopo 5 secondi; conservo PID e socket."
+                log_error "swtpm è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 process_stopped=false
             fi
         fi
