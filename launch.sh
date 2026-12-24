@@ -101,6 +101,11 @@ run_timed_step() {
 #         1 = nessuna VM attiva / residui rimossi (proseguire),
 #         2 = identità o pulizia non sicura (interrompere).
 handle_existing_vm() {
+    if [[ -L "$QEMU_PID_PATHFILE" ]]; then
+        log_error "PID file QEMU è un link simbolico: non lo seguo né lo sovrascrivo."
+        return 2
+    fi
+
     local pid="" identity_status=0 choice="" spice_uri="" viewer_status=0
     local runtime_path runtime_residue=false virtiofsd_pid_path=""
     local -a privilege=() matching_pids=()
