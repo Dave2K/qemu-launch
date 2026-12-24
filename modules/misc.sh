@@ -387,11 +387,26 @@ cleanup_all() {
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
-        log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
+        log_warn "Pulizia HugePages, socket QEMU, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
     else
         cleanup_hugepages || { log_warn "Pulizia HugePages non completata."; cleanup_status=1; }
         cleanup_virtiofsd || { log_warn "Pulizia virtiofsd non completata."; cleanup_status=1; }
         cleanup_swtpm || { log_warn "Pulizia TPM non completata."; cleanup_status=1; }
+
+        # QEMU non è attivo: rimuove i socket IPC della VM, che QEMU
+        # può lasciare sul filesystem dopo arresti anomali o shutdown.
+        local socket_path
+        for socket_path in "${QEMU_QMP_SOCKET_PATHFILE:-}" "${QEMU_MONITOR_SOCKET_PATHFILE:-}"; do
+            [[ -n "$socket_path" ]] || continue
+            if [[ -e "$socket_path" || -S "$socket_path" ]]; then
+                if ! "${privilege[@]}" rm -f -- "$socket_path"; then
+                    log_warn "Impossibile rimuovere il socket QEMU: $socket_path"
+                    cleanup_status=1
+                else
+                    log_debug "Socket QEMU rimosso: $socket_path"
+                fi
+            fi
+        done
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
