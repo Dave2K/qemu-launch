@@ -39,20 +39,20 @@ fi
 pass "riconosce la VM corretta"
 
 export MOCK_VM_NAME="other-vm"
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "rifiuta un processo QEMU con nome VM differente"
 fi
 pass "rifiuta una VM con nome differente"
 
 export MOCK_VM_NAME="test-vm"
 export MOCK_PID_FILE="$tmp/other-vm.pid"
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "rifiuta un processo QEMU con PID file differente"
 fi
 pass "rifiuta un PID file differente"
 
 export MOCK_READLINK_FAIL=true
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "rifiuta identità non verificabile"
 else
     [[ $? -eq 2 ]] || fail "readlink non verificabile deve restituire status 2"
@@ -60,7 +60,7 @@ fi
 pass "segnala identità non verificabile"
 
 export MOCK_READLINK_FAIL=false MOCK_CAT_FAIL=true
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "rifiuta command line non leggibile"
 else
     [[ $? -eq 2 ]] || fail "command line non leggibile deve restituire status 2"
@@ -68,7 +68,7 @@ fi
 pass "segnala command line non verificabile"
 
 export MOCK_CAT_FAIL=false MOCK_EXE=/usr/bin/bash
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "rifiuta eseguibile estraneo"
 else
     [[ $? -eq 1 ]] || fail "eseguibile estraneo deve restituire status 1"
