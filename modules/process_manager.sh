@@ -138,7 +138,7 @@ def read_message(stream):
     return json.loads(line)
 
 def execute(stream, command):
-    stream.write((json.dumps({"execute": command}) + "\\r\\n").encode("utf-8"))
+    stream.write((json.dumps({"execute": command}) + "\r\n").encode("utf-8"))
     stream.flush()
     while True:
         response = read_message(stream)
@@ -196,7 +196,7 @@ try:
             greeting = read_message(stream)
             if "QMP" not in greeting:
                 raise RuntimeError("saluto QMP non valido")
-            stream.write((json.dumps({"execute": "qmp_capabilities"}) + "\\r\\n").encode("utf-8"))
+            stream.write((json.dumps({"execute": "qmp_capabilities"}) + "\r\n").encode("utf-8"))
             stream.flush()
             while True:
                 response = read_message(stream)
@@ -205,7 +205,7 @@ try:
                 if "error" in response:
                     raise RuntimeError(response["error"].get("desc", "qmp_capabilities fallito"))
             # quit chiude QEMU; il guest deve essere già in stato shutdown.
-            stream.write((json.dumps({"execute": "quit"}) + "\\r\\n").encode("utf-8"))
+            stream.write((json.dumps({"execute": "quit"}) + "\r\n").encode("utf-8"))
             stream.flush()
 except Exception as exc:
     print(f"QMP quit: {exc}", file=sys.stderr)
