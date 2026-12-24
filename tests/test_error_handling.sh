@@ -14,7 +14,8 @@ run_exit_case() {
         SCRIPT_CLEANUP_READY=true
         SCRIPT_CLEANUP_DONE=false
         source "$1"
-        cleanup_all() { return "$2"; }
+        cleanup_result="$2"
+        cleanup_all() { return "$cleanup_result"; }
         cleanup_logging() { return 0; }
         script_handle_exit "$3"
     ' _ "$ROOT_DIR/modules/error_handling.sh" "$cleanup_result" "$initial_status" >/dev/null 2>&1
