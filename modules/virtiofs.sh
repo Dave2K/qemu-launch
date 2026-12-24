@@ -20,13 +20,22 @@ cleanup_virtiofsd() {
         fi
 
         if kill -0 "$virtiofsd_pid" 2>/dev/null; then
-            virtiofsd_exe="$(readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || virtiofsd_exe=""
-            virtiofsd_cmdline="$(cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || virtiofsd_cmdline=""
+            virtiofsd_exe="$(readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || {
+                log_error "Identità di virtiofsd non verificabile; conservo PID e socket."
+                return 1
+            }
+            virtiofsd_cmdline="$(cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || {
+                log_error "Command line di virtiofsd non leggibile; conservo PID e socket."
+                return 1
+            }
+            if [[ -z "$virtiofsd_exe" || -z "$virtiofsd_cmdline" ]]; then
+                log_error "Identità di virtiofsd incompleta; conservo PID e socket."
+                return 1
+            fi
             if [[ "${virtiofsd_exe##*/}" != *virtiofsd* || "$virtiofsd_cmdline" != *"$VIRTIOFSD_SOCKET_PATHFILE"* ]]; then
                 log_error "Il PID $virtiofsd_pid non corrisponde al virtiofsd atteso; terminazione rifiutata."
                 return 1
             fi
-
             log_debug "Invio SIGTERM a virtiofsd (PID: $virtiofsd_pid)"
             kill -TERM "$virtiofsd_pid" 2>/dev/null || return 1
             for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*10; attempt++)); do
