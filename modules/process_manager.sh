@@ -18,6 +18,18 @@ process_manager_read_cmdline() {
     return 0
 }
 
+# Return: 0 = processo zombie (terminato); 1 = processo non zombie; 2 = stato non verificabile.
+process_is_zombie() {
+    local pid="$1" proc_stat proc_state
+    local -a privilege=()
+    [[ "$pid" =~ ^[0-9]+$ ]] || return 2
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+    proc_stat="$("${privilege[@]}" cat "/proc/$pid/stat" 2>/dev/null)" || return 2
+    proc_state="${proc_stat##*) }"
+    proc_state="${proc_state%% *}"
+    [[ "$proc_state" == "Z" ]]
+}
+
 # Return: 0 = VM corrispondente; 1 = mismatch certo/processo assente;
 #         2 = identità non verificabile.
 qemu_process_matches_vm() {
@@ -29,14 +41,12 @@ qemu_process_matches_vm() {
         return 1
     fi
 
-    # Un processo zombie non esegue più QEMU: /proc può restare presente
-    # finché il processo padre non lo raccoglie, ma le risorse guest sono rilasciate.
-    if [[ -r "/proc/$pid/stat" ]]; then
-        local proc_stat proc_state
-        proc_stat="$(<"/proc/$pid/stat")" || return 2
-        proc_state="${proc_stat##*) }"
-        proc_state="${proc_state%% *}"
-        [[ "$proc_state" == "Z" ]] && return 1
+    # Un processo zombie non esegue più QEMU: le risorse guest sono rilasciate.
+    if process_is_zombie "$pid"; then
+        return 1
+    else
+        local zombie_status=$?
+        (( zombie_status == 2 )) && return 2
     fi
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
 
