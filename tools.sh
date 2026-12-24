@@ -282,28 +282,71 @@ handle_usb_select() {
 
 guest_shutdown() {
   check_qemu_pid
-  echo "Invio comando di spegnimento guest..."
-  qemu_monitor_cmd "system_powerdown"
-  
-  # Attesa effettiva con timeout
-  local timeout=60
-  echo -n "In attesa dello spegnimento per $timeout secondi"
-  while sudo kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+
+  local timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
+  local qemu_timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
+  local guest_status="" process_status=0
+
+  [[ "$timeout" =~ ^[0-9]+$ ]] && (( timeout > 0 )) || timeout=60
+  [[ "$qemu_timeout" =~ ^[0-9]+$ ]] && (( qemu_timeout > 0 )) || qemu_timeout=15
+
+  echo "Invio richiesta ACPI al guest tramite QMP..."
+  if ! qemu_request_powerdown; then
+    echo "Errore: richiesta QMP system_powerdown non riuscita."
+    return 1
+  fi
+
+  echo -n "Attesa shutdown guest (max $timeout secondi)"
+  while (( timeout > 0 )); do
+    if qemu_process_matches_vm "$qemu_pid"; then
+      :
+    else
+      process_status=$?
+      [[ "$process_status" -eq 1 ]] && break
+      echo
+      echo "Errore: identità del processo QEMU non verificabile."
+      return 1
+    fi
+
+    if guest_status="$(qemu_query_status 2>/dev/null)" && [[ "$guest_status" == "shutdown" ]]; then
+      echo
+      echo "Guest spento. Invio QMP quit..."
+      qemu_request_quit || {
+        echo "Errore: QMP quit non riuscito."
+        return 1
+      }
+      break
+    fi
+
     echo -n "."
     sleep 1
     ((timeout--))
   done
   echo
-  
-  if [ $timeout -eq 0 ]; then
-    echo "Timeout scaduto, guest non spento"
-    return 1
-  else
-    echo "Guest spento con successo"
-    return 0
-  fi
-}
 
+  echo -n "Attesa chiusura processo QEMU (max $qemu_timeout secondi)"
+  while (( qemu_timeout > 0 )); do
+    if qemu_process_matches_vm "$qemu_pid"; then
+      echo -n "."
+      sleep 1
+      ((qemu_timeout--))
+    else
+      process_status=$?
+      [[ "$process_status" -eq 1 ]] && {
+        echo
+        echo "VM arrestata correttamente."
+        return 0
+      }
+      echo
+      echo "Errore: identità del processo QEMU non verificabile."
+      return 1
+    fi
+  done
+
+  echo
+  echo "Timeout: QEMU è ancora attivo. Nessuna terminazione forzata eseguita."
+  return 1
+}
 terminate_qemu() {
   check_qemu_pid
   echo -n "ATTENZIONE: Terminazione forzata in corso... sei sicuro? (S/n) "
