@@ -1,6 +1,6 @@
 # File: modules/virtiofs.sh
 # Descrizione: Gestione filesystem condiviso via virtiofsd.
-# Dipendenze: logging.sh, fallback_config.sh (per VIRTIOFS_* variabili)
+# Dipendenze: logging.sh, fallback_config.sh, process_manager.sh (per VIRTIOFS_* e process_is_zombie)
 # Espone: start_virtiofsd(), cleanup_virtiofsd(), build_qemu_share_args()
 # Variabili globali usate: VIRTIOFSD_SOCKET_PATHFILE, VIRTIOFS_HOST_PATH
 
