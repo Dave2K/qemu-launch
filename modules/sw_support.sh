@@ -181,6 +181,7 @@ function verify_dependencies() {
 
     declare -A deps=(
         ["groups"]="coreutils"  # Per il comando groups
+        ["pgrep"]="procps"     # Ricerca delle istanze QEMU senza PID file
     )
 
     if [[ -x "$QEMU_BIN_PATHFILE" ]]; then
