@@ -19,7 +19,9 @@ cleanup_virtiofsd() {
             return 1
         fi
 
-        if kill -0 "$virtiofsd_pid" 2>/dev/null; then
+        if process_is_zombie "$virtiofsd_pid"; then
+            log_info "virtiofsd già terminato (processo zombie); rimuovo PID e socket residui."
+        elif kill -0 "$virtiofsd_pid" 2>/dev/null; then
             virtiofsd_exe="$(readlink -f "/proc/$virtiofsd_pid/exe" 2>/dev/null)" || {
                 log_error "Identità di virtiofsd non verificabile; conservo PID e socket."
                 return 1
