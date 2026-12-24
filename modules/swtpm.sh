@@ -111,7 +111,6 @@ cleanup_swtpm() {
                 return 1
             fi
         fi
-        fi
     else
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
         if ${SUDO_CMD} test -S "$SWTPM_SOCKET_PATHFILE"; then
