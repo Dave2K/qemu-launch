@@ -56,16 +56,12 @@ fi
 
 source "${MODULES_PATH}/process_manager.sh"
 
-# Verifica permessi USB all'avvio
+# Verifica permessi USB senza bloccare l'accesso al menu principale.
+# Un problema di hotplug non deve impedire di gestire la VM o aprire Remote Viewer.
 if ! verify_usb_permissions; then
     echo
-    echo "⚠️  ATTENZIONE: Problemi di permessi rilevati!"
-    echo "Per utilizzare l'hotplug USB, risolvi i problemi sopra indicati."
-    echo "Premi INVIO per continuare senza USB hotplug o 'q' per uscire."
-    read -n1 key
-    if [[ "$key" == "q" ]]; then
-        exit 1
-    fi
+    echo "ATTENZIONE: permessi USB non corretti; l'hotplug USB potrebbe non funzionare."
+    echo "Continuo con il menu di gestione della VM."
 fi
 
 main_menu() {
