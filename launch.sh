@@ -344,7 +344,7 @@ handle_existing_vm() {
         2)
             local guest_shutdown_timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
             local qemu_exit_timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
-            local elapsed=0 qemu_elapsed=0 shutdown_status=0 force_shutdown="" guest_status=""
+            local elapsed=0 qemu_elapsed=0 shutdown_status=0 force_shutdown="" guest_status="" qemu_was_active=false restore_status=0
             if [[ ! "$guest_shutdown_timeout" =~ ^[0-9]+$ ]] || (( guest_shutdown_timeout < 1 )); then
                 guest_shutdown_timeout=60
             fi
@@ -396,6 +396,7 @@ handle_existing_vm() {
                     return 2
                 fi
                 log_warn "Terminazione SIGTERM richiesta dall'utente."
+                qemu_was_active=true
             else
                 shutdown_status=$?
                 if (( shutdown_status == 2 )); then
@@ -404,13 +405,38 @@ handle_existing_vm() {
                 fi
             fi
 
-            # Se il watcher ha già rimosso il PID file, la scelta esplicita
-            # di arresto conferma che il guest è già terminato.
-            SCRIPT_PRE_QEMU_CLEANUP=true
+            # Se QEMU è ancora attivo, garantisce che cleanup_all disponga
+            # del PID verificato: senza PID file la pulizia sarebbe solo pre-QEMU.
+            if [[ "$qemu_was_active" == true ]]; then
+                if qemu_restore_pidfile "$pid"; then
+                    SCRIPT_PRE_QEMU_CLEANUP=false
+                else
+                    restore_status=$?
+                    if (( restore_status == 1 )); then
+                        SCRIPT_PRE_QEMU_CLEANUP=true
+                    else
+                        log_error "Impossibile ripristinare in sicurezza il PID file QEMU."
+                        return 2
+                    fi
+                fi
+            else
+                SCRIPT_PRE_QEMU_CLEANUP=true
+            fi
+
             cleanup_all || {
                 log_error "Arresto o pulizia non completati: i residui non verificati sono stati conservati."
                 return 2
             }
+            if qemu_process_matches_vm "$pid"; then
+                log_error "QEMU è ancora attivo: non dichiaro concluso l'arresto."
+                return 2
+            else
+                shutdown_status=$?
+                (( shutdown_status == 1 )) || {
+                    log_error "Identità QEMU non verificabile dopo la pulizia."
+                    return 2
+                }
+            fi
             [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
                 log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
                 return 2
