@@ -221,7 +221,7 @@ qemu_find_vm_pids() {
     while IFS= read -r candidate; do
         [[ "$candidate" =~ ^[0-9]+$ ]] || continue
         if qemu_process_matches_vm "$candidate"; then
-            printf '%s\\n' "$candidate"
+            printf '%s\n' "$candidate"
         fi
     done < <(pgrep -f 'qemu-system-' 2>/dev/null || true)
 }
