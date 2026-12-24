@@ -136,6 +136,62 @@ handle_existing_vm() {
         return 1
     fi
 
+    # QEMU può restare vivo dopo lo shutdown del guest (ad esempio con
+    # -no-shutdown). In questo caso il guest è spento: non va trattato come
+    # una VM Windows ancora utilizzabile né va aperto Remote Viewer.
+    local guest_status=""
+    if guest_status="$(qemu_query_status 2>/dev/null)" && [[ "$guest_status" == "shutdown" ]]; then
+        printf '\n'
+        printf 'Windows risulta spento, ma QEMU è ancora attivo (PID %s).\n' "$pid"
+        printf '  1) Chiudi QEMU e rimuovi i file runtime\n'
+        printf '  q) Esci senza modifiche\n'
+        IFS= read -r -n 1 -p "Scelta: " choice || choice="q"
+        printf '\n'
+        case "$choice" in
+            1)
+                qemu_request_quit || {
+                    log_error "QMP non ha accettato la chiusura di QEMU."
+                    return 2
+                }
+                local wait_status=0
+                for ((i=1; i<=QEMU_SHUTDOWN_TIMEOUT*5; i++)); do
+                    if qemu_process_matches_vm "$pid"; then
+                        sleep 0.2
+                    else
+                        wait_status=$?
+                        break
+                    fi
+                done
+                if qemu_process_matches_vm "$pid"; then
+                    log_error "QEMU non è terminato dopo il comando QMP quit."
+                    return 2
+                else
+                    wait_status=$?
+                    (( wait_status == 1 )) || {
+                        log_error "Identità QEMU non verificabile dopo il comando QMP quit."
+                        return 2
+                    }
+                fi
+                SCRIPT_PRE_QEMU_CLEANUP=true
+                cleanup_all || return 2
+                [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
+                    log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
+                    return 2
+                }
+                log_success "QEMU chiuso; residui runtime rimossi."
+                return 1
+                ;;
+            q|Q|"")
+                log_info "Operazione annullata: QEMU resta attivo."
+                return 0
+                ;;
+            *)
+                log_error "Scelta non valida. QEMU resta attivo."
+                return 2
+                ;;
+        esac
+    fi
+
     printf '\n'
     printf 'VM "%s" già attiva (PID %s).\n' "$VM_NAME" "$pid"
     if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
