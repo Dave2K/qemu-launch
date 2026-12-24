@@ -130,7 +130,7 @@ qemu_restore_pidfile "$TEST_PID" || fail "non ripristina il PID file per la VM v
 [[ "$(/usr/bin/cat "$QEMU_PID_PATHFILE")" == "$TEST_PID" ]] || fail "PID file ripristinato con valore errato"
 pass "ripristina il PID file solo per il processo QEMU verificato"
 
-printf '%s\\n' "999999" > "$QEMU_PID_PATHFILE"
+printf '%s\n' "999999" > "$QEMU_PID_PATHFILE"
 if qemu_restore_pidfile "$TEST_PID"; then
     fail "sovrascrive un PID file con identità differente"
 else
