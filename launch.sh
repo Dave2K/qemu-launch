@@ -203,7 +203,7 @@ handle_existing_vm() {
                         log_warn "La VM è terminata mentre Remote Viewer era aperto."
                         SCRIPT_PRE_QEMU_CLEANUP=true
                         cleanup_all || return 2
-                        return 1
+                        return 0
                         ;;
                     *)
                         log_error "Identità della VM non verificabile dopo la chiusura di Remote Viewer."
