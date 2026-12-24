@@ -78,7 +78,7 @@ cleanup_swtpm() {
                 log_error "Identità di swtpm non verificabile: conservo PID e socket."
                 return 1
             }
-            swtpm_cmdline="$(set -o pipefail; \${SUDO_CMD} cat "/proc/\$swtpm_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || {
+            swtpm_cmdline="$(set -o pipefail; ${SUDO_CMD} cat "/proc/$swtpm_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || {
                 log_error "Command line di swtpm non leggibile: conservo PID e socket."
                 return 1
             }
