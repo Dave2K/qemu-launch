@@ -416,8 +416,11 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         fi
 
         log_operation "Apertura Remote Viewer su $spice_uri ..."
-        remote-viewer "$spice_uri"
-        viewer_exit_code=$?
+        if remote-viewer "$spice_uri"; then
+            viewer_exit_code=0
+        else
+            viewer_exit_code=$?
+        fi
         if (( viewer_exit_code != 0 )); then
             log_warn "Remote Viewer terminato con codice $viewer_exit_code; QEMU resta attivo in background."
         else
@@ -445,7 +448,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     #     ;;
     # esac
 else
-    # La trap EXIT si occupa sempre della pulizia e dell'eventuale pausa.
+    # La trap EXIT si occupa della pulizia finale.
     if [[ $exit_code -eq 0 ]]; then
         log_success "=== VM SPENTA CON SUCCESSO ==="
     else
