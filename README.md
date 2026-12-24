@@ -37,6 +37,19 @@ Per usare un file di configurazione differente:
 I percorsi relativi del file di configurazione vengono risolti prima rispetto alla
 directory corrente e, se non trovato, rispetto alla directory dello script.
 
+## VM già attiva
+
+Se il PID file identifica una VM QEMU già in esecuzione, il launcher mostra un menu
+interattivo per:
+
+1. Collegarsi alla VM esistente con Remote Viewer, se la configurazione espone SPICE.
+2. Arrestare la VM e rimuovere i file runtime verificati (PID e socket).
+3. Uscire senza modificare la VM.
+
+La pulizia non elimina i dischi virtuali né lo stato persistente di TPM. Se il processo
+o un socket non possono essere identificati con certezza, i relativi file vengono
+conservati. Il watcher del lifecycle resta attivo anche se il terminale viene chiuso.
+
 ## Configurazione della VM
 
 La configurazione è un file Bash `.conf` caricato con `source`: contiene quindi
@@ -44,7 +57,7 @@ assegnazioni e array Bash, non un formato dati isolato. Usare soltanto file di
 configurazione fidati.
 
 - `windows.conf`: esempio di configurazione Windows 11.
-- `kubuntu.conf`: esempio Linux/Kubuntu 26.04 con 8 GiB RAM, 8 vCPU, disco VirtIO Block,
+- `xubuntu.conf`: esempio Linux/Xubuntu 26.04 con 4 GiB RAM, 4 vCPU, disco VirtIO Block,
   ISO di installazione, grafica QXL/SPICE e clipboard SPICE.
 
 Le opzioni principali comprendono workspace e percorsi di storage, memoria e topologia
