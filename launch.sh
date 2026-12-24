@@ -185,8 +185,11 @@ handle_existing_vm() {
             fi
 
             log_operation "Connessione alla VM esistente: $spice_uri"
-            remote-viewer "$spice_uri"
-            viewer_status=$?
+            if remote-viewer "$spice_uri"; then
+                viewer_status=0
+            else
+                viewer_status=$?
+            fi
             if qemu_process_matches_vm "$pid"; then
                 log_info "Remote Viewer terminato; la VM resta attiva."
             else
@@ -220,8 +223,11 @@ handle_existing_vm() {
 }
 
 local_existing_vm_status=0
-handle_existing_vm
-local_existing_vm_status=$?
+if handle_existing_vm; then
+    local_existing_vm_status=0
+else
+    local_existing_vm_status=$?
+fi
 case "$local_existing_vm_status" in
     0) exit 0 ;;
     1) ;;
