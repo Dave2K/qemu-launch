@@ -138,7 +138,7 @@ handle_existing_vm() {
                 pid="${matching_pids[0]}"
                 log_warn "Processo QEMU della VM trovato tramite /proc (PID $pid); ripristino il PID file."
                 "${privilege[@]}" mkdir -p -- "$(dirname -- "$QEMU_PID_PATHFILE")" || return 2
-                if ! printf '%s\\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
+                if ! printf '%s\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
                     log_error "Impossibile ripristinare il PID file: $QEMU_PID_PATHFILE"
                     return 2
                 fi
