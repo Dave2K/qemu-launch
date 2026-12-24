@@ -66,7 +66,7 @@ cleanup_swtpm() {
 
     local swtpm_pid="" swtpm_exe="" swtpm_cmdline="" process_stopped=true
     if ${SUDO_CMD} test -f "$SWTPM_PID_PATHFILE"; then
-        swtpm_pid="$("${SUDO_CMD}" cat "$SWTPM_PID_PATHFILE" 2>/dev/null)" || swtpm_pid=""
+        swtpm_pid="$(${SUDO_CMD} cat "$SWTPM_PID_PATHFILE" 2>/dev/null)" || swtpm_pid=""
 
         if [[ ! "$swtpm_pid" =~ ^[0-9]+$ ]]; then
             log_error "PID file swtpm non valido; lascio invariati PID e socket."
@@ -74,8 +74,18 @@ cleanup_swtpm() {
         fi
 
         if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
-            swtpm_exe="$(${SUDO_CMD} readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || swtpm_exe=""
-            swtpm_cmdline="$( ${SUDO_CMD} cat "/proc/$swtpm_pid/cmdline" 2>/dev/null | tr '\0' ' ' )" || swtpm_cmdline=""
+            swtpm_exe="$(${SUDO_CMD} readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || {
+                log_error "Identità di swtpm non verificabile: conservo PID e socket."
+                return 1
+            }
+            swtpm_cmdline="$( ${SUDO_CMD} cat "/proc/$swtpm_pid/cmdline" 2>/dev/null | tr '\0' ' ' )" || {
+                log_error "Command line di swtpm non leggibile: conservo PID e socket."
+                return 1
+            }
+            if [[ -z "$swtpm_exe" || -z "$swtpm_cmdline" ]]; then
+                log_error "Identità di swtpm incompleta: conservo PID e socket."
+                return 1
+            fi
             if [[ "${swtpm_exe##*/}" != "swtpm" || "$swtpm_cmdline" != *"$SWTPM_SOCKET_PATHFILE"* ]]; then
                 log_error "Il PID $swtpm_pid non identifica l’istanza swtpm attesa ($swtpm_exe); terminazione rifiutata."
                 return 1
