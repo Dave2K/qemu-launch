@@ -80,6 +80,23 @@ di inviare segnali. Se il processo non è identificabile con certezza o resta at
 dopo SIGTERM, i file associati vengono conservati. Se esiste un socket ma manca il
 PID file, il socket non viene rimosso automaticamente.
 
+## HugePages condivise tra più VM
+
+Le modifiche a `/proc/sys/vm/nr_hugepages` sono serializzate tramite il lock
+`/run/lock/qemu-launch-hugepages.lock`. Il lock protegge la sequenza di lettura,
+incremento e verifica durante l'avvio, e la sequenza di lettura e decremento durante
+il cleanup: due istanze del launcher non devono più conteggiare reciprocamente le
+pagine riservate.
+
+Il launcher mantiene separati:
+- le pagine effettivamente allocate, usate per determinare la memoria passata a QEMU;
+- le pagine richieste e riservate, usate per ripristinare il contatore globale al
+  cleanup.
+
+Il lock coordina le istanze di Qemu Launch. Modifiche manuali o effettuate da altri
+strumenti al contatore HugePages non partecipano a questo lock e devono essere
+coordinate esternamente.
+
 ## QEMU e PID file
 
 Il PID letto dal PID file viene validato e associato alla VM tramite eseguibile,
