@@ -117,3 +117,98 @@ except Exception as exc:
     raise SystemExit(1)
 PY
 }
+
+# Restituisce lo stato del guest tramite QMP (es. running, paused, shutdown).
+# Output vuoto + codice 1 se QMP non è disponibile o la risposta non è verificabile.
+qemu_query_status() {
+    local qmp_socket="${QEMU_QMP_SOCKET_PATHFILE:-}"
+    local -a privilege=()
+    [[ -n "$qmp_socket" && -S "$qmp_socket" ]] || return 1
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    "${privilege[@]}" python3 - "$qmp_socket" <<'PY'
+import json
+import socket
+import sys
+
+def read_message(stream):
+    line = stream.readline()
+    if not line:
+        raise RuntimeError("connessione QMP chiusa")
+    return json.loads(line)
+
+def execute(stream, command):
+    stream.write((json.dumps({"execute": command}) + "\\r\\n").encode("utf-8"))
+    stream.flush()
+    while True:
+        response = read_message(stream)
+        if "event" in response:
+            continue
+        if "error" in response:
+            raise RuntimeError(response["error"].get("desc", "errore QMP"))
+        if "return" in response:
+            return response["return"]
+
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(4)
+        connection.connect(sys.argv[1])
+        with connection.makefile("rwb") as stream:
+            greeting = read_message(stream)
+            if "QMP" not in greeting:
+                raise RuntimeError("saluto QMP non valido")
+            execute(stream, "qmp_capabilities")
+            status = execute(stream, "query-status")
+            value = status.get("status") if isinstance(status, dict) else None
+            if not isinstance(value, str) or not value:
+                raise RuntimeError("stato QMP assente")
+            print(value)
+except Exception as exc:
+    print(f"QMP query-status: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
+}
+
+# Invia QMP quit: usato esclusivamente dopo aver verificato status=shutdown.
+# Non invia segnali al processo e non può spegnere un guest ancora in esecuzione.
+qemu_request_quit() {
+    local qmp_socket="${QEMU_QMP_SOCKET_PATHFILE:-}"
+    local -a privilege=()
+    [[ -n "$qmp_socket" && -S "$qmp_socket" ]] || return 1
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    "${privilege[@]}" python3 - "$qmp_socket" <<'PY'
+import json
+import socket
+import sys
+
+def read_message(stream):
+    line = stream.readline()
+    if not line:
+        raise RuntimeError("connessione QMP chiusa")
+    return json.loads(line)
+
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(4)
+        connection.connect(sys.argv[1])
+        with connection.makefile("rwb") as stream:
+            greeting = read_message(stream)
+            if "QMP" not in greeting:
+                raise RuntimeError("saluto QMP non valido")
+            stream.write((json.dumps({"execute": "qmp_capabilities"}) + "\\r\\n").encode("utf-8"))
+            stream.flush()
+            while True:
+                response = read_message(stream)
+                if "return" in response:
+                    break
+                if "error" in response:
+                    raise RuntimeError(response["error"].get("desc", "qmp_capabilities fallito"))
+            # quit chiude QEMU; il guest deve essere già in stato shutdown.
+            stream.write((json.dumps({"execute": "quit"}) + "\\r\\n").encode("utf-8"))
+            stream.flush()
+except Exception as exc:
+    print(f"QMP quit: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
+}
