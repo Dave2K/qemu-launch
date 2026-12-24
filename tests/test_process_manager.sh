@@ -37,7 +37,7 @@ fi
 MOCK
 cat > "$tmp/bin/pgrep" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\\n' "$TEST_PID"
+printf '%s\n' "$TEST_PID"
 MOCK
 chmod +x "$tmp/bin/readlink" "$tmp/bin/cat" "$tmp/bin/pgrep"
 export MOCK_PID_FILE="$QEMU_PID_PATHFILE"
