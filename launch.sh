@@ -378,8 +378,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     (
         trap - EXIT ERR INT TERM USR1
         # Il watcher deve sopravvivere alla chiusura del terminale/launcher:
-        # è responsabile della pulizia quando Windows termina QEMU.
+        # è responsabile della pulizia quando la VM termina QEMU.
         trap '' HUP
+        exec >/dev/null 2>&1
         while :; do
             if qemu_process_matches_vm "$QEMU_PID"; then
                 sleep 0.5
