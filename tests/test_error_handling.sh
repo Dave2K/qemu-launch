@@ -9,14 +9,6 @@ run_exit_case() {
     local initial_status="$3"
     local actual=0
 
-    SCRIPT_CLEANUP_READY=true
-    SCRIPT_CLEANUP_DONE=false
-    SCRIPT_ENABLE_ERR_TRAP=false
-    source "$ROOT_DIR/modules/error_handling.sh"
-
-    cleanup_all() { return "$cleanup_result"; }
-    cleanup_logging() { return 0; }
-
     set +e
     bash -c '
         SCRIPT_CLEANUP_READY=true
