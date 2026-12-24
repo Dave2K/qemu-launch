@@ -217,7 +217,7 @@ handle_existing_vm() {
     local guest_status=""
     if guest_status="$(qemu_query_status 2>/dev/null)" && [[ "$guest_status" == "shutdown" ]]; then
         printf '\n'
-        printf 'Windows risulta spento, ma QEMU è ancora attivo (PID %s).\n' "$pid"
+        printf 'Il guest risulta spento, ma QEMU è ancora attivo (PID %s).\n' "$pid"
         printf '  1) Chiudi QEMU e rimuovi i file runtime\n'
         printf '  q) Esci senza modifiche\n'
         IFS= read -r -n 1 -p "Scelta: " choice || choice="q"
