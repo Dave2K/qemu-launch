@@ -214,6 +214,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
         [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
+        if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
+            rm -f -- "$QEMU_CAPTURE_PATH"
+        fi
         exit "$exit_code"
     fi    
     # Attendi che il file PID sia creato e leggilo.
@@ -239,6 +242,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         die
     fi
     log_info "pid qemu: $QEMU_PID"
+    if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
+        rm -f -- "$QEMU_CAPTURE_PATH"
+    fi
 
     log_debug "Watcher cleanup_all in abilitazione..."
     # Il watcher pulisce solo quando il PID non identifica più questa VM.
@@ -335,7 +341,7 @@ else
         log_success "=== VM SPENTA CON SUCCESSO ==="
     else
         log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
-        [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && cat "$QEMU_LOG_STDOUTERR_PATHFILE"
+        [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
     fi
 
     if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
