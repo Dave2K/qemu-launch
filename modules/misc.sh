@@ -396,7 +396,7 @@ cleanup_all() {
         # QEMU non è attivo: rimuove i socket IPC della VM, che QEMU
         # può lasciare sul filesystem dopo arresti anomali o shutdown.
         local socket_path
-        for socket_path in "${QEMU_QMP_SOCKET_PATHFILE:-}" "${QEMU_MONITOR_SOCKET_PATHFILE:-}"; do
+        for socket_path in "${QEMU_QMP_SOCKET_PATHFILE:-}" "${QEMU_MONITOR_SOCKET_PATHFILE:-}" "${SPICE_SOCKET_PATHFILE:-}"; do
             [[ -n "$socket_path" ]] || continue
             if [[ -e "$socket_path" || -S "$socket_path" ]]; then
                 if ! "${privilege[@]}" rm -f -- "$socket_path"; then
@@ -411,6 +411,7 @@ cleanup_all() {
 
     if [[ "$qemu_still_running" == true ]]; then
         log_warn "Pulizia finale rinviata: risorse runtime conservate."
+        cleanup_status=1
     elif (( cleanup_status == 0 )); then
         log_success "Pulizia finale completata"
     else
