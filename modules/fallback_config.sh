@@ -334,7 +334,7 @@ HUGEPAGES_ALLOCATION_SUCCESS=false
 VM_MEMORY_ALLOCATED="$VM_MEMORY_REQUEST"
 
 SPICE_PORT="${SPICE_PORT:=5902}"
-SPICE_PARAMS="port=$SPICE_PORT,disable-ticketing=on,addr=0.0.0.0,seamless-migration=on" # ,agent-mouse=on"
+SPICE_PARAMS="${SPICE_PARAMS:-port=$SPICE_PORT,disable-ticketing=on,addr=127.0.0.1,seamless-migration=on}" # ,agent-mouse=on"
 
 
 QEMU_BIN_PATHFILE="${QEMU_BIN_PATHFILE:-qemu-system-x86_64}"
