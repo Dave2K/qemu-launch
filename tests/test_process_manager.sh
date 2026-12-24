@@ -74,7 +74,7 @@ fi
 pass "segnala command line non verificabile"
 
 export MOCK_CAT_FAIL=false MOCK_NO_NAME=true
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "accettato processo senza -name"
 else
     [[ $? -eq 2 ]] || fail "assenza -name deve restituire status 2"
@@ -82,7 +82,7 @@ fi
 pass "segnala nome VM non verificabile"
 
 export MOCK_NO_NAME=false MOCK_NO_PIDFILE=true
-if qemu_process_matches_vm "$"; then
+if qemu_process_matches_vm "$$"; then
     fail "accettato processo senza -pidfile"
 else
     [[ $? -eq 2 ]] || fail "assenza -pidfile deve restituire status 2"
