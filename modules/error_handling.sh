@@ -35,7 +35,10 @@ script_handle_exit() {
     if [[ "${SCRIPT_CLEANUP_READY:-false}" == true && "${SCRIPT_CLEANUP_DONE:-false}" != true ]] \
         && declare -F cleanup_all >/dev/null 2>&1; then
         SCRIPT_CLEANUP_DONE=true
-        cleanup_all || printf '\nATTENZIONE: la pulizia finale non è riuscita completamente.\n' >&2
+        if ! cleanup_all; then
+            printf '\nATTENZIONE: la pulizia finale non è riuscita completamente.\n' >&2
+            (( status != 0 )) || status=1
+        fi
     fi
 
     if declare -F cleanup_logging >/dev/null 2>&1; then
