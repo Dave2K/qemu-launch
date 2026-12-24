@@ -54,8 +54,15 @@ cleanup_virtiofsd() {
         fi
     else
         if [[ -S "$VIRTIOFSD_SOCKET_PATHFILE" ]]; then
-            log_error "Socket virtiofsd presente senza PID file: non lo rimuovo per evitare di scollegare un daemon non identificato."
-            return 1
+            local unix_socket_table
+            unix_socket_table="$(cat /proc/net/unix 2>/dev/null)" || {
+                log_error "Impossibile verificare i socket Unix: conservo il socket virtiofsd."
+                return 1
+            }
+            if awk -v path="$VIRTIOFSD_SOCKET_PATHFILE" '$NF == path { found=1 } END { exit !found }' <<< "$unix_socket_table"; then
+                log_error "Socket virtiofsd ancora attivo senza PID file: non lo rimuovo."
+                return 1
+            fi
         fi
     fi
 
