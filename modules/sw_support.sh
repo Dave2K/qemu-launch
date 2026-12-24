@@ -192,6 +192,11 @@ function verify_dependencies() {
         return 1
     fi
 
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" && "$QEMU_DAEMONIZE" != "true" ]]; then
+        log_error "DISPLAY_REMOTE_VIEWER=true richiede QEMU_DAEMONIZE=true."
+        return 1
+    fi
+
     if [[ "$SWTPM_ENABLED" == "true" ]] && ! command -v swtpm >/dev/null 2>&1; then
         log_error "swtpm richiesto ma non disponibile nel PATH."
         return 1
