@@ -407,6 +407,9 @@ cleanup_all() {
                 fi
             fi
         done
+        if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
+            rmdir -- "$(dirname -- "$SPICE_SOCKET_PATHFILE")" 2>/dev/null || true
+        fi
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
