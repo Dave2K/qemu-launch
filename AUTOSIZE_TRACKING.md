@@ -2,18 +2,24 @@
 
 **Data aggiornamento:** 2026-12-24  
 **Repository:** `Dave2K/qemu-launch`  
-**Branch di lavoro:** `fix/phase1-stabilization`  
-**Stato:** problema ancora aperto; nessuna modifica applicativa proposta in questo documento.
+**Branch di lavoro:** `fix/runtime-lifecycle-safety`  
+**Stato:** attività corrente; problema ancora aperto.
 
-## 1. Problema
+## 1. Priorità corrente
+
+La prossima attività del progetto è risolvere l'autosize della VM **Xubuntu**.
+
+L'obiettivo è ottenere l'aggiornamento automatico della risoluzione del desktop guest quando la finestra di Remote Viewer viene ridimensionata o massimizzata.
+
+Non iniziare in parallelo il gestore multi-VM: resta un'implementazione futura documentata in `docs/future-implementations.md`.
+
+## 2. Problema
 
 Nella VM Xubuntu avviata con QEMU, Remote Viewer si collega correttamente al server SPICE tramite socket Unix e funziona quando la finestra non è massimizzata.
 
 Il ridimensionamento automatico della risoluzione del guest (**autosize**) non funziona. In precedenza, massimizzando Remote Viewer si verificavano anche blocco del mouse, schermo nero e tastiera non funzionante. Dopo l'installazione di componenti nel guest questi blocchi non si sono più ripresentati, ma l'autosize continua a non funzionare.
 
-**Obiettivo:** ottenere il ridimensionamento automatico della risoluzione del desktop guest quando si ridimensiona o massimizza la finestra di Remote Viewer.
-
-## 2. Configurazione attuale rilevante
+## 3. Configurazione attuale rilevante
 
 File `xubuntu.conf`:
 
@@ -40,7 +46,7 @@ Componenti QEMU generati dal progetto:
 - Server SPICE: socket Unix definito da `SPICE_PARAMS`.
 - `launch.sh` attende il socket e avvia Remote Viewer con URI `spice+unix:///run/user/1000/qemu/VM-Xubuntu/spice.sock`.
 
-## 3. Verifiche e risultati riportati
+## 4. Verifiche e risultati riportati
 
 - Connessione Remote Viewer tramite socket Unix: funzionante.
 - Remote Viewer non massimizzato: funzionamento regolare.
@@ -50,39 +56,27 @@ Componenti QEMU generati dal progetto:
 - Non è stato acquisito un output conclusivo di `xrandr --query`.
 - Non è stata accertata in modo conclusivo la sessione grafica effettiva (X11 oppure Wayland) né l'attività dell'agente nella sessione utente.
 
-## 4. Parametri SPICE già confrontati
+## 5. Ipotesi da verificare
 
-La configurazione del progetto è funzionalmente equivalente, per il canale agente, a quella che usa:
+L'autosize richiede che l'agente SPICE nella sessione grafica guest riceva e applichi gli eventi di ridimensionamento, con supporto del server grafico.
 
-- `-vga qxl`
-- `-device virtio-serial-pci`
-- `-chardev spicevmc,id=spicechannel0,name=vdagent`
-- `-device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0`
-
-L'identificativo `vdagent` oppure `spicechannel0` è un nome interno: non cambia il funzionamento se il riferimento è coerente.
-
-La differenza `-spice port=5930,...` rispetto a `-spice unix=on,addr=...` riguarda il trasporto (TCP contro socket Unix), non la presenza del server SPICE. Non c'è al momento una ragione dimostrata per passare a TCP.
-
-## 5. Ipotesi ancora da verificare
-
-L'autosize richiede che l'agente SPICE nella sessione grafica guest riceva e applichi gli eventi di ridimensionamento, con supporto del server grafico (ad esempio X11/RandR).
-
-Possibili punti da verificare, senza considerarli diagnosi già confermate:
+Verificare, senza considerare le ipotesi come diagnosi già confermate:
 
 1. Agente SPICE di sistema e agente della sessione utente effettivamente attivi.
-2. Sessione grafica X11 o Wayland e supporto del relativo desktop.
-3. Rilevamento e applicazione delle modalità di risoluzione da parte del server grafico.
-4. Compatibilità specifica tra desktop environment, QXL e versione di `spice-vdagent`.
+2. Tipo di sessione grafica X11 o Wayland.
+3. Rilevamento e applicazione delle modalità di risoluzione da parte del server grafico (incluso `xrandr --query` quando applicabile).
+4. Compatibilità tra Xubuntu/XFCE, QXL, SPICE e versione di `spice-vdagent`.
 
-## 6. Prossima prova consigliata
+## 6. Piano di lavoro
 
-Se si decide di cambiare distribuzione guest, prima prova consigliata:
+1. Raccogliere nel guest Xubuntu le informazioni mancanti: sessione grafica, processi e servizi SPICE agent, dispositivi video e output di `xrandr`.
+2. Verificare il percorso completo degli eventi resize da Remote Viewer al guest.
+3. Correggere prima la configurazione o il componente responsabile, se la causa è identificabile.
+4. Se XFCE non gestisce correttamente gli eventi SPICE, valutare un piccolo daemon guest che rilevi il cambio dimensione e applichi la risoluzione disponibile.
+5. Valutare Rust per l'eventuale daemon solo dopo aver dimostrato che serve un componente aggiuntivo; non è una soluzione già scelta né implementata.
+6. Ripetere i test di ridimensionamento, massimizzazione, ripristino finestra, mouse, tastiera e clipboard.
 
-**Debian 13 con GNOME avviato in sessione Xorg.**
-
-È una prova comparativa, non una soluzione già verificata. Mantenere invariati QEMU, QXL, canale SPICE agent e trasporto socket Unix, così da isolare la variabile desktop/distribuzione.
-
-Non modificare ulteriormente i parametri QEMU alla cieca e non sostituire il socket Unix con TCP senza una necessità concreta.
+Mantenere invariati QEMU, QXL, canale SPICE agent e trasporto socket Unix durante la diagnosi iniziale, così da isolare la variabile guest. Non passare a TCP o cambiare parametri QEMU senza evidenza tecnica.
 
 ## 7. Commit applicati in precedenza
 
@@ -92,4 +86,4 @@ Non modificare ulteriormente i parametri QEMU alla cieca e non sostituire il soc
 
 ---
 
-**Punto di ripartenza:** risolvere l'autosize del guest. La connessione SPICE tramite socket Unix è già funzionante; il problema residuo è il ridimensionamento della risoluzione dentro Xubuntu.
+**Punto di ripartenza:** diagnosi e correzione dell'autosize nella VM Xubuntu. La connessione SPICE tramite socket Unix è già funzionante; il problema residuo è il ridimensionamento della risoluzione dentro il guest.
