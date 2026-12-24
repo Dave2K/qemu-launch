@@ -69,3 +69,51 @@ qemu_process_matches_vm() {
     [[ "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
        "$pidfile" == "$QEMU_PID_PATHFILE" ]]
 }
+
+
+# Richiede lo spegnimento ACPI del guest tramite QMP.
+# Non termina direttamente QEMU: il guest deve poter completare lo shutdown.
+qemu_request_powerdown() {
+    local qmp_socket="${QEMU_QMP_SOCKET_PATHFILE:-}"
+    local -a privilege=()
+    [[ -n "$qmp_socket" && -S "$qmp_socket" ]] || return 1
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    "${privilege[@]}" python3 - "$qmp_socket" <<'PY'
+import json
+import socket
+import sys
+
+def read_message(stream):
+    line = stream.readline()
+    if not line:
+        raise RuntimeError("connessione QMP chiusa")
+    return json.loads(line)
+
+def execute(stream, command):
+    stream.write((json.dumps({"execute": command}) + "\r\n").encode("utf-8"))
+    stream.flush()
+    while True:
+        response = read_message(stream)
+        if "event" in response:
+            continue
+        if "error" in response:
+            raise RuntimeError(response["error"].get("desc", "errore QMP"))
+        if "return" in response:
+            return response["return"]
+
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(4)
+        connection.connect(sys.argv[1])
+        with connection.makefile("rwb") as stream:
+            greeting = read_message(stream)
+            if "QMP" not in greeting:
+                raise RuntimeError("saluto QMP non valido")
+            execute(stream, "qmp_capabilities")
+            execute(stream, "system_powerdown")
+except Exception as exc:
+    print(f"QMP powerdown: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
+}
