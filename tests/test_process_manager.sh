@@ -35,7 +35,11 @@ else
     exec /usr/bin/cat "$@"
 fi
 MOCK
-chmod +x "$tmp/bin/readlink" "$tmp/bin/cat"
+cat > "$tmp/bin/pgrep" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\\n' "$TEST_PID"
+MOCK
+chmod +x "$tmp/bin/readlink" "$tmp/bin/cat" "$tmp/bin/pgrep"
 export MOCK_PID_FILE="$QEMU_PID_PATHFILE"
 PATH="$tmp/bin:$PATH"
 
@@ -103,5 +107,10 @@ else
     [[ $? -eq 1 ]] || fail "PID non numerico deve restituire status 1"
 fi
 pass "rifiuta PID non numerico"
+
+export MOCK_EXE=/usr/bin/qemu-system-x86_64 MOCK_VM_NAME=test-vm MOCK_PID_FILE="$QEMU_PID_PATHFILE"
+found_pids="$(qemu_find_vm_pids)"
+[[ "$found_pids" == "$TEST_PID" ]] || fail "ricerca QEMU non ha recuperato il PID corretto: $found_pids"
+pass "recupera la VM corretta anche senza fare affidamento sul PID file"
 
 echo "Test identità completato."
