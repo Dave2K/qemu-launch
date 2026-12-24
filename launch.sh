@@ -214,7 +214,9 @@ handle_existing_vm() {
             ;;
         2)
             log_operation "Arresto della VM esistente e pulizia dei file runtime ..."
-            SCRIPT_PRE_QEMU_CLEANUP=false
+            # La scelta esplicita di arresto conferma che, se il PID file viene
+            # rimosso dal watcher concorrente, QEMU è già terminato.
+            SCRIPT_PRE_QEMU_CLEANUP=true
             cleanup_all || {
                 log_error "Arresto o pulizia non completati: i residui non verificati sono stati conservati."
                 return 2
