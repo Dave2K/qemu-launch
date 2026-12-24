@@ -212,3 +212,16 @@ except Exception as exc:
     raise SystemExit(1)
 PY
 }
+
+# Cerca tutte le istanze QEMU che dichiarano esattamente questa VM e questo PID file.
+# Serve quando il PID file manca o è obsoleto: evita di avviare una seconda istanza
+# e consente di distinguere residui filesystem da un processo QEMU ancora attivo.
+qemu_find_vm_pids() {
+    local candidate
+    while IFS= read -r candidate; do
+        [[ "$candidate" =~ ^[0-9]+$ ]] || continue
+        if qemu_process_matches_vm "$candidate"; then
+            printf '%s\\n' "$candidate"
+        fi
+    done < <(pgrep -f 'qemu-system-' 2>/dev/null || true)
+}
