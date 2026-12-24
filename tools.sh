@@ -477,7 +477,8 @@ info_qemu_menu() {
 }
 
 riprendi_finestra_qemu() {
-  local spice_socket="/run/user/1000/qemu/VM-Windows/spice.sock"
+  local spice_socket="${SPICE_SOCKET_PATHFILE:-}"
+  local spice_uri=""
 
   if ! command -v remote-viewer >/dev/null 2>&1; then
     echo "Errore: remote-viewer non è installato o non è disponibile nel PATH." >&2
@@ -486,18 +487,31 @@ riprendi_finestra_qemu() {
     return 1
   fi
 
-  if [[ ! -S "$spice_socket" ]]; then
-    echo "Errore: socket SPICE non trovato: $spice_socket" >&2
-    echo "Controlla che la VM Windows sia ancora in esecuzione e che il socket sia corretto." >&2
-    read -rsn1 -p "Premi un tasto per continuare..."
-    echo
+  if [[ -n "$spice_socket" ]]; then
+    if [[ ! -S "$spice_socket" ]]; then
+      echo "Errore: socket SPICE non trovato: $spice_socket" >&2
+      echo "Controlla che la VM sia ancora in esecuzione e che il socket sia corretto." >&2
+      read -rsn1 -p "Premi un tasto per continuare..."
+      echo
+      return 1
+    fi
+    spice_uri="spice+unix://$spice_socket"
+  elif [[ "${SPICE_PORT:-}" =~ ^[0-9]+$ ]]; then
+    spice_uri="spice://127.0.0.1:$SPICE_PORT"
+    if ! ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
+      echo "Errore: server SPICE non raggiungibile sulla porta $SPICE_PORT." >&2
+      read -rsn1 -p "Premi un tasto per continuare..."
+      echo
+      return 1
+    fi
+  else
+    echo "Errore: endpoint SPICE non configurato per questa VM." >&2
     return 1
   fi
 
-  remote-viewer "spice+unix://$spice_socket" >/dev/null 2>&1 &
-  echo "Finestra QEMU riaperta tramite SPICE (remote-viewer PID $!)."
+  remote-viewer "$spice_uri" >/dev/null 2>&1 &
+  echo "Finestra VM riaperta tramite Remote Viewer (PID $!)."
   return 0
 }
-
   
 main_menu
