@@ -171,6 +171,9 @@ printf "%s\n" "${qemu_arguments[@]}" > "${SCRIPT_PATH}/qemu_args.txt"
 
 # Imposta umask per creare socket con permessi corretti
 umask 0007
+if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
+    mkdir -p "$(dirname "$SPICE_SOCKET_PATHFILE")"
+fi
 
 STARTUP_END_NS=$(date +%s%N)
 STARTUP_TOTAL_MS=$(((STARTUP_END_NS - STARTUP_TIMER_START_NS) / 1000000))
@@ -236,24 +239,36 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
 
         # Attendi che QEMU resti vivo e che il server SPICE accetti connessioni.
         spice_ready=false
-        for i in {1..20}; do
-            if ! kill -0 "$QEMU_PID" 2>/dev/null; then
-                break
-            fi
-            if ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
-                spice_ready=true
-                break
-            fi
-            sleep 0.25
-        done
+        if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
+            spice_uri="spice+unix://${SPICE_SOCKET_PATHFILE}"
+            for i in {1..40}; do
+                if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                    break
+                fi
+                [[ -S "$SPICE_SOCKET_PATHFILE" ]] && { spice_ready=true; break; }
+                sleep 0.25
+            done
+        else
+            spice_uri="spice://127.0.0.1:$SPICE_PORT"
+            for i in {1..20}; do
+                if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                    break
+                fi
+                if ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
+                    spice_ready=true
+                    break
+                fi
+                sleep 0.25
+            done
+        fi
         if [[ "$spice_ready" != "true" ]]; then
-            log_error "Server SPICE non disponibile sulla porta $SPICE_PORT oppure QEMU è terminato."
+            log_error "Server SPICE non disponibile oppure QEMU è terminato."
             [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && tail -n 60 "$QEMU_LOG_STDOUTERR_PATHFILE"
             die
         fi
 
-        log_operation "Apertura Remote Viewer su spice://127.0.0.1:$SPICE_PORT ..."
-        remote-viewer "spice://127.0.0.1:$SPICE_PORT"
+        log_operation "Apertura Remote Viewer su $spice_uri ..."
+        remote-viewer "$spice_uri"
         viewer_exit_code=$?
         if (( viewer_exit_code != 0 )); then
             log_warn "Remote Viewer terminato con codice $viewer_exit_code; QEMU resta attivo in background."
