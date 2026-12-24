@@ -126,7 +126,9 @@ directory.
 
 ## Validazione
 
-Il workflow `.github/workflows/validate-shell.yml` controlla la sintassi Bash e
-Python. Un esito positivo di questi controlli non dimostra che la VM sia avviabile:
-eseguire anche test runtime sul sistema host con la combinazione effettiva di
-controller, dischi, IOThread, VirtIOFS, TPM e USB.
+La validazione viene eseguita manualmente sull'host Linux: controllare la sintassi
+degli script Bash e Python ed eseguire i test di regressione locali. Non vengono
+utilizzati workflow o GitHub Actions per questo repository. Un esito positivo dei
+controlli statici non dimostra che la VM sia avviabile: eseguire anche test runtime
+sul sistema host con la combinazione effettiva di controller, dischi, IOThread,
+VirtIOFS, TPM e USB.
