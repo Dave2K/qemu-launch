@@ -17,11 +17,13 @@ export TEST_PID="$$"
 
 cat > "$tmp/bin/readlink" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' "/usr/bin/qemu-system-x86_64"
+[[ "${MOCK_READLINK_FAIL:-false}" == true ]] && exit 1
+printf '%s\n' "${MOCK_EXE:-/usr/bin/qemu-system-x86_64}"
 MOCK
 cat > "$tmp/bin/cat" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "/proc/${TEST_PID}/cmdline" ]]; then
+    [[ "${MOCK_CAT_FAIL:-false}" == true ]] && exit 1
     printf '%s\0' "qemu-system-x86_64" "-name" "${MOCK_VM_NAME:-test-vm}" "-pidfile" "${MOCK_PID_FILE}"
 else
     exec /usr/bin/cat "$@"
@@ -48,5 +50,36 @@ if qemu_process_matches_vm "$"; then
     fail "rifiuta un processo QEMU con PID file differente"
 fi
 pass "rifiuta un PID file differente"
+
+export MOCK_READLINK_FAIL=true
+if qemu_process_matches_vm "$"; then
+    fail "rifiuta identità non verificabile"
+else
+    [[ $? -eq 2 ]] || fail "readlink non verificabile deve restituire status 2"
+fi
+pass "segnala identità non verificabile"
+
+export MOCK_READLINK_FAIL=false MOCK_CAT_FAIL=true
+if qemu_process_matches_vm "$"; then
+    fail "rifiuta command line non leggibile"
+else
+    [[ $? -eq 2 ]] || fail "command line non leggibile deve restituire status 2"
+fi
+pass "segnala command line non verificabile"
+
+export MOCK_CAT_FAIL=false MOCK_EXE=/usr/bin/bash
+if qemu_process_matches_vm "$"; then
+    fail "rifiuta eseguibile estraneo"
+else
+    [[ $? -eq 1 ]] || fail "eseguibile estraneo deve restituire status 1"
+fi
+pass "rifiuta eseguibile estraneo"
+
+if qemu_process_matches_vm "non-pid"; then
+    fail "rifiuta PID non numerico"
+else
+    [[ $? -eq 1 ]] || fail "PID non numerico deve restituire status 1"
+fi
+pass "rifiuta PID non numerico"
 
 echo "Test identità completato."
