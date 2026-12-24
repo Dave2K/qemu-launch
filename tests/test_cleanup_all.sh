@@ -56,9 +56,7 @@ pass "cleanup_all propaga il fallimento TPM"
 
 HUGEPAGES_FAIL=0 VIRTIOFS_FAIL=0 SWTPM_FAIL=0
 rm -f "$QEMU_PID_PATHFILE"
-if cleanup_all; then
-    fail "cleanup_all deve segnalare la pulizia rinviata senza PID file"
-fi
-pass "cleanup_all segnala le risorse conservate quando manca il PID file"
+cleanup_all || fail "la pulizia rinviata deve restare non fatale quando manca il PID file"
+pass "cleanup_all conserva le risorse e non blocca un avvio senza PID file"
 
 echo "Test cleanup_all completato."
