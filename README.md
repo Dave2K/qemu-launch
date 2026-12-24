@@ -43,10 +43,11 @@ Se il PID file identifica una VM QEMU già in esecuzione, il launcher mostra un 
 interattivo per:
 
 1. Collegarsi alla VM esistente con Remote Viewer, se la configurazione espone SPICE.
-2. Arrestare la VM e rimuovere i file runtime verificati (PID e socket).
+2. Richiedere prima lo spegnimento ACPI del guest tramite QMP; se non termina entro
+   il timeout, il launcher chiede conferma prima di inviare SIGTERM.
 3. Uscire senza modificare la VM.
 
-La pulizia non elimina i dischi virtuali né lo stato persistente di TPM. Se il processo
+La pulizia rimuove i file runtime verificati (PID e socket), ma non elimina i dischi virtuali né lo stato persistente di TPM. Se il processo
 o un socket non possono essere identificati con certezza, i relativi file vengono
 conservati. Il watcher del lifecycle resta attivo anche se il terminale viene chiuso.
 
