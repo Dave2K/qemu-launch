@@ -83,7 +83,7 @@ PID file, il socket non viene rimosso automaticamente.
 ## HugePages condivise tra più VM
 
 Le modifiche a `/proc/sys/vm/nr_hugepages` sono serializzate tramite il lock
-`/run/lock/qemu-launch-hugepages.lock`. Il lock protegge la sequenza di lettura,
+`/run/lock/qemu-launch-hugepages.lock` (permessi `0660`, proprietario `root:kvm`). Il lock protegge la sequenza di lettura,
 incremento e verifica durante l'avvio, e la sequenza di lettura e decremento durante
 il cleanup: due istanze del launcher non devono più conteggiare reciprocamente le
 pagine riservate.
