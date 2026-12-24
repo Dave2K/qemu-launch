@@ -1,172 +1,134 @@
 #!/bin/bash
 # File: modules/misc.sh
 
-# Verifica ambiente di lavoro con opzione interattiva
+# Verifica ambiente di lavoro con opzione interattiva.
+# Le correzioni vengono verificate; l'aggiunta al gruppo kvm richiede un nuovo login.
 check_environment() {
     log_operation "Verifica ambiente e permessi ..."
-    
+
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local hugepages_path="${HUGEPAGES_PATH:-/dev/hugepages}"
+    local cpuinfo_path="${CPUINFO_PATH:-/proc/cpuinfo}"
+    local current_user user_groups answer
     local issues_found=false
-    local fix_applied=false
-    
-    # 1. Verifica gruppo KVM
-    if ! groups | grep -q '\bkvm\b'; then
-        issues_found=true
+
+    current_user="$(id -un)" || {
+        log_error "Impossibile determinare l'utente corrente."
+        return 1
+    }
+    user_groups="$(id -nG "$current_user")" || {
+        log_error "Impossibile verificare i gruppi dell'utente."
+        return 1
+    }
+
+    # 1. Gruppo KVM: usermod non aggiorna i gruppi del processo corrente.
+    if [[ " $user_groups " != *" kvm "* ]]; then
         echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: L'utente $(whoami) non è nel gruppo kvm"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Aggiungi l'utente al gruppo kvm:"
-        echo "     sudo usermod -aG kvm $(whoami)"
-        echo "  2. Riloggati o esegui:"
-        echo "     newgrp kvm"
-        echo "  3. Verifica con:"
-        echo "     groups | grep kvm"
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+        echo "ATTENZIONE: l'utente $current_user non appartiene al gruppo kvm."
+        read -r -n1 -p "Aggiungere automaticamente l'utente al gruppo kvm? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo usermod -aG kvm $(whoami)
-            echo "✅ Utente aggiunto al gruppo kvm!"
-            echo "Per rendere effettivo, esegui: newgrp kvm o riloggati"
-            fix_applied=true
+            if sudo usermod -aG kvm "$current_user"; then
+                log_warn "Utente aggiunto al gruppo kvm. Eseguire un nuovo login e rilanciare."
+            else
+                log_error "Impossibile aggiungere l'utente al gruppo kvm."
+            fi
         fi
+        return 1
     fi
-    
-    # 2. Verifica permessi /dev/kvm
-    if [[ ! -e /dev/kvm ]]; then
+
+    # 2. Dispositivo KVM.
+    if [[ ! -e "$kvm_device" ]]; then
+        log_error "Dispositivo KVM non trovato: $kvm_device"
         issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Dispositivo /dev/kvm non trovato"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Verifica che i moduli kernel siano caricati:"
-        echo "     sudo modprobe kvm"
-        echo "  2. Verifica che la virtualizzazione sia abilitata nel BIOS/UEFI"
-        echo "===================================================================="
-        echo
-    elif [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
-        issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/kvm"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  sudo chown root:kvm /dev/kvm"
-        echo "  sudo chmod 0660 /dev/kvm"
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+    elif [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
+        read -r -n1 -p "Correggere proprietario e permessi di $kvm_device? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo chown root:kvm /dev/kvm
-            sudo chmod 0660 /dev/kvm
-            fix_applied=true
-            echo "✅ Permessi /dev/kvm corretti!"
+            if ! sudo chown root:kvm "$kvm_device" ||
+               ! sudo chmod 0660 "$kvm_device"; then
+                log_error "Correzione dei permessi KVM non riuscita."
+                issues_found=true
+            fi
+        else
+            issues_found=true
+        fi
+        if [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
+            log_error "Permessi di lettura/scrittura ancora insufficienti su $kvm_device."
+            issues_found=true
         fi
     fi
-    
-    # 3. Verifica permessi hugepages (se abilitati)
-    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
-        if [[ ! -d /dev/hugepages ]]; then
-            issues_found=true
-            echo
-            echo "===================================================================="
-            echo "⚠️  ATTENZIONE: Directory /dev/hugepages non trovata"
-            echo "--------------------------------------------------------------------"
-            echo "Per risolvere:"
-            echo "  sudo mkdir -p /dev/hugepages"
-            echo "===================================================================="
-            echo
-            
-            read -n1 -p "Vuoi creare la directory? (s/n): " answer
-            echo
-            if [[ "$answer" == "s" ]]; then
-                sudo mkdir -p /dev/hugepages
-                fix_applied=true
-                echo "✅ Directory /dev/hugepages creata!"
+
+    # 3. HugePages: crea e imposta i permessi, poi verifica il risultato.
+    if [[ "${HUGEPAGES_ENABLED:-false}" == "true" ]] &&
+       { [[ ! -d "$hugepages_path" ]] || [[ ! -w "$hugepages_path" ]]; }; then
+        read -r -n1 -p "Creare/correggere directory e permessi di $hugepages_path? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            if ! sudo mkdir -p "$hugepages_path" ||
+               ! sudo chown root:kvm "$hugepages_path" ||
+               ! sudo chmod 0770 "$hugepages_path"; then
+                log_error "Correzione della directory HugePages non riuscita."
+                issues_found=true
             fi
-        elif [[ ! -w /dev/hugepages ]]; then
+        else
             issues_found=true
-            echo
-            echo "===================================================================="
-            echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/hugepages"
-            echo "--------------------------------------------------------------------"
-            echo "Per risolvere:"
-            echo "  sudo chown root:kvm /dev/hugepages"
-            echo "  sudo chmod 0770 /dev/hugepages"
-            echo "===================================================================="
-            echo
-            
-            read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
-            echo
-            if [[ "$answer" == "s" ]]; then
-                sudo chown root:kvm /dev/hugepages
-                sudo chmod 0770 /dev/hugepages
-                fix_applied=true
-                echo "✅ Permessi /dev/hugepages corretti!"
-            fi
+        fi
+        if [[ ! -d "$hugepages_path" || ! -w "$hugepages_path" ]]; then
+            log_error "Directory HugePages assente o non scrivibile: $hugepages_path"
+            issues_found=true
         fi
     fi
-    
-    # 4. Verifica supporto virtualizzazione CPU
-    if ! grep -Eq 'svm|vmx' /proc/cpuinfo; then
+
+    # 4. Supporto virtualizzazione CPU.
+    if [[ ! -r "$cpuinfo_path" ]] || ! grep -Eq 'svm|vmx' "$cpuinfo_path"; then
+        log_error "Virtualizzazione CPU non disponibile o non rilevabile."
         issues_found=true
-        echo
-        echo "===================================================================="
-        echo "❌ ERRORE CRITICO: Virtualizzazione CPU non abilitata nel BIOS/UEFI!"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Riavvia il computer ed entra nel BIOS/UEFI"
-        echo "  2. Abilita le opzioni di virtualizzazione (VT-x/AMD-V)"
-        echo "  3. Salva le impostazioni e riavvia"
-        echo "===================================================================="
-        echo
     fi
-    
-    # 5. Se sono state applicate correzioni, riverifica
-    if $fix_applied; then
-        echo "Correzioni applicate, verifica nuovamente..."
-        check_environment
-        return
+
+    if [[ "$issues_found" == "true" ]]; then
+        log_error "Verifica ambiente fallita."
+        return 1
     fi
-    
-    # 6. Se ci sono problemi non risolti, termina
-    if $issues_found; then
-        echo
-        echo "================================================================"
-        echo "❌ PROBLEMI RILEVATI:"
-        [[ ! -r /dev/kvm ]] && echo " - Problemi con /dev/kvm"
-        [[ "$HUGEPAGES_ENABLED" == "true" && ! -w /dev/hugepages ]] && echo " - Problemi con hugepages"
-        echo "================================================================"
-        die
-    fi
-    
+
     log_success "Verifica ambiente e permessi completata"
+    return 0
 }
 
-# Funzione di riparazione automatica permessi (non interattiva)
+# Riparazione automatica permessi, con propagazione e verifica degli errori.
 fix_environment_perms() {
     log_operation "Riparazione automatica permessi ambiente ..."
-    
-    # 1. /dev/kvm
-    if [[ -e /dev/kvm ]]; then
-        sudo chown root:kvm /dev/kvm 2>/dev/null && log_debug "Permessi /dev/kvm corretti"
-        sudo chmod 0660 /dev/kvm 2>/dev/null
+
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local hugepages_path="${HUGEPAGES_PATH:-/dev/hugepages}"
+    local status=0
+
+    if [[ ! -e "$kvm_device" ]]; then
+        log_error "Dispositivo KVM non trovato: $kvm_device"
+        status=1
+    else
+        sudo chown root:kvm "$kvm_device" 2>/dev/null || status=1
+        sudo chmod 0660 "$kvm_device" 2>/dev/null || status=1
+        [[ -r "$kvm_device" && -w "$kvm_device" ]] || status=1
     fi
-    
-    # 2. Hugepages
-    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
-        sudo mkdir -p /dev/hugepages 2>/dev/null
-        sudo chown root:kvm /dev/hugepages 2>/dev/null && log_debug "Permessi /dev/hugepages corretti"
-        sudo chmod 0770 /dev/hugepages 2>/dev/null
+
+    if [[ "${HUGEPAGES_ENABLED:-false}" == "true" ]]; then
+        sudo mkdir -p "$hugepages_path" 2>/dev/null || status=1
+        if [[ -d "$hugepages_path" ]]; then
+            sudo chown root:kvm "$hugepages_path" 2>/dev/null || status=1
+            sudo chmod 0770 "$hugepages_path" 2>/dev/null || status=1
+        else
+            status=1
+        fi
+        [[ -w "$hugepages_path" ]] || status=1
     fi
-    
-    log_success "Riparazione automatica completata"
+
+    if (( status == 0 )); then
+        log_success "Riparazione automatica completata"
+    else
+        log_error "Riparazione automatica incompleta."
+    fi
+    return "$status"
 }
 
 # RIPARAZIONE PERMESSI USB
