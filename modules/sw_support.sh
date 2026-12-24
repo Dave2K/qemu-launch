@@ -180,9 +180,22 @@ function verify_dependencies() {
     log_operation "Controllo dipendenze principali ..."
 
     declare -A deps=(
-        # ["remote-viewer"]="virt-viewer"
         ["groups"]="coreutils"  # Per il comando groups
     )
+
+    if [[ -x "$QEMU_BIN_PATHFILE" ]]; then
+        :
+    elif command -v "$QEMU_BIN_PATHFILE" >/dev/null 2>&1; then
+        :
+    else
+        log_error "Binario QEMU non disponibile o non eseguibile: $QEMU_BIN_PATHFILE"
+        return 1
+    fi
+
+    if [[ "$SWTPM_ENABLED" == "true" ]] && ! command -v swtpm >/dev/null 2>&1; then
+        log_error "swtpm richiesto ma non disponibile nel PATH."
+        return 1
+    fi
 
     if [[ "$VIRTIOFS_ENABLED" == "true" ]]; then
         deps["$VIRTIOFSD_BIN_PATHFILE"]="virtiofsd"
