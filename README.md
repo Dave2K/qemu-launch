@@ -150,6 +150,8 @@ virtiofsd e i dispositivi passthrough effettivamente utilizzati.
 
 ## Documentazione
 
+- [Implementazioni future e gestore multi-VM testuale](docs/future-implementations.md)
+- [Tracciamento autosize SPICE / Xubuntu](AUTOSIZE_TRACKING.md)
 - [Storage QEMU `-drive`](docs/drive.md)
 - [NVMe in QEMU](docs/nvme.md)
 - [Bus e object QEMU](docs/bus_object.md)
