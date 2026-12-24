@@ -134,8 +134,15 @@ fix_environment_perms() {
 # RIPARAZIONE PERMESSI USB
 fix_permissions() {
     log_operation "Verifica permessi dispositivi ..."
-    
-    local device_count=$(get_device_count)
+
+    local status=0
+    local index
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local device_count
+    if ! device_count=$(get_device_count) || [[ ! "$device_count" =~ ^[0-9]+$ ]]; then
+        log_error "Impossibile determinare il numero di dispositivi configurati."
+        return 1
+    fi
     for ((index=1; index<=device_count; index++)); do
         local device_type=$(get_device_type "$index")
         local device_file=$(get_device_param "$index" "file" true)
@@ -173,9 +180,20 @@ fix_permissions() {
                         read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
                         echo
                         if [[ "$answer" == "s" ]]; then
-                            sudo chown root:kvm "$dev_path"
-                            sudo chmod 660 "$dev_path"
-                            echo "✅ Permessi corretti per $dev_path"
+                            if sudo chown root:kvm "$dev_path" &&
+                               sudo chmod 660 "$dev_path"; then
+                                current_perm="$(stat -c "%a" "$dev_path" 2>/dev/null)" || current_perm=""
+                                current_owner="$(stat -c "%U:%G" "$dev_path" 2>/dev/null)" || current_owner=""
+                                if [[ "$current_perm" == "660" && "$current_owner" == "root:kvm" ]]; then
+                                    echo "✅ Permessi corretti per $dev_path"
+                                else
+                                    log_error "Verifica permessi USB fallita: $dev_path"
+                                    status=1
+                                fi
+                            else
+                                log_error "Correzione permessi USB fallita: $dev_path"
+                                status=1
+                            fi
                         else
                             log_warn "Permessi USB non corretti - problemi possibili"
                         fi
@@ -221,9 +239,20 @@ fix_permissions() {
                     read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
                     echo
                     if [[ "$answer" == "s" ]]; then
-                        sudo chown root:$target_group "$real_path"
-                        sudo chmod 660 "$real_path"
-                        echo "✅ Permessi corretti per $real_path"
+                        if sudo chown root:$target_group "$real_path" &&
+                           sudo chmod 660 "$real_path"; then
+                            current_perm="$(stat -c "%a" "$real_path" 2>/dev/null)" || current_perm=""
+                            current_owner="$(stat -c "%U:%G" "$real_path" 2>/dev/null)" || current_owner=""
+                            if [[ "$current_perm" == "660" && "$current_owner" == "root:$target_group" ]]; then
+                                echo "✅ Permessi corretti per $real_path"
+                            else
+                                log_error "Verifica permessi dispositivo fallita: $real_path"
+                                status=1
+                            fi
+                        else
+                            log_error "Correzione permessi dispositivo fallita: $real_path"
+                            status=1
+                        fi
                     else
                         log_warn "Permessi dispositivo non corretti - problemi possibili"
                     fi
@@ -234,30 +263,45 @@ fix_permissions() {
         fi
     done
     
-    # 3. Verifica aggiuntiva per /dev/kvm (sempre necessario)
-    if [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
+    # 3. Verifica aggiuntiva del dispositivo KVM.
+    if [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
         echo
         echo "===================================================================="
-        echo "⚠️  Permessi insufficienti su /dev/kvm"
+        echo "⚠️  Permessi insufficienti su $kvm_device"
         echo "--------------------------------------------------------------------"
         echo "Per risolvere:"
-        echo "  sudo chown root:kvm /dev/kvm"
-        echo "  sudo chmod 0660 /dev/kvm"
+        echo "  sudo chown root:kvm $kvm_device"
+        echo "  sudo chmod 0660 $kvm_device"
         echo "===================================================================="
         echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+
+        read -r -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo chown root:kvm /dev/kvm
-            sudo chmod 0660 /dev/kvm
-            echo "✅ Permessi /dev/kvm corretti!"
+            if sudo chown root:kvm "$kvm_device" &&
+               sudo chmod 0660 "$kvm_device"; then
+                if [[ -r "$kvm_device" && -w "$kvm_device" ]]; then
+                    echo "✅ Permessi $kvm_device corretti!"
+                else
+                    log_error "Verifica permessi KVM fallita: $kvm_device"
+                    status=1
+                fi
+            else
+                log_error "Correzione permessi KVM fallita: $kvm_device"
+                status=1
+            fi
         else
-            log_warn "Permessi /dev/kvm insufficienti - problemi possibili"
+            log_warn "Permessi $kvm_device insufficienti - problemi possibili"
         fi
     fi
-    
+
+    if (( status != 0 )); then
+        log_error "Verifica permessi dispositivi completata con errori."
+        return 1
+    fi
+
     log_success "Verifica permessi dispositivi completata"
+    return 0
 }
 
 # Funzione per verificare se un file esiste
