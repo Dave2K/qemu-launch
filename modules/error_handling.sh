@@ -45,22 +45,7 @@ script_handle_exit() {
         cleanup_logging || true
     fi
 
-    if (( status != 0 )) && [[ -t 0 ]]; then
-        local key
 
-        printf '\n'
-        # Durante l'attesa Ctrl+C non deve chiudere lo script: l'unico tasto
-        # che conferma la chiusura è q.
-        trap '' INT
-        while true; do
-            if ! IFS= read -r -n 1 -s -p "Premi 'q' per chiudere... " key; then
-                # Evita un'attesa infinita se lo standard input viene chiuso.
-                break
-            fi
-            [[ "$key" == "q" ]] && break
-        done
-        printf '\n'
-    fi
 
     exit "$status"
 }
