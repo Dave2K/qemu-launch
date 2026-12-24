@@ -102,9 +102,10 @@ run_timed_step() {
 #         2 = identità o pulizia non sicura (interrompere).
 handle_existing_vm() {
     local pid="" identity_status=0 choice="" spice_uri="" viewer_status=0
-    local runtime_path runtime_residue=false
+    local runtime_path runtime_residue=false virtiofsd_pid_path=""
     local -a privilege=() matching_pids=()
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+    [[ -n "${VIRTIOFSD_SOCKET_PATHFILE:-}" ]] && virtiofsd_pid_path="${VIRTIOFSD_SOCKET_PATHFILE}.pid"
 
     # Prima usa il PID file, ma non lo considera l'unica fonte di verità.
     # Se manca, è malformato o punta a un PID non più valido, cerca il processo
@@ -136,7 +137,8 @@ handle_existing_vm() {
             1)
                 pid="${matching_pids[0]}"
                 log_warn "Processo QEMU della VM trovato tramite /proc (PID $pid); ripristino il PID file."
-                if ! printf '%s\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
+                "${privilege[@]}" mkdir -p -- "$(dirname -- "$QEMU_PID_PATHFILE")" || return 2
+                if ! printf '%s\\n' "$pid" | "${privilege[@]}" tee "$QEMU_PID_PATHFILE" >/dev/null; then
                     log_error "Impossibile ripristinare il PID file: $QEMU_PID_PATHFILE"
                     return 2
                 fi
@@ -155,7 +157,7 @@ handle_existing_vm() {
                     "${QEMU_MONITOR_SOCKET_PATHFILE:-}" \
                     "${SPICE_SOCKET_PATHFILE:-}" \
                     "${VIRTIOFSD_SOCKET_PATHFILE:-}" \
-                    "${VIRTIOFSD_SOCKET_PATHFILE:-}.pid" \
+                    "$virtiofsd_pid_path" \
                     "${SWTPM_PID_PATHFILE:-}" \
                     "${SWTPM_SOCKET_PATHFILE:-}"; do
                     [[ -n "$runtime_path" ]] || continue
