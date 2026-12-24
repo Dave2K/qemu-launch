@@ -110,10 +110,11 @@ cleanup_swtpm() {
             }
 
             for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*10; attempt++)); do
+                process_is_zombie "$swtpm_pid" && break
                 ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null || break
                 sleep 0.1
             done
-            if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
+            if ! process_is_zombie "$swtpm_pid" && ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
                 log_error "swtpm è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 process_stopped=false
             fi
