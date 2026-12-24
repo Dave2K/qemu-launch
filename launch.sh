@@ -213,9 +213,45 @@ handle_existing_vm() {
             fi
             ;;
         2)
-            log_operation "Arresto della VM esistente e pulizia dei file runtime ..."
-            # La scelta esplicita di arresto conferma che, se il PID file viene
-            # rimosso dal watcher concorrente, QEMU è già terminato.
+            local guest_shutdown_timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
+            local elapsed=0 shutdown_status=0 force_shutdown=""
+            [[ "$guest_shutdown_timeout" =~ ^[0-9]+$ ]] || guest_shutdown_timeout=60
+
+            log_operation "Richiesta di spegnimento al sistema operativo guest tramite QMP ..."
+            if qemu_request_powerdown; then
+                log_info "Richiesta ACPI inviata. Attendo lo spegnimento del guest (timeout: ${guest_shutdown_timeout}s)."
+                while (( elapsed < guest_shutdown_timeout )); do
+                    if qemu_process_matches_vm "$pid"; then
+                        sleep 1
+                        ((elapsed += 1))
+                    else
+                        shutdown_status=$?
+                        break
+                    fi
+                done
+            else
+                log_warn "QMP non disponibile: non è stato possibile richiedere lo spegnimento ACPI."
+            fi
+
+            if qemu_process_matches_vm "$pid"; then
+                printf '\nLa VM è ancora attiva.\n'
+                IFS= read -r -n 1 -p "Vuoi terminare QEMU forzatamente con SIGTERM? (s/N): " force_shutdown || force_shutdown="n"
+                printf '\n'
+                if [[ "$force_shutdown" != "s" && "$force_shutdown" != "S" ]]; then
+                    log_warn "Spegnimento annullato: la VM resta attiva."
+                    return 2
+                fi
+                log_warn "Terminazione forzata richiesta dall'utente."
+            else
+                shutdown_status=$?
+                if (( shutdown_status == 2 )); then
+                    log_error "Identità QEMU non verificabile: non termino il processo."
+                    return 2
+                fi
+            fi
+
+            # Se il watcher ha già rimosso il PID file, la scelta esplicita
+            # di arresto conferma che il guest è già terminato.
             SCRIPT_PRE_QEMU_CLEANUP=true
             cleanup_all || {
                 log_error "Arresto o pulizia non completati: i residui non verificati sono stati conservati."
