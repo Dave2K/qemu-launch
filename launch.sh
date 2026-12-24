@@ -140,8 +140,6 @@ handle_existing_vm() {
     printf 'VM "%s" già attiva (PID %s).\n' "$VM_NAME" "$pid"
     if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
         printf '  1) Apri la VM esistente con Remote Viewer\n'
-    else
-        printf '  1) Remote Viewer non configurato per questa VM\n'
     fi
     printf '  2) Arresta la VM e rimuovi i file runtime\n'
     printf '  q) Esci senza modifiche\n'
@@ -215,7 +213,9 @@ handle_existing_vm() {
         2)
             local guest_shutdown_timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
             local elapsed=0 shutdown_status=0 force_shutdown=""
-            [[ "$guest_shutdown_timeout" =~ ^[0-9]+$ ]] || guest_shutdown_timeout=60
+            if [[ ! "$guest_shutdown_timeout" =~ ^[0-9]+$ ]] || (( guest_shutdown_timeout < 1 )); then
+                guest_shutdown_timeout=60
+            fi
 
             log_operation "Richiesta di spegnimento al sistema operativo guest tramite QMP ..."
             if qemu_request_powerdown; then
