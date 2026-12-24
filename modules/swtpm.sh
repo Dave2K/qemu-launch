@@ -124,7 +124,7 @@ cleanup_swtpm() {
         log_debug "File PID non trovato: $SWTPM_PID_PATHFILE"
         if ${SUDO_CMD} test -S "$SWTPM_SOCKET_PATHFILE"; then
             local unix_socket_table
-            unix_socket_table="$("${SUDO_CMD}" cat /proc/net/unix 2>/dev/null)" || {
+            unix_socket_table="$(${SUDO_CMD} cat /proc/net/unix 2>/dev/null)" || {
                 log_error "Impossibile verificare i socket Unix: conservo il socket swtpm."
                 return 1
             }
