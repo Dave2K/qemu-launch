@@ -122,6 +122,30 @@ unset MOCK_PROC_STATE
 export MOCK_EXE=/usr/bin/qemu-system-x86_64 MOCK_VM_NAME=test-vm MOCK_PID_FILE="$QEMU_PID_PATHFILE"
 found_pids="$(qemu_find_vm_pids)"
 [[ "$found_pids" == "$TEST_PID" ]] || fail "ricerca QEMU non ha recuperato il PID corretto: $found_pids"
+
 pass "recupera la VM corretta anche senza fare affidamento sul PID file"
+
+rm -f -- "$QEMU_PID_PATHFILE"
+qemu_restore_pidfile "$TEST_PID" || fail "non ripristina il PID file per la VM verificata"
+[[ "$(/usr/bin/cat "$QEMU_PID_PATHFILE")" == "$TEST_PID" ]] || fail "PID file ripristinato con valore errato"
+pass "ripristina il PID file solo per il processo QEMU verificato"
+
+printf '%s\\n' "999999" > "$QEMU_PID_PATHFILE"
+if qemu_restore_pidfile "$TEST_PID"; then
+    fail "sovrascrive un PID file con identità differente"
+else
+    [[ $? -eq 2 ]] || fail "PID file incoerente deve restituire status 2"
+fi
+[[ "$(/usr/bin/cat "$QEMU_PID_PATHFILE")" == "999999" ]] || fail "PID file estraneo è stato modificato"
+pass "rifiuta di sovrascrivere un PID file appartenente a un'altra istanza"
+
+rm -f -- "$QEMU_PID_PATHFILE"
+ln -s "$tmp/target.pid" "$QEMU_PID_PATHFILE"
+if qemu_restore_pidfile "$TEST_PID"; then
+    fail "segue o sovrascrive un PID file simbolico"
+else
+    [[ $? -eq 2 ]] || fail "PID file simbolico deve restituire status 2"
+fi
+pass "rifiuta PID file simbolici"
 
 echo "Test identità completato."
