@@ -237,18 +237,6 @@ handle_existing_vm() {
     esac
 }
 
-local_existing_vm_status=0
-if handle_existing_vm; then
-    local_existing_vm_status=0
-else
-    local_existing_vm_status=$?
-fi
-case "$local_existing_vm_status" in
-    0) exit 0 ;;
-    1) ;;
-    *) die ;;
-esac
-
 case "$VM_OS_TYPE" in
     WINDOWS | LINUX | MACOS) ;;
     *) 
@@ -271,6 +259,19 @@ run_timed_step "Verifica moduli kernel" verify_kernel_modules || die
 
 # Verifica ambiente
 run_timed_step "Verifica ambiente" check_environment || die
+
+# Tutti i controlli preliminari sono completati: gestisce ora l'eventuale VM già attiva.
+local_existing_vm_status=0
+if handle_existing_vm; then
+    local_existing_vm_status=0
+else
+    local_existing_vm_status=$?
+fi
+case "$local_existing_vm_status" in
+    0) exit 0 ;;
+    1) ;;
+    *) die ;;
+esac
 
 # Da qui in avanti il launcher possiede risorse runtime e può eseguire cleanup EXIT.
 SCRIPT_CLEANUP_READY=true
