@@ -52,7 +52,10 @@ qemu_process_matches_vm() {
         esac
     done
 
-    [[ -n "${VM_NAME_SANITIZED:-${VM_NAME:-}}" &&
-       -n "$name" && "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
-       -n "${QEMU_PID_PATHFILE:-}" && "$pidfile" == "$QEMU_PID_PATHFILE" ]]
+    [[ -n "$name" && -n "$pidfile" &&
+       -n "${VM_NAME_SANITIZED:-${VM_NAME:-}}" &&
+       -n "${QEMU_PID_PATHFILE:-}" ]] || return 2
+
+    [[ "$name" == "${VM_NAME_SANITIZED:-$VM_NAME}" &&
+       "$pidfile" == "$QEMU_PID_PATHFILE" ]]
 }
