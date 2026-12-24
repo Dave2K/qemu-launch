@@ -383,7 +383,7 @@ handle_existing_vm() {
             done
 
             if qemu_process_matches_vm "$pid"; then
-                printf '\nLa VM è ancora attiva (stato guest: ${guest_status:-non verificabile}).\n'
+                printf "\nLa VM è ancora attiva (stato guest: %s).\n" "${guest_status:-non verificabile}"
                 IFS= read -r -n 1 -p "Vuoi terminare QEMU con SIGTERM? (s/N): " force_shutdown || force_shutdown="n"
                 printf '\n'
                 if [[ "$force_shutdown" != "s" && "$force_shutdown" != "S" ]]; then
