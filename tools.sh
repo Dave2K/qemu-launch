@@ -13,13 +13,19 @@ if ! source "${SCRIPT_PATH}/tools_utils.sh"; then
     exit 1
 fi
 
-config_file="windows.conf"
-while getopts "c:" opt; do
+# La configurazione deve essere scelta esplicitamente: mai usare Windows come default.
+config_file=""
+while getopts ":c:" opt; do
     case $opt in
         c) config_file="$OPTARG" ;;
-        *) echo "Uso: $0 [-c config_file]" >&2; exit 2 ;;
+        :) echo "Errore: -$OPTARG richiede un file di configurazione" >&2; exit 2 ;;
+        \?) echo "Uso: $0 -c <config_file>" >&2; exit 2 ;;
     esac
 done
+if [[ -z "$config_file" ]]; then
+    echo "Errore: configurazione obbligatoria. Usa: $0 -c <config_file>" >&2
+    exit 2
+fi
 
 if [[ "$config_file" != /* && ! -f "$config_file" && -f "${SCRIPT_PATH}/$config_file" ]]; then
     config_file="${SCRIPT_PATH}/$config_file"
