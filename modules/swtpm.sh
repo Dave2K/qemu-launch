@@ -18,8 +18,14 @@ setup_swtpm() {
     
     # Avvio swtpm con gestione PID
     log_debug "Avvio swtpm... "
-    mkdir -p "$SWTPM_STATE_PATH"
-    chmod 700 "$SWTPM_STATE_PATH"
+    mkdir -p "$SWTPM_STATE_PATH" || {
+        log_error "Impossibile creare la directory di stato TPM: $SWTPM_STATE_PATH"
+        return 1
+    }
+    chmod 700 "$SWTPM_STATE_PATH" || {
+        log_error "Impossibile impostare i permessi della directory di stato TPM."
+        return 1
+    }
     local swtpm_log_target="$SWTPM_LOG_PATHFILE"
     if [[ "${SWTPM_LOG_ENABLED:-true}" != "true" ]]; then
         # Mantiene il logging interno di swtpm disattivato senza creare file.
@@ -31,7 +37,10 @@ setup_swtpm() {
       --log file="$swtpm_log_target",level=20,truncate \
       --tpm2 \
       --daemon \
-      --pid file="$SWTPM_PID_PATHFILE" 
+      --pid file="$SWTPM_PID_PATHFILE" || {
+        log_error "Avvio di swtpm fallito."
+        return 1
+    }
     #   2>$SWTPM_LOG_PATHFILE &
 
     # Attesa socket con timeout
