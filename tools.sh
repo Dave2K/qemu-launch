@@ -373,6 +373,14 @@ terminate_qemu() {
   echo
   
   if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+    echo "QEMU non ha terminato con SIGTERM."
+    echo "SIGKILL può causare perdita di dati nel guest."
+    echo -n "Vuoi procedere con SIGKILL? (s/N) "
+    read -r force_answer
+    if [[ "$force_answer" != "s" && "$force_answer" != "S" ]]; then
+      echo "Terminazione forzata annullata; QEMU resta attivo."
+      return 1
+    fi
     echo "Forzatura terminazione con SIGKILL"
     if ! $SUDO_CMD kill -SIGKILL "$qemu_pid"; then
       echo "Errore: impossibile inviare SIGKILL a QEMU $qemu_pid"
