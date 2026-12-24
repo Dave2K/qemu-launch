@@ -45,7 +45,7 @@ prepare_qemu_arguments() {
     # In modalità GTK mantiene il backend QEMU vdagent già supportato.
     if [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]]; then
         qemu_arguments_ref+=( -device virtio-serial-pci,id=virtio-serial0 )
-        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" || "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
             qemu_arguments_ref+=(
                 -chardev spicevmc,id=vdagent,name=vdagent
                 -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
@@ -78,11 +78,16 @@ prepare_qemu_arguments() {
         add_qemu_args_by_builder "$builder" qemu_arguments_ref
     done
 
+    # Server SPICE per client esterno Remote Viewer.
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        qemu_arguments_ref+=( -spice "$SPICE_PARAMS" )
+    fi
+
     # extra
     [ "$QEMU_BOOT_MENU_ENABLED" = "true" ] && qemu_arguments_ref+=( -boot menu=on,splash-time=10 )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
-    if [[ "$QEMU_WINDOW" == "true" ]]; then
+    if [[ "$QEMU_WINDOW" == "true" && "${DISPLAY_REMOTE_VIEWER:-false}" != "true" ]]; then
         if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
             qemu_arguments_ref+=( -display spice-app )
         else
