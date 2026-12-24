@@ -60,36 +60,6 @@ source "${MODULES_PATH}/fallback_config.sh"
 source "${MODULES_PATH}/process_manager.sh"
 
 
-# ====================================================
-# VERIFICA OBBLIGATORIA GRUPPO KVM
-# ====================================================
-if ! groups | grep -q '\bkvm\b'; then
-    log_error "L'utente non è nel gruppo 'kvm'. Per risolvere:"
-    log_error "  sudo usermod -aG kvm $USER"
-    log_error "e poi esegui un nuovo login o esegui 'newgrp kvm'."
-    die
-fi
-
-if [[ -f "$QEMU_PID_PATHFILE" ]]; then
-    pid="$( ${SUDO_CMD} cat "$QEMU_PID_PATHFILE" 2>/dev/null )" || pid=""
-    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
-        log_warn "PID file non valido: rimuovo soltanto il file $QEMU_PID_PATHFILE"
-        ${SUDO_CMD} rm -f "$QEMU_PID_PATHFILE" || die
-    elif qemu_process_matches_vm "$pid"; then
-        log_error "La VM '$VM_NAME' risulta già attiva (PID $pid)."
-        log_error "Identità verificata tramite eseguibile, -name e -pidfile."
-        die
-    else
-        match_status=$?
-        if [[ "$match_status" -eq 2 ]]; then
-            log_error "Impossibile verificare l'identità del processo PID $pid; avvio annullato."
-            die
-        fi
-        log_warn "PID file obsoleto o riferito a un'altra istanza: rimuovo $QEMU_PID_PATHFILE"
-        ${SUDO_CMD} rm -f "$QEMU_PID_PATHFILE" || die
-    fi
-fi
-
 source "${MODULES_PATH}/hugepages.sh"
 source "${MODULES_PATH}/misc.sh"
 source "${MODULES_PATH}/host_info.sh"
@@ -125,6 +95,136 @@ run_timed_step() {
     log_info "Durata [$label]: ${elapsed_ms} ms"
     return "$status"
 }
+
+# Gestione interattiva di una VM già avviata.
+# Return: 0 = scelta gestita (non avviare una seconda istanza),
+#         1 = nessuna VM attiva / residui rimossi (proseguire),
+#         2 = identità o pulizia non sicura (interrompere).
+handle_existing_vm() {
+    [[ -f "$QEMU_PID_PATHFILE" ]] || return 1
+
+    local pid="" identity_status=0 choice="" spice_uri="" viewer_status=0
+    pid="$("${SUDO_CMD}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
+
+    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+        log_error "PID file non valido o non leggibile: $QEMU_PID_PATHFILE"
+        log_error "Non elimino file senza aver verificato a quale processo appartengono."
+        return 2
+    fi
+
+    if qemu_process_matches_vm "$pid"; then
+        identity_status=0
+    else
+        identity_status=$?
+    fi
+
+    if (( identity_status == 2 )); then
+        log_error "Identità del PID $pid non verificabile: nessuna risorsa verrà rimossa."
+        return 2
+    fi
+
+    if (( identity_status == 1 )); then
+        log_warn "PID file obsoleto: il PID $pid non identifica più la VM '$VM_NAME'."
+        SCRIPT_PRE_QEMU_CLEANUP=true
+        cleanup_all || return 2
+        [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
+            log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
+            return 2
+        }
+        return 1
+    fi
+
+    printf '\n'
+    printf 'VM "%s" già attiva (PID %s).\n' "$VM_NAME" "$pid"
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        printf '  1) Apri la VM esistente con Remote Viewer\n'
+    else
+        printf '  1) Remote Viewer non configurato per questa VM\n'
+    fi
+    printf '  2) Arresta la VM e rimuovi i file runtime\n'
+    printf '  q) Esci senza modifiche\n'
+    IFS= read -r -n 1 -p "Scelta: " choice || choice="q"
+    printf '\n'
+
+    case "$choice" in
+        1)
+            if [[ "${DISPLAY_REMOTE_VIEWER:-false}" != "true" ]]; then
+                log_error "Remote Viewer non è abilitato nella configurazione di questa VM."
+                return 2
+            fi
+            command -v remote-viewer >/dev/null 2>&1 || {
+                log_error "remote-viewer non disponibile. Installa virt-viewer."
+                return 2
+            }
+
+            if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
+                for ((i=1; i<=40; i++)); do
+                    [[ -S "$SPICE_SOCKET_PATHFILE" ]] && break
+                    if ! qemu_process_matches_vm "$pid"; then
+                        log_error "La VM è terminata mentre attendevo il socket SPICE."
+                        return 2
+                    fi
+                    sleep 0.25
+                done
+                [[ -S "$SPICE_SOCKET_PATHFILE" ]] || {
+                    log_error "Socket SPICE non disponibile: $SPICE_SOCKET_PATHFILE"
+                    return 2
+                }
+                spice_uri="spice+unix://$SPICE_SOCKET_PATHFILE"
+            elif [[ "${SPICE_PORT:-}" =~ ^[0-9]+$ ]]; then
+                spice_uri="spice://127.0.0.1:$SPICE_PORT"
+                ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null || {
+                    log_error "Server SPICE non raggiungibile sulla porta $SPICE_PORT."
+                    return 2
+                }
+            else
+                log_error "Nessun endpoint SPICE configurato per Remote Viewer."
+                return 2
+            fi
+
+            log_operation "Connessione alla VM esistente: $spice_uri"
+            remote-viewer "$spice_uri"
+            viewer_status=$?
+            if qemu_process_matches_vm "$pid"; then
+                log_info "Remote Viewer terminato; la VM resta attiva."
+            else
+                log_warn "La VM non risulta più attiva dopo la chiusura di Remote Viewer."
+            fi
+            return "$viewer_status"
+            ;;
+        2)
+            log_operation "Arresto della VM esistente e pulizia dei file runtime ..."
+            SCRIPT_PRE_QEMU_CLEANUP=false
+            cleanup_all || {
+                log_error "Arresto o pulizia non completati: i residui non verificati sono stati conservati."
+                return 2
+            }
+            [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
+                log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
+                return 2
+            }
+            log_success "VM arrestata e file runtime rimossi."
+            return 0
+            ;;
+        q|Q|"")
+            log_info "Operazione annullata: la VM resta attiva."
+            return 0
+            ;;
+        *)
+            log_error "Scelta non valida. La VM resta attiva."
+            return 2
+            ;;
+    esac
+}
+
+local_existing_vm_status=0
+handle_existing_vm
+local_existing_vm_status=$?
+case "$local_existing_vm_status" in
+    0) exit 0 ;;
+    1) ;;
+    *) die ;;
+esac
 
 SCRIPT_CLEANUP_READY=true
 
