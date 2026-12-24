@@ -234,9 +234,20 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
             die
         fi
 
-        # Verifica che il processo QEMU sia ancora vivo prima di aprire il client.
-        if ! kill -0 "$QEMU_PID" 2>/dev/null; then
-            log_error "QEMU è terminato prima dell'apertura di Remote Viewer."
+        # Attendi che QEMU resti vivo e che il server SPICE accetti connessioni.
+        spice_ready=false
+        for i in {1..20}; do
+            if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                break
+            fi
+            if ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
+                spice_ready=true
+                break
+            fi
+            sleep 0.25
+        done
+        if [[ "$spice_ready" != "true" ]]; then
+            log_error "Server SPICE non disponibile sulla porta $SPICE_PORT oppure QEMU è terminato."
             [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && tail -n 60 "$QEMU_LOG_STDOUTERR_PATHFILE"
             die
         fi
