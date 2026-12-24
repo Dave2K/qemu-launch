@@ -56,7 +56,22 @@ pass "cleanup_all propaga il fallimento TPM"
 
 HUGEPAGES_FAIL=0 VIRTIOFS_FAIL=0 SWTPM_FAIL=0
 rm -f "$QEMU_PID_PATHFILE"
+SCRIPT_PRE_QEMU_CLEANUP=false
 cleanup_all || fail "la pulizia rinviata deve restare non fatale quando manca il PID file"
 pass "cleanup_all conserva le risorse e non blocca un avvio senza PID file"
+
+# Prima dell'avvio QEMU, le risorse create in questa esecuzione sono certamente
+# scollegate da un guest: vanno rilasciate anche se manca il PID file QEMU.
+SCRIPT_PRE_QEMU_CLEANUP=true
+HUGEPAGES_CALLS=0
+VIRTIOFS_CALLS=0
+SWTPM_CALLS=0
+cleanup_hugepages() { ((HUGEPAGES_CALLS+=1)); ((HUGEPAGES_FAIL)) && return 1; return 0; }
+cleanup_virtiofsd() { ((VIRTIOFS_CALLS+=1)); ((VIRTIOFS_FAIL)) && return 1; return 0; }
+cleanup_swtpm() { ((SWTPM_CALLS+=1)); ((SWTPM_FAIL)) && return 1; return 0; }
+cleanup_all || fail "cleanup pre-QEMU deve riuscire senza PID file"
+[[ "$HUGEPAGES_CALLS" -eq 1 && "$VIRTIOFS_CALLS" -eq 1 && "$SWTPM_CALLS" -eq 1 ]] ||
+    fail "cleanup pre-QEMU non ha rilasciato tutte le risorse"
+pass "cleanup pre-QEMU rilascia HugePages, virtiofsd e TPM senza PID QEMU"
 
 echo "Test cleanup_all completato."
