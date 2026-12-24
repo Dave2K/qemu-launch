@@ -24,14 +24,19 @@ die() {
     exit "$status"
 }
 
-# Defaults e opzioni CLI
-config_file="windows.conf"
-while getopts "c:" opt; do
+# La configurazione deve essere scelta esplicitamente: mai avviare Windows per default.
+config_file=""
+while getopts ":c:" opt; do
     case $opt in
         c) config_file="$OPTARG" ;;
-        *) echo "Uso: $0 [-c config_file]" >&2; exit 2 ;;
+        :) echo "Errore: -$OPTARG richiede un file di configurazione" >&2; exit 2 ;;
+        \?) echo "Uso: $0 -c <config_file>" >&2; exit 2 ;;
     esac
 done
+if [[ -z "$config_file" ]]; then
+    echo "Errore: configurazione obbligatoria. Usa: $0 -c <config_file>" >&2
+    exit 2
+fi
 
 # Se il percorso relativo non esiste nella directory corrente, prova accanto allo script.
 if [[ "$config_file" != /* && ! -f "$config_file" && -f "${SCRIPT_PATH}/$config_file" ]]; then
