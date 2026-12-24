@@ -24,7 +24,7 @@ cleanup_virtiofsd() {
                 log_error "Identità di virtiofsd non verificabile; conservo PID e socket."
                 return 1
             }
-            virtiofsd_cmdline="$(cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || {
+            virtiofsd_cmdline="$(set -o pipefail; cat "/proc/$virtiofsd_pid/cmdline" 2>/dev/null | tr '\0' ' ')" || {
                 log_error "Command line di virtiofsd non leggibile; conservo PID e socket."
                 return 1
             }
@@ -75,10 +75,19 @@ setup_virtiofsd() {
 
     log_debug "Avvio virtiofsd in corso ..."
 
-    sudo mkdir -p "$VIRTIOFS_HOST_PATH"
+    sudo mkdir -p "$VIRTIOFS_HOST_PATH" || {
+        log_error "Impossibile creare la directory condivisa: $VIRTIOFS_HOST_PATH"
+        die
+    }
     # Corregge solo la directory condivisa: mai modificare ricorsivamente i file interni.
-    sudo chown "$(whoami):$(id -gn)" "$VIRTIOFS_HOST_PATH"
-    sudo chmod 770 "$VIRTIOFS_HOST_PATH"
+    sudo chown "$(whoami):$(id -gn)" "$VIRTIOFS_HOST_PATH" || {
+        log_error "Impossibile assegnare la proprietà della directory condivisa."
+        die
+    }
+    sudo chmod 770 "$VIRTIOFS_HOST_PATH" || {
+        log_error "Impossibile impostare i permessi della directory condivisa."
+        die
+    }
 
     local virtiofsd_args=(
         --shared-dir="$VIRTIOFS_HOST_PATH"
