@@ -18,7 +18,7 @@ run_exit_case() {
         cleanup_all() { return "$cleanup_result"; }
         cleanup_logging() { return 0; }
         script_handle_exit "$3"
-    ' _ "$ROOT_DIR/modules/error_handling.sh" "$cleanup_result" "$initial_status" >/dev/null 2>&1
+    ' _ "$ROOT_DIR/modules/error_handling.sh" "$cleanup_result" "$initial_status" </dev/null >/dev/null 2>&1
     actual=$?
     set -e
 
