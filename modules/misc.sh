@@ -369,14 +369,15 @@ cleanup_all() {
         fi
 
         if [[ "$qemu_still_running" != true ]]; then
-            "${privilege[@]}" rm -f "$QEMU_PID_PATHFILE" 2>/dev/null ||
+            if ! "${privilege[@]}" rm -f "$QEMU_PID_PATHFILE" 2>/dev/null; then
                 log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+                cleanup_status=1
+            fi
         fi
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
         log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
-        cleanup_status=1
     else
         cleanup_hugepages || { log_warn "Pulizia HugePages non completata."; cleanup_status=1; }
         cleanup_virtiofsd || { log_warn "Pulizia virtiofsd non completata."; cleanup_status=1; }
