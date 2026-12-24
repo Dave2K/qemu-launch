@@ -375,6 +375,7 @@ else
 fi
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
+        SCRIPT_PRE_QEMU_CLEANUP=true
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
         [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
         if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
@@ -431,7 +432,6 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     ) &
     # In modalità daemon la pulizia viene affidata al watcher: il processo
     # principale non deve terminare la VM appena avviata.
-    SCRIPT_CLEANUP_READY=false
     log_info "Watcher cleanup_all abilitato" 
 
     # In modalità Remote Viewer il client deve restare in foreground:
@@ -443,7 +443,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
             spice_uri="spice+unix://${SPICE_SOCKET_PATHFILE}"
             for i in {1..40}; do
-                if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                if ! qemu_process_matches_vm "$QEMU_PID"; then
                     break
                 fi
                 [[ -S "$SPICE_SOCKET_PATHFILE" ]] && { spice_ready=true; break; }
@@ -468,6 +468,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
             die
         fi
 
+        # Da questo punto la VM è avviata e il watcher ne gestisce il lifecycle:
+        # chiudere il terminale o Remote Viewer non deve spegnerla.
+        SCRIPT_CLEANUP_READY=false
         log_operation "Apertura Remote Viewer su $spice_uri ..."
         if remote-viewer "$spice_uri"; then
             viewer_exit_code=0
@@ -479,6 +482,8 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         else
             log_info "Remote Viewer chiuso; QEMU resta attivo in background."
         fi
+    else
+        SCRIPT_CLEANUP_READY=false
     fi
 
     # ci pensa tools.sh 
