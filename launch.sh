@@ -104,7 +104,9 @@ handle_existing_vm() {
     [[ -f "$QEMU_PID_PATHFILE" ]] || return 1
 
     local pid="" identity_status=0 choice="" spice_uri="" viewer_status=0
-    pid="$("${SUDO_CMD}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
+    local -a privilege=()
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+    pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || pid=""
 
     if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
         log_error "PID file non valido o non leggibile: $QEMU_PID_PATHFILE"
@@ -356,7 +358,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
             else
                 qemu_identity_status=$?
                 case "$qemu_identity_status" in
-                    1) cleanup_all; break ;;
+                    1) SCRIPT_PRE_QEMU_CLEANUP=true; cleanup_all; break ;;
                     2) log_warn "Watcher: identità QEMU non verificabile; pulizia automatica sospesa."; break ;;
                 esac
             fi
