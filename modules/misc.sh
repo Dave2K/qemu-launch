@@ -316,7 +316,7 @@ cleanup_all() {
 
     local -a privilege=()
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
-    local qemu_pid="" qemu_still_running=false match_status=0
+    local qemu_pid="" qemu_still_running=false match_status=0 cleanup_status=0
     local shutdown_timeout="${QEMU_SHUTDOWN_TIMEOUT:-${AUXILIARY_PROCESS_TIMEOUT:-5}}"
 
     if [[ ! "$shutdown_timeout" =~ ^[0-9]+$ ]]; then
@@ -376,13 +376,19 @@ cleanup_all() {
 
     if [[ "$qemu_still_running" == true ]]; then
         log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
+        cleanup_status=1
     else
-        cleanup_hugepages || log_warn "Pulizia HugePages non completata."
-        cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
-        cleanup_swtpm || log_warn "Pulizia TPM non completata."
+        cleanup_hugepages || { log_warn "Pulizia HugePages non completata."; cleanup_status=1; }
+        cleanup_virtiofsd || { log_warn "Pulizia virtiofsd non completata."; cleanup_status=1; }
+        cleanup_swtpm || { log_warn "Pulizia TPM non completata."; cleanup_status=1; }
     fi
 
-    log_success "Pulizia finale completata"
+    if (( cleanup_status == 0 )); then
+        log_success "Pulizia finale completata"
+    else
+        log_warn "Pulizia finale completata con errori o operazioni rinviate."
+    fi
+    return "$cleanup_status"
 }
 
 # Converte una quantità con suffisso K, M o G in kB.
