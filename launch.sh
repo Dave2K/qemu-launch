@@ -401,11 +401,6 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     # mantiene attivo il launcher/terminale e presenta la console SPICE.
     # QEMU resta daemonizzato e indipendente dalla chiusura del client.
     if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
-        if ! command -v remote-viewer >/dev/null 2>&1; then
-            log_error "remote-viewer non disponibile: installa virt-viewer."
-            die
-        fi
-
         # Attendi che QEMU resti vivo e che il server SPICE accetti connessioni.
         spice_ready=false
         if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
