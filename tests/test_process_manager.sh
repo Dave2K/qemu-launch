@@ -24,7 +24,13 @@ cat > "$tmp/bin/cat" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "/proc/${TEST_PID}/cmdline" ]]; then
     [[ "${MOCK_CAT_FAIL:-false}" == true ]] && exit 1
-    printf '%s\0' "qemu-system-x86_64" "-name" "${MOCK_VM_NAME:-test-vm}" "-pidfile" "${MOCK_PID_FILE}"
+    printf '%s\0' "qemu-system-x86_64"
+    if [[ "${MOCK_NO_NAME:-false}" != true ]]; then
+        printf '%s\0' "-name" "${MOCK_VM_NAME:-test-vm}"
+    fi
+    if [[ "${MOCK_NO_PIDFILE:-false}" != true ]]; then
+        printf '%s\0' "-pidfile" "${MOCK_PID_FILE}"
+    fi
 else
     exec /usr/bin/cat "$@"
 fi
@@ -67,7 +73,23 @@ else
 fi
 pass "segnala command line non verificabile"
 
-export MOCK_CAT_FAIL=false MOCK_EXE=/usr/bin/bash
+export MOCK_CAT_FAIL=false MOCK_NO_NAME=true
+if qemu_process_matches_vm "$"; then
+    fail "accettato processo senza -name"
+else
+    [[ $? -eq 2 ]] || fail "assenza -name deve restituire status 2"
+fi
+pass "segnala nome VM non verificabile"
+
+export MOCK_NO_NAME=false MOCK_NO_PIDFILE=true
+if qemu_process_matches_vm "$"; then
+    fail "accettato processo senza -pidfile"
+else
+    [[ $? -eq 2 ]] || fail "assenza -pidfile deve restituire status 2"
+fi
+pass "segnala PID file non verificabile"
+
+export MOCK_NO_PIDFILE=false MOCK_EXE=/usr/bin/bash
 if qemu_process_matches_vm "$$"; then
     fail "rifiuta eseguibile estraneo"
 else
