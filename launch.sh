@@ -436,6 +436,13 @@ handle_existing_vm() {
                     log_error "Identità QEMU non verificabile dopo la pulizia."
                     return 2
                 }
+                # Se il PID file è scomparso durante la chiusura, il primo
+                # cleanup può aver rinviato la pulizia: ora QEMU è assente.
+                SCRIPT_PRE_QEMU_CLEANUP=true
+                cleanup_all || {
+                    log_error "QEMU è terminato, ma la pulizia finale non è riuscita."
+                    return 2
+                }
             fi
             [[ ! -e "$QEMU_PID_PATHFILE" ]] || {
                 log_error "Il PID file è ancora presente: $QEMU_PID_PATHFILE"
