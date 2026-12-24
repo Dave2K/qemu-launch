@@ -29,7 +29,7 @@ build_qemu_graphic_args() {
             fi
             ;;
         LINUX)
-            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" || "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
                 # QXL + SPICE permettono all'agente guest di richiedere risoluzioni dinamiche.
                 args_ref+=( -vga qxl )
             else
