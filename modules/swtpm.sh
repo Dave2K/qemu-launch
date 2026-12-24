@@ -82,7 +82,9 @@ cleanup_swtpm() {
             return 1
         fi
 
-        if ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
+        if process_is_zombie "$swtpm_pid"; then
+            log_info "swtpm già terminato (processo zombie); rimuovo PID e socket residui."
+        elif ${SUDO_CMD} kill -0 "$swtpm_pid" 2>/dev/null; then
             swtpm_exe="$(${SUDO_CMD} readlink -f "/proc/$swtpm_pid/exe" 2>/dev/null)" || {
                 log_error "Identità di swtpm non verificabile: conservo PID e socket."
                 return 1
