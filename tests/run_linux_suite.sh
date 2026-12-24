@@ -31,9 +31,11 @@ printf '\n%s\n' "=== COMPILAZIONE PYTHON ==="
 python_files=()
 while IFS= read -r -d '' file; do
     python_files+=("$file")
-done < <(find . -type f -name '*.py' -not -path './.git/*' -print0)
+done < <(git ls-files -z -- '*.py')
 if (("${#python_files[@]}" > 0)); then
-    python3 -m py_compile "${python_files[@]}" || fail "compilazione Python"
+    pycache_dir="$(mktemp -d)"
+    trap 'rm -rf "$pycache_dir"' EXIT
+    PYTHONPYCACHEPREFIX="$pycache_dir" python3 -m py_compile "${python_files[@]}" || fail "compilazione Python"
     printf 'PASS: %d file Python\n' "${#python_files[@]}"
 else
     printf '%s\n' "SKIP: nessun file Python"
@@ -43,7 +45,7 @@ printf '\n%s\n' "=== TEST BASH ==="
 shell_tests=()
 while IFS= read -r -d '' file; do
     shell_tests+=("$file")
-done < <(find tests -maxdepth 1 -type f -name 'test_*.sh' -print0 | sort -z)
+done < <(find . -type f -name 'test_*.sh' -not -path './.git/*' -print0 | sort -z)
 (("${#shell_tests[@]}" > 0)) || fail "nessun test Bash trovato"
 for test_file in "${shell_tests[@]}"; do
     printf '\n--- %s ---\n' "$test_file"
@@ -52,7 +54,7 @@ done
 printf '\nPASS: %d test Bash\n' "${#shell_tests[@]}"
 
 printf '\n%s\n' "=== TEST UNITARI PYTHON ==="
-if find tests -maxdepth 1 -type f -name 'test_*.py' -print -quit | grep -q .; then
+if find . -type f -path '*/tests/test_*.py' -not -path './.git/*' -print -quit | grep -q .; then
     python3 -m unittest discover -s tests -p 'test_*.py' -v || fail "test unitari Python"
     printf '%s\n' "PASS: test unitari Python"
 else
