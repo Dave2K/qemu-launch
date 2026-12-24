@@ -154,6 +154,10 @@ run_timed_step "Verifica ambiente" check_environment || die
 # Verifica se il file di log esiste e lo rimuove   
 run_timed_step "Pulizia precedente" cleanup_all || die
 
+# Da questo punto le risorse runtime create dal launcher sono di sua proprietà.
+# In assenza di QEMU, un errore durante la preparazione deve rilasciarle.
+SCRIPT_PRE_QEMU_CLEANUP=true
+
 # setup_hugepages + da mettere SEMPRE PRIMA di setup_virtiofsd e sopratutto prima di prepare_qemu_arguments
 run_timed_step "Preparazione HugePages" setup_hugepages || die
 
@@ -197,6 +201,13 @@ else
     else
         exit_code=$?
     fi
+fi
+# Dopo il ritorno di QEMU in foreground il processo guest è terminato:
+# la pulizia delle risorse preparate è sicura anche senza PID file.
+if [[ "$QEMU_DAEMONIZE" != "true" ]]; then
+    SCRIPT_PRE_QEMU_CLEANUP=true
+else
+    SCRIPT_PRE_QEMU_CLEANUP=false
 fi
 if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
