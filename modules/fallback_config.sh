@@ -4,7 +4,18 @@
 VM_NAME="${VM_NAME:=QEMU_Manager}"
 VM_NAME_SANITIZED="${VM_NAME// /_}"
 
-VM_OS_TYPE="${VM_OS_TYPE:=WINDOWS}"
+if [[ -z "${VM_OS_TYPE:-}" ]]; then
+    echo "Errore: VM_OS_TYPE non definito nella configurazione della VM" >&2
+    return 1
+fi
+VM_OS_TYPE="${VM_OS_TYPE^^}"
+case "$VM_OS_TYPE" in
+    WINDOWS|LINUX|MACOS) ;;
+    *)
+        echo "Errore: VM_OS_TYPE non valido: $VM_OS_TYPE (valori ammessi: WINDOWS, LINUX, MACOS)" >&2
+        return 1
+        ;;
+esac
 
 WORKSPACE_PATH="${WORKSPACE_PATH:=.}"
 WORKSPACE_TEMP_PATH="${WORKSPACE_TEMP_PATH:-/tmp}"
