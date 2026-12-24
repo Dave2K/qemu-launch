@@ -69,8 +69,8 @@ setup_swtpm() {
 }
 
 cleanup_swtpm() {
-    [ "$SWTPM_ENABLED" != "true" ] && return 0
-
+    # La pulizia controlla sempre eventuali residui, anche se TPM è disabilitato
+    # nella configurazione corrente della VM.
     log_operation "Pulizia TPM ..."
 
     local swtpm_pid="" swtpm_exe="" swtpm_cmdline="" process_stopped=true
