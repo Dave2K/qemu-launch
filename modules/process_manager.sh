@@ -81,6 +81,29 @@ qemu_process_matches_vm() {
 }
 
 
+# Ripristina il PID file solo dopo aver verificato l'identità del processo.
+# Return: 0 = PID file coerente; 1 = QEMU già terminato; 2 = identità/percorso non sicuro.
+qemu_restore_pidfile() {
+    local pid="$1" pidfile="${QEMU_PID_PATHFILE:-}" existing_pid=""
+    local -a privilege=()
+    [[ "$pid" =~ ^[0-9]+$ && -n "$pidfile" ]] || return 2
+    qemu_process_matches_vm "$pid" || return $?
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+
+    [[ ! -L "$pidfile" ]] || return 2
+    if [[ -e "$pidfile" ]]; then
+        existing_pid="$("${privilege[@]}" cat "$pidfile" 2>/dev/null)" || return 2
+        [[ "$existing_pid" == "$pid" ]] || return 2
+    else
+        "${privilege[@]}" mkdir -p -- "$(dirname -- "$pidfile")" || return 2
+        printf '%s\n' "$pid" | "${privilege[@]}" tee "$pidfile" >/dev/null || return 2
+    fi
+
+    qemu_process_matches_vm "$pid" || return $?
+    return 0
+}
+
+
 # Richiede lo spegnimento ACPI del guest tramite QMP.
 # Non termina direttamente QEMU: il guest deve poter completare lo shutdown.
 qemu_request_powerdown() {
