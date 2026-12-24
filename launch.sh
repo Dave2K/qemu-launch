@@ -225,9 +225,31 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     SCRIPT_CLEANUP_READY=false
     log_info "Watcher cleanup_all abilitato" 
 
-    # if [ "$DISPLAY_SPICEAPP" != "true" ]; then
-    #     remote-viewer spice://127.0.0.1:$SPICE_PORT &
-    # fi
+    # In modalità Remote Viewer il client deve restare in foreground:
+    # mantiene attivo il launcher/terminale e presenta la console SPICE.
+    # QEMU resta daemonizzato e indipendente dalla chiusura del client.
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        if ! command -v remote-viewer >/dev/null 2>&1; then
+            log_error "remote-viewer non disponibile: installa virt-viewer."
+            die
+        fi
+
+        # Verifica che il processo QEMU sia ancora vivo prima di aprire il client.
+        if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+            log_error "QEMU è terminato prima dell'apertura di Remote Viewer."
+            [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && tail -n 60 "$QEMU_LOG_STDOUTERR_PATHFILE"
+            die
+        fi
+
+        log_operation "Apertura Remote Viewer su spice://127.0.0.1:$SPICE_PORT ..."
+        remote-viewer "spice://127.0.0.1:$SPICE_PORT"
+        viewer_exit_code=$?
+        if (( viewer_exit_code != 0 )); then
+            log_warn "Remote Viewer terminato con codice $viewer_exit_code; QEMU resta attivo in background."
+        else
+            log_info "Remote Viewer chiuso; QEMU resta attivo in background."
+        fi
+    fi
 
     # ci pensa tools.sh 
     # ${SUDO_CMD} socat - UNIX-CONNECT:$QEMU_MONITOR_SOCKET_PATHFILE
