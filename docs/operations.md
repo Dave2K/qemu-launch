@@ -82,11 +82,22 @@ PID file, il socket non viene rimosso automaticamente.
 
 ## QEMU e PID file
 
-Il PID letto da un PID file viene validato prima dell'accesso a `/proc`. La
-terminazione di QEMU controlla il processo con i privilegi configurati per QEMU e
-verifica l'esito dei segnali di terminazione. Un PID file non è, da solo, prova
-sufficiente che un processo appartenga alla VM: verificare sempre il binario e la
-command line prima di interventi manuali.
+Il PID letto dal PID file viene validato e associato alla VM tramite eseguibile,
+opzione `-name` e percorso `-pidfile`. La verifica distingue un processo
+corrispondente, un mismatch certo e un'identità non verificabile. Un errore di
+lettura di `/proc` o di `readlink` non viene considerato un mismatch: in questo
+caso il cleanup conserva il PID file e le risorse runtime.
+
+Il watcher daemon ricontrolla l'identità del processo, non soltanto l'esistenza
+del PID. Se l'identità diventa non verificabile, sospende la pulizia automatica.
+Il cleanup invia SIGTERM e attende per il valore configurato in
+`QEMU_SHUTDOWN_TIMEOUT`; non invia SIGKILL automaticamente. Se il PID file è
+assente, non leggibile o non valido, le risorse runtime vengono conservate perché
+non è possibile dimostrare che QEMU sia terminato.
+
+Un PID file non è, da solo, prova sufficiente che un processo appartenga alla VM:
+non terminare manualmente un PID senza aver verificato binario, nome VM e
+command line.
 
 ## USB passthrough
 
