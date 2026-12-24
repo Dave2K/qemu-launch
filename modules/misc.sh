@@ -314,46 +314,68 @@ device_file_writable() {
 cleanup_all() {
     log_operation "Pulizia finale ..."
 
-    local qemu_pid="" remove_pidfile=true qemu_still_running=false match_status=0
-    if [[ -n "${QEMU_PID_PATHFILE:-}" && -f "$QEMU_PID_PATHFILE" ]]; then
-        qemu_pid="$(${SUDO_CMD} cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
+    local -a privilege=()
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+    local qemu_pid="" qemu_still_running=false match_status=0
+    local shutdown_timeout="${QEMU_SHUTDOWN_TIMEOUT:-${AUXILIARY_PROCESS_TIMEOUT:-5}}"
 
-        if [[ "$qemu_pid" =~ ^[0-9]+$ ]] && ${SUDO_CMD} kill -0 "$qemu_pid" 2>/dev/null; then
+    if [[ ! "$shutdown_timeout" =~ ^[0-9]+$ ]]; then
+        log_warn "QEMU_SHUTDOWN_TIMEOUT non valido: uso 5 secondi."
+        shutdown_timeout=5
+    fi
+
+    if [[ -z "${QEMU_PID_PATHFILE:-}" || ! -e "$QEMU_PID_PATHFILE" ]]; then
+        log_warn "PID file QEMU assente o non accessibile: conservo le risorse runtime."
+        qemu_still_running=true
+    else
+        qemu_pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
+        if [[ ! "$qemu_pid" =~ ^[0-9]+$ ]]; then
+            log_warn "PID file QEMU non leggibile o non valido: conservo PID file e risorse runtime."
+            qemu_still_running=true
+        else
             if qemu_process_matches_vm "$qemu_pid"; then
                 log_debug "Invio SIGTERM alla VM '$VM_NAME' (PID: $qemu_pid)"
-                if ! ${SUDO_CMD} kill -TERM "$qemu_pid" 2>/dev/null; then
-                    log_warn "Impossibile inviare SIGTERM a QEMU (PID: $qemu_pid)"
-                fi
+                "${privilege[@]}" kill -TERM "$qemu_pid" 2>/dev/null ||
+                    log_warn "Invio SIGTERM a QEMU non riuscito (PID: $qemu_pid)."
 
-                for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*5; attempt++)); do
-                    ${SUDO_CMD} kill -0 "$qemu_pid" 2>/dev/null || break
-                    sleep 0.2
+                for ((attempt=1; attempt<=shutdown_timeout*5; attempt++)); do
+                    if qemu_process_matches_vm "$qemu_pid"; then
+                        sleep 0.2
+                    else
+                        match_status=$?
+                        break
+                    fi
                 done
 
-                if ${SUDO_CMD} kill -0 "$qemu_pid" 2>/dev/null; then
-                    log_warn "QEMU è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; non forzo SIGKILL e conservo il PID file."
-                    remove_pidfile=false
+                if qemu_process_matches_vm "$qemu_pid"; then
+                    log_warn "QEMU è ancora attivo dopo ${shutdown_timeout} secondi; conservo PID e risorse runtime."
                     qemu_still_running=true
+                else
+                    match_status=$?
+                    if [[ "$match_status" -eq 2 ]]; then
+                        log_warn "Identità QEMU non verificabile dopo SIGTERM: conservo PID e risorse runtime."
+                        qemu_still_running=true
+                    fi
                 fi
             else
                 match_status=$?
                 if [[ "$match_status" -eq 2 ]]; then
                     log_warn "Identità del PID $qemu_pid non verificabile: conservo PID e risorse runtime."
-                    remove_pidfile=false
                     qemu_still_running=true
                 else
-                    log_warn "Il PID $qemu_pid non appartiene alla VM '$VM_NAME': non lo termino."
+                    log_warn "Il PID $qemu_pid non appartiene alla VM '$VM_NAME' o è terminato: non lo termino."
                 fi
             fi
         fi
 
-        if [[ "$remove_pidfile" == true ]]; then
-            ${SUDO_CMD} rm -f "$QEMU_PID_PATHFILE" 2>/dev/null || log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+        if [[ "$qemu_still_running" != true ]]; then
+            "${privilege[@]}" rm -f "$QEMU_PID_PATHFILE" 2>/dev/null ||
+                log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
         fi
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
-        log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo."
+        log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
     else
         cleanup_hugepages || log_warn "Pulizia HugePages non completata."
         cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
