@@ -41,10 +41,11 @@ cleanup_virtiofsd() {
             log_debug "Invio SIGTERM a virtiofsd (PID: $virtiofsd_pid)"
             kill -TERM "$virtiofsd_pid" 2>/dev/null || return 1
             for ((attempt=1; attempt<=AUXILIARY_PROCESS_TIMEOUT*10; attempt++)); do
+                process_is_zombie "$virtiofsd_pid" && break
                 kill -0 "$virtiofsd_pid" 2>/dev/null || break
                 sleep 0.1
             done
-            if kill -0 "$virtiofsd_pid" 2>/dev/null; then
+            if ! process_is_zombie "$virtiofsd_pid" && kill -0 "$virtiofsd_pid" 2>/dev/null; then
                 log_error "virtiofsd è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 return 1
             fi
