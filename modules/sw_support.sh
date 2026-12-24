@@ -196,6 +196,14 @@ function verify_dependencies() {
 
     if [[ "${DISPLAY_SPICEAPP:-false}" == "true" && "${QEMU_WINDOW:-false}" == "true" ]]; then
         verify_spice_client
+    elif [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        log_operation "Verifica client Remote Viewer ..."
+        if ! check_bin remote-viewer; then
+            log_error "Client Remote Viewer non installato o non disponibile nel PATH."
+            log_error "Installa il pacchetto richiesto: sudo apt install virt-viewer"
+            die
+        fi
+        log_success "Client Remote Viewer disponibile"
     fi
 
     log_success "Controllo dipendenze principali verificati"
