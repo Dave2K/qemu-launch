@@ -46,6 +46,12 @@ cleanup_virtiofsd() {
                 log_error "virtiofsd è ancora attivo dopo ${AUXILIARY_PROCESS_TIMEOUT} secondi; conservo PID e socket."
                 return 1
             fi
+        else
+            if [[ -d "/proc/$virtiofsd_pid" ]]; then
+                log_error "PID virtiofsd esistente ma non verificabile: conservo PID e socket."
+                return 1
+            fi
+        fi
         fi
     else
         if [[ -S "$VIRTIOFSD_SOCKET_PATHFILE" ]]; then
