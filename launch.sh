@@ -249,7 +249,7 @@ handle_existing_vm() {
                     return 2
                 }
                 log_success "QEMU chiuso; residui runtime rimossi."
-                return 1
+                return 0
                 ;;
             q|Q|"")
                 log_info "Operazione annullata: QEMU resta attivo."
