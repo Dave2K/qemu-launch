@@ -322,7 +322,7 @@ cleanup_all() {
 
     local -a privilege=()
     [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
-    local qemu_pid="" qemu_still_running=false match_status=0 cleanup_status=0
+    local qemu_pid="" qemu_still_running=false cleanup_deferred=false match_status=0 cleanup_status=0
     local shutdown_timeout="${QEMU_SHUTDOWN_TIMEOUT:-${AUXILIARY_PROCESS_TIMEOUT:-5}}"
 
     if [[ ! "$shutdown_timeout" =~ ^[0-9]+$ ]]; then
@@ -336,6 +336,7 @@ cleanup_all() {
         else
             log_warn "PID file QEMU assente o non accessibile: conservo le risorse runtime."
             qemu_still_running=true
+            cleanup_deferred=true
         fi
     else
         qemu_pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
@@ -414,7 +415,10 @@ cleanup_all() {
 
     if [[ "$qemu_still_running" == true ]]; then
         log_warn "Pulizia finale rinviata: risorse runtime conservate."
-        cleanup_status=1
+        # L’assenza del PID file, fuori dalla fase pre-QEMU, è una condizione
+        # conservativa: non si toccano risorse potenzialmente in uso, ma non
+        # si trasforma il rinvio della pulizia in un errore dello shutdown.
+        [[ "$cleanup_deferred" == true ]] || cleanup_status=1
     elif (( cleanup_status == 0 )); then
         log_success "Pulizia finale completata"
     else
