@@ -23,7 +23,7 @@ MOCK
 cat > "$tmp/bin/cat" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "/proc/${TEST_PID}/stat" && "${MOCK_PROC_STATE:-}" == "Z" ]]; then
-    printf '%s (qemu test) Z 1 1 1\\n' "$TEST_PID"
+    printf '%s (qemu test) Z 1 1 1\n' "$TEST_PID"
 elif [[ "${1:-}" == "/proc/${TEST_PID}/cmdline" ]]; then
     [[ "${MOCK_CAT_FAIL:-false}" == true ]] && exit 1
     printf '%s\0' "qemu-system-x86_64"
