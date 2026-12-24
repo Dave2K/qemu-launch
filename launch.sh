@@ -410,7 +410,7 @@ log_info "Durata totale preparazione VM (prima di QEMU): ${STARTUP_TOTAL_MS} ms"
 log_operation "Avvio QEMU $([[ $QEMU_REQUIRE_SUDO == true ]] && echo 'con sudo')..."
 QEMU_START_NS=$(date +%s%N)
 # Anche con logging disabilitato conserva temporaneamente stderr/stdout di QEMU:
-# in caso di errore il messaggio deve essere visibile, non sostituito dal solo prompt "Premi q".
+# in caso di errore il messaggio deve restare visibile anche con il logging disabilitato.
 QEMU_CAPTURE_PATH="$QEMU_LOG_STDOUTERR_PATHFILE"
 QEMU_CAPTURE_TEMP=false
 if [[ "$QEMU_LOG_ENABLED" != "true" ]]; then
@@ -508,7 +508,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         else
             spice_uri="spice://127.0.0.1:$SPICE_PORT"
             for i in {1..20}; do
-                if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                if ! qemu_process_matches_vm "$QEMU_PID"; then
                     break
                 fi
                 if ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
