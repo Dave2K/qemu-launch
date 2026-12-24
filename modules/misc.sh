@@ -331,8 +331,12 @@ cleanup_all() {
     fi
 
     if [[ -z "${QEMU_PID_PATHFILE:-}" || ! -e "$QEMU_PID_PATHFILE" ]]; then
-        log_warn "PID file QEMU assente o non accessibile: conservo le risorse runtime."
-        qemu_still_running=true
+        if [[ "${SCRIPT_PRE_QEMU_CLEANUP:-false}" == true ]]; then
+            log_info "QEMU non avviato o già terminato: rilascio le risorse preparate dal launcher."
+        else
+            log_warn "PID file QEMU assente o non accessibile: conservo le risorse runtime."
+            qemu_still_running=true
+        fi
     else
         qemu_pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
         if [[ ! "$qemu_pid" =~ ^[0-9]+$ ]]; then
