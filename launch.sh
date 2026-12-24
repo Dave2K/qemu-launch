@@ -336,36 +336,59 @@ handle_existing_vm() {
             ;;
         2)
             local guest_shutdown_timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
-            local elapsed=0 shutdown_status=0 force_shutdown=""
+            local qemu_exit_timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
+            local elapsed=0 qemu_elapsed=0 shutdown_status=0 force_shutdown="" guest_status=""
             if [[ ! "$guest_shutdown_timeout" =~ ^[0-9]+$ ]] || (( guest_shutdown_timeout < 1 )); then
                 guest_shutdown_timeout=60
             fi
+            if [[ ! "$qemu_exit_timeout" =~ ^[0-9]+$ ]] || (( qemu_exit_timeout < 1 )); then
+                qemu_exit_timeout=15
+            fi
 
-            log_operation "Richiesta di spegnimento al sistema operativo guest tramite QMP ..."
+            log_operation "Richiesta di spegnimento ACPI al sistema operativo guest tramite QMP ..."
             if qemu_request_powerdown; then
-                log_info "Richiesta ACPI inviata. Attendo lo spegnimento del guest (timeout: ${guest_shutdown_timeout}s)."
+                log_info "Richiesta ACPI inviata. Attendo lo shutdown guest (timeout: ${guest_shutdown_timeout}s)."
                 while (( elapsed < guest_shutdown_timeout )); do
                     if qemu_process_matches_vm "$pid"; then
-                        sleep 1
-                        ((elapsed += 1))
+                        :
                     else
                         shutdown_status=$?
                         break
                     fi
+
+                    if guest_status="$(qemu_query_status 2>/dev/null)"; then
+                        if [[ "$guest_status" == "shutdown" ]]; then
+                            log_info "Guest spento: invio QMP quit per chiudere QEMU."
+                            qemu_request_quit || log_warn "QMP quit non riuscito; valuterò la terminazione controllata."
+                            break
+                        fi
+                    fi
+                    sleep 1
+                    ((elapsed += 1))
                 done
             else
                 log_warn "QMP non disponibile: non è stato possibile richiedere lo spegnimento ACPI."
             fi
 
+            # Dopo QMP quit attende che il processo QEMU termini.
+            for ((qemu_elapsed=0; qemu_elapsed<qemu_exit_timeout; qemu_elapsed++)); do
+                if qemu_process_matches_vm "$pid"; then
+                    sleep 1
+                else
+                    shutdown_status=$?
+                    break
+                fi
+            done
+
             if qemu_process_matches_vm "$pid"; then
-                printf '\nLa VM è ancora attiva.\n'
-                IFS= read -r -n 1 -p "Vuoi terminare QEMU forzatamente con SIGTERM? (s/N): " force_shutdown || force_shutdown="n"
+                printf '\nLa VM è ancora attiva (stato guest: ${guest_status:-non verificabile}).\n'
+                IFS= read -r -n 1 -p "Vuoi terminare QEMU con SIGTERM? (s/N): " force_shutdown || force_shutdown="n"
                 printf '\n'
                 if [[ "$force_shutdown" != "s" && "$force_shutdown" != "S" ]]; then
                     log_warn "Spegnimento annullato: la VM resta attiva."
                     return 2
                 fi
-                log_warn "Terminazione forzata richiesta dall'utente."
+                log_warn "Terminazione SIGTERM richiesta dall'utente."
             else
                 shutdown_status=$?
                 if (( shutdown_status == 2 )); then
