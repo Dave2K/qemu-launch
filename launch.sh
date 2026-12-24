@@ -191,11 +191,26 @@ handle_existing_vm() {
                 viewer_status=$?
             fi
             if qemu_process_matches_vm "$pid"; then
-                log_info "Remote Viewer terminato; la VM resta attiva."
+                # La chiusura del client non equivale alla chiusura della VM.
+                # Non propagare il suo exit status: 1 è riservato al flusso
+                # "VM assente, residui puliti, avvio consentito".
+                log_info "Remote Viewer terminato (codice $viewer_status); la VM resta attiva."
+                return 0
             else
-                log_warn "La VM non risulta più attiva dopo la chiusura di Remote Viewer."
+                identity_status=$?
+                case "$identity_status" in
+                    1)
+                        log_warn "La VM è terminata mentre Remote Viewer era aperto."
+                        SCRIPT_PRE_QEMU_CLEANUP=true
+                        cleanup_all || return 2
+                        return 1
+                        ;;
+                    *)
+                        log_error "Identità della VM non verificabile dopo la chiusura di Remote Viewer."
+                        return 2
+                        ;;
+                esac
             fi
-            return "$viewer_status"
             ;;
         2)
             log_operation "Arresto della VM esistente e pulizia dei file runtime ..."
@@ -359,6 +374,9 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     # Il watcher pulisce solo quando il PID non identifica più questa VM.
     (
         trap - EXIT ERR INT TERM USR1
+        # Il watcher deve sopravvivere alla chiusura del terminale/launcher:
+        # è responsabile della pulizia quando Windows termina QEMU.
+        trap '' HUP
         while :; do
             if qemu_process_matches_vm "$QEMU_PID"; then
                 sleep 0.5
