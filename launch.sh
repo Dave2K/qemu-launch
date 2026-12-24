@@ -234,8 +234,6 @@ case "$local_existing_vm_status" in
     *) die ;;
 esac
 
-SCRIPT_CLEANUP_READY=true
-
 case "$VM_OS_TYPE" in
     WINDOWS | LINUX | MACOS) ;;
     *) 
@@ -258,6 +256,9 @@ run_timed_step "Verifica moduli kernel" verify_kernel_modules || die
 
 # Verifica ambiente
 run_timed_step "Verifica ambiente" check_environment || die
+
+# Da qui in avanti il launcher possiede risorse runtime e può eseguire cleanup EXIT.
+SCRIPT_CLEANUP_READY=true
 
 # Da questo punto il launcher gestisce i percorsi runtime configurati.
 # La pulizia preventiva verifica prima l'eventuale presenza di QEMU e dei daemon ausiliari.
