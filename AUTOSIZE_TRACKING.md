@@ -2,68 +2,102 @@
 
 **Data aggiornamento:** 2026-12-25  
 **Repository:** `Dave2K/qemu-launch`  
-**Branch di lavoro:** `fix/runtime-lifecycle-safety`  
-**Sistema guest attuale:** Ubuntu 26.04 Desktop  
-**Stato:** diagnosi host completata; sessione grafica guest incompatibile da sostituire.
+**Branch:** `fix/runtime-lifecycle-safety`  
+**Stato:** problema aperto. Tre installazioni guest provate; autosize non risolto.
 
 ## 1. Obiettivo
 
-Ridimensionando o massimizzando la finestra di Remote Viewer, la risoluzione del desktop guest deve adeguarsi automaticamente alla dimensione della finestra.
+Quando la finestra di Remote Viewer viene ridimensionata o massimizzata, la risoluzione del desktop guest deve adeguarsi automaticamente. Mouse, tastiera e finestre guest devono restare correttamente sincronizzati e utilizzabili.
 
-## 2. Diagnosi verificata
+## 2. Cronologia delle installazioni
 
-La configurazione QEMU del progetto prevede già i componenti necessari per SPICE autosize:
+### Prima installazione — Xubuntu (XFCE)
 
-- `ubuntu.conf`: `DISPLAY_REMOTE_VIEWER=true` e `VM_CLIPBOARD_ENABLED=true`.
-- `modules/graphic.sh`: per guest Linux con Remote Viewer attivo genera `-vga qxl`.
-- `modules/qemu_arguments.sh`: con clipboard abilitato genera `virtio-serial-pci`, il canale `spicevmc` e la porta `com.redhat.spice.0`.
-- `SPICE_PARAMS`: server SPICE su socket Unix, collegato da Remote Viewer.
+- Xubuntu era già un ambiente XFCE: proporre ora di installare XFCE o selezionare Xfce Session ripete una strada già tentata e non è una soluzione da riproporre.
+- Connessione Remote Viewer tramite socket SPICE funzionante.
+- `spice-vdagent` risultava installato nel guest.
+- Autosize non funzionante.
+- È stato provato il cambio manuale della risoluzione con `xrandr --output Virtual-1 --mode 1920x1080`; il cambio provocava perdita di sincronizzazione del mouse.
+- La massimizzazione aveva inizialmente causato problemi di schermo/mouse/tastiera; dopo installazione di componenti guest alcuni blocchi non si ripresentavano, ma l'autosize restava assente.
+- Non risulta acquisito un output diagnostico completo e conclusivo di `xrandr`, `xinput`, processi agente e sessione grafica.
 
-La sessione Ubuntu Desktop 26.04 basata su GNOME è esclusivamente Wayland. Il pacchetto Linux standard `spice-vdagent` è documentato come agente di sessione X11: la funzione di regolazione automatica della risoluzione opera sulla sessione X11. Installare il pacchetto nel guest Wayland non rende disponibile il supporto X11 mancante.
+### Seconda installazione — Lubuntu / Lubuntu Minimal
 
-## 3. Decisione tecnica
+- Autosize ancora non funzionante.
+- Dopo il resize: problemi di sincronizzazione del mouse.
+- Segnalati anche problemi con massimizzazione/minimizzazione delle finestre interne.
+- Lubuntu Minimal non includeva un browser; l'utente non vuole Snap e ha scelto Flatpak per Chromium.
+- Questa installazione è stata abbandonata.
 
-Non modificare inutilmente i parametri QEMU già corretti e non reinstallare Ubuntu.
+### Terza installazione — Ubuntu 26.04 Desktop (attuale)
 
-La strada da verificare è installare nell'Ubuntu esistente un desktop X11 compatibile, ad esempio Xfce, e accedere alla sessione **Xfce (X11)**. In quella sessione verificare l'avvio dell'agente SPICE e la presenza di:
+- Ubuntu è installato nella VM QEMU e il problema autosize resta da risolvere.
+- Non proporre una quarta reinstallazione.
+- Non assumere che la sessione sia Wayland senza leggere `XDG_SESSION_TYPE` nel guest.
+- Non assumere che aggiungere XFCE risolva: Xubuntu, già basato su XFCE, aveva lo stesso problema.
 
-`/dev/virtio-ports/com.redhat.spice.0`
+## 3. Verifica lato host QEMU
 
-Il passaggio a Xfce è una modifica del desktop guest, non una reinstallazione del sistema operativo.
+Verificati nel branch `fix/runtime-lifecycle-safety`:
 
-## 4. Procedura guest da completare
+- `ubuntu.conf`: `DISPLAY_REMOTE_VIEWER=true`, `VM_CLIPBOARD_ENABLED=true`, server SPICE su socket Unix.
+- `modules/graphic.sh`: per Linux con Remote Viewer attivo genera `-vga qxl`, salvo override esplicito `VM_GRAPHIC_DEVICES`.
+- `modules/qemu_arguments.sh`: con clipboard abilitato genera `virtio-serial-pci`, `spicevmc` e la porta `com.redhat.spice.0`.
+- `launch.sh`: connette Remote Viewer al socket SPICE configurato.
 
-1. Installare Xfce e il supporto Xorg nel guest Ubuntu.
-2. Installare/verificare `spice-vdagent`.
-3. Terminare la sessione e selezionare **Xfce Session** dalla schermata di accesso.
-4. Verificare che `echo "$XDG_SESSION_TYPE"` restituisca `x11`.
-5. Verificare processo `spice-vdagent`, servizio `spice-vdagentd` e porta virtio.
-6. Provare resize, massimizzazione e ripristino di Remote Viewer; verificare anche mouse, tastiera e clipboard.
+Questa è una verifica del codice generatore, non una prova degli argomenti effettivamente passati al processo QEMU in esecuzione. Prima di dichiarare il lato host corretto in runtime, verificare la command line effettiva della VM e i device esposti.
 
-## 5. Comandi diagnostici guest
+## 4. Dati ancora mancanti
+
+Non è stata ancora dimostrata la causa. Raccogliere una diagnosi completa nell'Ubuntu attuale, senza installare altri desktop e senza cambiare la configurazione QEMU:
+
+1. Tipo di sessione grafica effettivo (X11/Wayland).
+2. Processo agente SPICE della sessione utente e servizio daemon.
+3. Presenza della porta `/dev/virtio-ports/com.redhat.spice.0`.
+4. Controller video effettivo e modalità esposte dal guest.
+5. Command line effettiva di QEMU, per confermare QXL, virtio-serial e spicevmc.
+6. Versioni di QEMU, Remote Viewer e `spice-vdagent`.
+
+## 5. Diagnostica guest da eseguire
+
+Eseguire nell'Ubuntu attuale e riportare l'output completo:
 
 ```bash
-echo "SESSION_TYPE=$XDG_SESSION_TYPE"
-echo "DESKTOP=$XDG_CURRENT_DESKTOP"
-ls -l /dev/virtio-ports/com.redhat.spice.0
-pgrep -a spice-vdagent
+echo "=== SESSIONE ==="
+printf 'XDG_SESSION_TYPE=%s\nXDG_CURRENT_DESKTOP=%s\n' "$XDG_SESSION_TYPE" "$XDG_CURRENT_DESKTOP"
+
+echo "=== SPICE AGENT ==="
+dpkg-query -W spice-vdagent 2>&1
 systemctl is-active spice-vdagentd
-xrandr --query
+pgrep -a spice-vdagent || true
+
+echo "=== PORTA VIRTIO ==="
+ls -l /dev/virtio-ports/ 2>&1
+ls -l /dev/virtio-ports/com.redhat.spice.0 2>&1
+
+echo "=== VIDEO E RISOLUZIONI ==="
+lspci -nnk | grep -A4 -Ei 'VGA|Display'
+if [ "$XDG_SESSION_TYPE" = x11 ]; then xrandr --query; fi
+
+echo "=== VERSIONI ==="
+qemu-system-x86_64 --version 2>&1 | head -n 1
+remote-viewer --version 2>&1 | head -n 1
 ```
 
-Eseguire `xrandr` nella sessione X11.
+## 6. Piano di diagnosi
 
-## 6. Criteri di completamento
+1. Raccogliere prima i dati guest sopra.
+2. Verificare dal lato host la command line del processo QEMU e i device effettivi.
+3. Confrontare i dati e individuare il punto esatto in cui si interrompe il percorso resize: Remote Viewer/SPICE, canale virtio, spice-vdagent oppure server grafico guest.
+4. Applicare una sola correzione mirata, senza reinstallare il sistema e senza introdurre workaround non dimostrati.
+5. Ripetere resize in entrambe le direzioni, massimizzazione/ripristino, mouse, tastiera e clipboard.
 
-- Sessione guest X11 attiva.
-- Porta SPICE agent presente.
-- Agente di sessione e daemon attivi.
-- Resize automatico verificato in entrambe le direzioni (finestra più grande e più piccola).
-- Mouse, tastiera e clipboard funzionanti.
+## 7. Vincoli e decisioni
 
-## 7. Vincoli
-
-- Non reinstallare Ubuntu.
-- Non cambiare trasporto SPICE/socket Unix senza evidenza.
-- Non introdurre daemon Rust o workaround aggiuntivi prima di aver provato la sessione X11 standard.
-- Non avviare o arrestare VM senza autorizzazione esplicita.
+- Non reinstallare Ubuntu e non creare una quarta VM per tentativi.
+- Non riproporre installazione XFCE: Xubuntu era già XFCE.
+- Non cambiare socket Unix in TCP senza evidenza.
+- Non modificare parametri QEMU già verificati senza prima controllare quelli effettivi a runtime.
+- Non introdurre daemon Rust prima di aver identificato il punto di guasto.
+- Nessun avvio/arresto della VM senza autorizzazione esplicita.
+- Priorità esclusiva: risolvere autosize; il gestore multi-VM resta fuori ambito.
