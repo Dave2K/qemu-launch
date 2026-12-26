@@ -4,6 +4,8 @@ I CSV sono scaffolding iniziali con intestazioni, pronti per essere popolati. Og
 
 | File | Scopo |
 |---|---|
+| [function-declarations-current.csv](function-declarations-current.csv) | Dichiarazioni di funzioni Bash rilevate alla baseline corrente; non è un call graph. |
+|---|---|
 | [functions.csv](functions.csv) | Funzioni, chiamanti, dipendenze, input/output |
 | [globals.csv](globals.csv) | Variabili globali, lettori e scrittori |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
