@@ -179,6 +179,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata una prima mappatura readers/writers per `VM_CONFIG`, `VM_DEVICES` e sette globali HugePages; aggiornati scope/lifetime e stati in `globals.csv`. Registrato OBS-028. Il resto delle 196 voci mantiene lo stato precedente; lettori/scrittori non sono ancora completi. |
 
+| 2026-12-26 (ora UTC non registrata) | Analizzati i 406 call site esterni per frequenza e contesto; creato `external-command-review.md`. Chiarito che le etichette HOST_MUTATING/STANDALONE/TEST_HARNESS descrivono la provenienza del call site, non il singolo comando. Dipendenze di pacchetto, fallback ed exit handling restano da verificare; nessun comando eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
