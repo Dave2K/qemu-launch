@@ -1,6 +1,6 @@
 # Piano di migrazione Bash → Python
 
-> Stato: pianificazione della migrazione. La scelta di Python è approvata da ADR-002; il motore Python non è ancora implementato.
+> Decisione sul linguaggio: ACCEPTED (ADR-002).\n> Strategia di migrazione: PROPOSED (ADR-001).\n> Stato implementazione del motore Python: NOT_IMPLEMENTED.
 
 ## Obiettivo
 
