@@ -159,6 +159,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Confrontata la sezione Logging globale di `docs/operations.md` con fallback e launcher. Aggiunto DOC-009/OBS-026: disabilitare `QEMU_LOG_ENABLED` rimuove `-D/-d` e i log persistenti, ma non la cattura temporanea stdout/stderr usata per diagnosticare errori. Precisata anche la condizione globale `LOG_ENABLED != true`. Il documento legacy non è stato modificato. |
 
+| 2026-12-26 (ora UTC non registrata) | Aggiornati i documenti correnti host/lifecycle dopo la scansione: i 406 call site sono ora indicati come inventario statico da sottoporre a review semantica; classificati gli script diagnostici residui; esplicitata la differenza tra log QEMU persistente e cattura temporanea stdout/stderr in entrambe le modalità foreground/daemon. |
+
 ## Risultato finale
 
 `Non concluso`.

@@ -7,7 +7,7 @@
 - Baseline sorgente: `2eed9966793983613aeb767597947670108cf6cc`
 - Fonte primaria: `launch.sh`, `modules/error_handling.sh`, `modules/process_manager.sh`, `modules/misc.sh`, `modules/hugepages.sh`, `modules/virtiofs.sh`, `modules/swtpm.sh`.
 - Tipo di evidenza: **statica** (lettura del codice).
-- Test runtime: non eseguiti durante questa ricognizione. Il documento non certifica un'esecuzione reale.
+- Test runtime: non eseguiti durante questa ricognizione. Il documento non certifica un'esecuzione reale. Inventario statico comandi esterni: 406 call site su 49 file Bash/Python; test non eseguiti.
 
 ## 1. Bootstrap e caricamento
 
@@ -72,6 +72,8 @@ I client QMP usano timeout socket di 4 secondi. Il test `tests/test_qmp_runtime.
 
 ### QEMU foreground (`QEMU_DAEMONIZE=false`)
 
+- Se `QEMU_LOG_ENABLED=true`, gli argomenti includono `-D` e `-d guest_errors` e stdout/stderr vengono rediretti al file persistente configurato.
+- Se `QEMU_LOG_ENABLED` è diverso da `true`, gli argomenti persistenti `-D/-d` non vengono aggiunti, ma stdout/stderr sono comunque catturati in un file temporaneo per mostrare gli errori; nei percorsi di successo il file viene rimosso.
 - Il launcher attende direttamente il processo QEMU.
 - Al ritorno di QEMU imposta `SCRIPT_PRE_QEMU_CLEANUP=true`, perché il guest non è più attivo.
 - La trap EXIT esegue `cleanup_all` se la fase di cleanup è stata abilitata.
@@ -79,6 +81,7 @@ I client QMP usano timeout socket di 4 secondi. Il test `tests/test_qmp_runtime.
 
 ### QEMU daemonizzato (`QEMU_DAEMONIZE=true`)
 
+- La distinzione `QEMU_LOG_ENABLED` resta valida: log persistente quando true; cattura temporanea stdout/stderr quando false.
 - Il launcher invoca QEMU con `-daemonize` e attende il PID file.
 - Verifica l'identità del processo prima di considerare valido il PID.
 - Avvia un watcher in subshell, con trap disabilitate e HUP ignorato. Il watcher verifica periodicamente il processo.

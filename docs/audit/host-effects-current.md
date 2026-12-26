@@ -64,7 +64,7 @@ La directory condivisa è impostata a `770` e assegnata all'utente/gruppo corren
 
 - `fix_hdmi_nvidia_only.sh` e `restore_original_gpu_config.sh` modificano blacklist, configurazioni NVIDIA, GRUB e initramfs.
 - `vm-virtiofsd-boot.sh` e `vm-virtiofsd-win.sh` sono prototipi che avviano QEMU/virtiofsd e modificano permessi con modalità ampie (incluso `a+rwx` sul socket).
-- Gli altri script vanno classificati singolarmente prima di considerarli strumenti supportati.
+- `system-info.sh` è una raccolta diagnostica prevalentemente read-only; `tools.sh` è un helper legacy che ricerca processi QEMU e dispositivi USB. Gli script Python di parsing/stampa leggono configurazioni, ma non lanciano subprocessi. Nessuno di questi file è caricato automaticamente dal launcher.
 - Nessuno di questi script deve essere eseguito automaticamente come parte dei test della documentazione.
 
 ## 4. Regole di sicurezza per la documentazione
@@ -79,7 +79,8 @@ La directory condivisa è impostata a `770` e assegnata all'utente/gruppo corren
 
 ## 5. Verifiche residue
 
-- Inventario completo di tutti i comandi esterni e delle invocazioni sudo.
+- Review semantica dei 406 call site statici in `inventories/external-commands.csv`: disponibilità dei binari, pacchetti richiesti, privilegi effettivi, gestione errori e rollback.
+- Verifica incrociata dei comandi dinamici e dei wrapper `SUDO_CMD`; l'inventario statico non dimostra che ogni ramo venga eseguito.
 - Verifica dei chiamanti di ogni helper con effetti host.
 - Analisi dei path condivisi e dei permessi effettivi in runtime.
 - Test di cleanup dei servizi con processi fake e failure injection.
