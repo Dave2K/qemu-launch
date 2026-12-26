@@ -1,6 +1,6 @@
 # Registri dell'audit
 
-I CSV sono registri distinti per livello di analisi. `function-declarations-current.csv` contiene 173 dichiarazioni statiche con percorso, simbolo e riga iniziale; non contiene ancora il call graph. Gli altri CSV restano scaffolding con la sola intestazione. Ogni riga aggiunta deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
+I CSV sono registri distinti per livello di analisi. `function-declarations-current.csv` contiene 173 dichiarazioni statiche con percorso, simbolo e riga iniziale; non contiene ancora il call graph. `globals.csv`, `dependencies.csv`, `side-effects.csv` e `test-cases.csv` contengono prime estrazioni statiche parziali. `functions.csv` e `configuration.csv` restano scaffolding con la sola intestazione; `external-commands.csv` è ancora da popolare. Ogni riga aggiunta deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
 
 | File | Scopo |
 |---|---|
