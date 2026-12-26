@@ -133,6 +133,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 85 a 142 invocazioni statiche con 57 righe per `tools.sh` e `tools_utils.sh`: inclusi accesso al monitor HMP via `socat`, hotplug USB, permessi socket/device, diagnostica `/proc`, `remote-viewer`, comandi di formattazione e polling. Distinte le chiamate `kill` che possono risolversi nel builtin Bash o nell'eseguibile tramite `SUDO_CMD`. Nessun comando monitor, hotplug o terminazione è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 142 a 176 invocazioni statiche con 34 righe per `launch.sh`: inclusi loader Python, gestione PID file, directory/socket, timer e polling, log, Remote Viewer e invocazione dinamica del binario QEMU. L'avvio QEMU è marcato come effetto runtime primario; i comandi builtin Bash non sono censiti come eseguibili esterni. Nessun processo QEMU o client SPICE è stato avviato. |
+
 ## Risultato finale
 
 `Non concluso`.
