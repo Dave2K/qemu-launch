@@ -1,6 +1,20 @@
 # Documentazione qemu-launch
 
-## Documentazione tecnica esistente
+Questa directory raccoglie la documentazione tecnica, architetturale, operativa e di audit del progetto.
+
+## Come orientarsi
+
+- **Guide tecniche** spiegano funzionalità, componenti e opzioni QEMU già utilizzate.
+- **Architettura** descrive la struttura target del motore Python e le decisioni della migrazione.
+- **Audit** documenta in modo verificabile il comportamento della repository Bash esistente.
+- **Guide operative** descrivono procedure e attività da svolgere sul sistema.
+- **Roadmap e tracciamento** raccolgono attività pianificate e lo stato del lavoro.
+
+Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organizzazione dei documenti di dettaglio.
+
+## Guide tecniche
+
+Documenti di riferimento su QEMU e sulle funzionalità già presenti:
 
 - [Bus e object QEMU](bus_object.md)
 - [Comandi vari](comandi_vari.md)
@@ -9,22 +23,44 @@
 
 ## Architettura e migrazione Python
 
-La documentazione della futura architettura e del piano di migrazione è raccolta in [architecture/README.md](architecture/README.md).
+La sezione [architecture/](architecture/README.md) descrive l'architettura target, le responsabilità dei componenti, i contratti e il percorso di migrazione dal motore Bash a Python.
+
+Documenti principali:
 
 - [Architettura target](architecture/README.md)
-- [Inventario repository corrente](architecture/migration/current-inventory.md)
+- [Inventario della repository corrente](architecture/migration/current-inventory.md)
 - [Matrice di parità funzionale](architecture/migration/functional-parity.md)
 - [Piano di migrazione](architecture/migration/README.md)
-- [Registro decisioni](architecture/migration/decisions.md)
+- [Registro delle decisioni](architecture/migration/decisions.md)
 - [Tracciabilità generale](architecture/traceability.md)
+
+La documentazione architetturale descrive il target e non costituisce, da sola, prova che i componenti siano già implementati.
 
 ## Audit della repository Bash
 
-Prima di implementare il motore Python, l'attuale repository viene analizzata e documentata in [audit/README.md](audit/README.md).
+La sezione [audit/](audit/README.md) raccoglie l'analisi verificabile dell'implementazione Bash esistente, da usare come baseline per progettazione e migrazione.
 
-- [Piano operativo dell'audit](audit/plan.md)
-- [Mappa iniziale dei sorgenti](audit/source-map.md)
-- [Inventari e modelli](audit/inventories/README.md)
-- [Prima scheda di launch.sh](audit/entrypoint/launch.sh.md)
+Documenti principali:
 
-L'audit è una fase preliminare: la struttura e i registri sono stati creati, ma le voci non ancora verificate restano TODO/UNVERIFIED. Non indicano che la migrazione Python sia iniziata o che la parità funzionale sia stata dimostrata.
+- [Standard, scopo e organizzazione dell'audit](audit/README.md)
+- [Piano operativo](audit/plan.md)
+- [Mappa dei sorgenti](audit/source-map.md)
+- [Inventari e relativi modelli](audit/inventories/README.md)
+- [Schede e modelli di audit](audit/templates/README.md)
+- [Analisi dell'entry point launch.sh](audit/entrypoint/launch.sh.md)
+
+Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio TODO o UNVERIFIED. La presenza di una scheda o di un inventario non equivale al completamento dell'audit.
+
+## Guide operative
+
+- [Operazioni](operations.md): procedure e indicazioni operative.
+- [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): stato e verifiche del lavoro sull'autosize.
+
+## Convenzioni di organizzazione
+
+- Questo file è l'indice generale: presenta le aree documentali e rimanda ai rispettivi indici.
+- I dettagli specifici appartengono alla sezione o al documento di competenza; non duplicare qui le relative specifiche.
+- Ogni nuova area documentale deve avere un README che ne spieghi scopo, contenuti e organizzazione.
+- Quando un documento viene aggiunto, rinominato, spostato o rimosso, aggiornare i collegamenti di questo indice e quelli degli indici interessati.
+- Non dedurre lo stato di implementazione dal solo fatto che esista documentazione: indicare sempre se un contenuto descrive codice esistente, analisi, progetto o attività futura.
+- Conservare i documenti storici e le evidenze secondo le regole definite dalla rispettiva area; non eliminare la cronologia per semplificare gli indici.
