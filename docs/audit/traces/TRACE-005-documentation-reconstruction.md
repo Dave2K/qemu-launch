@@ -165,6 +165,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima classificazione dei documenti legacy; creato `findings/legacy-document-review.md` con categorie, esiti preliminari e gate di migrazione. Confermato che `docs.old/` non esiste e nessun file è stato spostato. Aggiunto DOC-013 per la scheda lifecycle basata sulla baseline storica `9d5945a`. |
 
+| 2026-12-26 (ora UTC non registrata) | Verificati i target file dei link Markdown nei 71 documenti sotto `docs/`: zero destinazioni relative mancanti. Il controllo non ha validato anchor, link HTML o reference-style link; la verifica completa va ripetuta dopo la migrazione. `docs.old/` risulta ancora assente e nessun file è stato spostato. |
+
 ## Risultato finale
 
 `Non concluso`.

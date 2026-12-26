@@ -100,6 +100,7 @@
 - [x] Aggiornate le schede host/lifecycle con la copertura 406 call site e la cattura temporanea stdout/stderr.
 - [x] Confronto statico delle quattro guide QEMU legacy con i builder; registrate differenze e limite di versione (DOC-010–DOC-012).
 - [x] Prima classificazione dei documenti legacy e definizione dei gate per la migrazione `docs/` → `docs.old/`.
+- [x] Prima verifica dei link Markdown: 71 file controllati, nessun target relativo mancante; anchor e link HTML restano da verificare.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

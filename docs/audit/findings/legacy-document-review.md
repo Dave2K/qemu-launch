@@ -35,3 +35,8 @@ Questa review classifica i documenti presenti in `docs/` prima della migrazione 
 6. Verificare che ogni file originale sia presente in `docs.old/`, che nessun file sia stato perso e che tutti i link della nuova documentazione siano validi.
 
 **Stato filesystem:** `docs.old/` non esiste ancora; nessun file è stato spostato o eliminato. La migrazione non è stata eseguita.
+
+
+## Verifica dei collegamenti Markdown
+
+Prima passata eseguita sui 71 file Markdown tracciati in `docs/`: **nessun target relativo a file mancante**. Il controllo escludeva blocchi di codice e URL esterni e verificava l'esistenza del file target o del README della directory. Gli anchor `#heading`, i link HTML e i riferimenti Markdown definiti separatamente non sono ancora stati verificati. La verifica dovrà essere ripetuta dopo la migrazione perché i percorsi relativi cambieranno.
