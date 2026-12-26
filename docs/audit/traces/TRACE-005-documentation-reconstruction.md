@@ -139,6 +139,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 230 a 266 invocazioni statiche con 36 righe per gli script autonomi `script_passtrough/*` e le utility GPU in `script-test/`. Censite letture PCI/driver, modifiche a GRUB, file modprobe/modules-load, backup/ripristino e rigenerazione initramfs/GRUB. Questi script non sono invocati dal launcher e possono alterare il boot host: sono stati soltanto letti, mai eseguiti. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 266 a 348 invocazioni statiche con 82 righe per `system-info.sh`, il vecchio `script-test/tools.sh` e i due prototipi `vm-virtiofsd-*`. Distinte diagnostica read-only e utility legacy che modificano permessi di firmware, workspace, socket e disco VM, inclusi permessi world-writable. Nessuno script è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.

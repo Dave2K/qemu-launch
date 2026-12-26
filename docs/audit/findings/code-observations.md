@@ -248,3 +248,10 @@ Le 173 dichiarazioni elencate in `function-declarations-current.csv` sono ora ra
 Gli script `script_passtrough/imposta-passthrough.sh`, `ripristina-normale.sh`, `script-test/fix_hdmi_nvidia_only.sh` e `restore_original_gpu_config.sh` sono utility standalone, non chiamate dal launcher. Le invocazioni censite includono modifiche a `/etc/default/grub`, `/etc/modprobe.d/`, `/etc/modules-load.d/`, cancellazioni di configurazione e rigenerazione di initramfs/GRUB.
 
 **Vincolo operativo:** nessuno di questi script è stato eseguito. Non costituiscono una procedura verificata o sicura da seguire; richiedono audit dedicato, backup/rollback verificati e valutazione della distribuzione prima di qualunque eventuale uso.
+
+
+## OBS-021 — Prototipi VirtioFS legacy con permessi host eccessivi
+
+Gli script standalone `script-test/vm-virtiofsd-boot.sh` e `vm-virtiofsd-win.sh` non sono chiamati dal launcher corrente. Le invocazioni censite includono `chmod 1777` sulla directory condivisa, `chmod a+rwx` sul socket, permessi estesi su OVMF e, nello script Windows, sul disco VM. Queste scelte espongono file/socket a utenti locali oltre quanto previsto dal flusso corrente di `modules/virtiofs.sh`.
+
+**Valutazione:** sono prototipi legacy e non devono essere trattati come procedure operative correnti. Nessuno script è stato eseguito; nessun permesso host è stato modificato.
