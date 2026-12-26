@@ -81,6 +81,7 @@
 ## Fase 5 — Servizi e host
 
 - [x] Prima ricognizione statica di swtpm, virtiofsd e HugePages.
+- [x] Prima tranche dell'inventario comandi esterni per rilevamento host, verifica dipendenze/moduli e process manager/QMP (33 invocazioni aggiunte; registro ancora parziale).
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.
