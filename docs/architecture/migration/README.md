@@ -1,10 +1,10 @@
 # Piano di migrazione Bash → Python
 
-> Stato: pianificazione. Nessuna conversione del motore è autorizzata da questo documento da sola.
+> Stato: pianificazione della migrazione. La scelta di Python è approvata da ADR-002; il motore Python non è ancora implementato.
 
 ## Obiettivo
 
-Sostituire il motore Bash con un'applicazione Python mantenendo le funzionalità validate e rendendo più affidabile la gestione di VM, processi e servizi.
+Sostituire progressivamente il motore Bash legacy con un'applicazione Python mantenendo le funzionalità validate e rendendo più affidabile la gestione di VM, processi e servizi. Python è il linguaggio target vincolante per tutto il nuovo codice applicativo.
 
 ## Strategia
 
@@ -34,6 +34,7 @@ Migrazione per vertical slice, con il motore Bash ancora disponibile come riferi
 
 ## Regole di avanzamento
 
+- Python è obbligatorio per ogni nuovo componente applicativo; non aggiungere nuove funzionalità al motore Bash.
 - Non iniziare una fase se le dipendenze della fase precedente non sono definite.
 - Ogni fase produce codice, test, documentazione aggiornata e report.
 - I test bloccati per assenza di hardware o privilegi restano BLOCKED, non PASS.
@@ -43,4 +44,4 @@ Migrazione per vertical slice, con il motore Bash ancora disponibile come riferi
 
 ## Stato iniziale
 
-La repository è attualmente prevalentemente Bash e contiene già alcuni script Python ausiliari. La struttura target è una proposta. Le righe della matrice che richiedono audit devono essere verificate sul codice e sui comportamenti reali prima di essere dichiarate complete.
+La repository è attualmente prevalentemente Bash e contiene già alcuni script Python ausiliari. La scelta di Python come linguaggio target è approvata; la struttura target resta una proposta e la conversione del motore deve ancora essere implementata. Le righe della matrice che richiedono audit devono essere verificate sul codice e sui comportamenti reali prima di essere dichiarate complete.

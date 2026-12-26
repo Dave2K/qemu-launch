@@ -1,6 +1,6 @@
 # Registro delle decisioni architetturali
 
-> Le voci marcate PROPOSED non sono decisioni definitive. Aggiornarle con data, motivazione, alternative e conseguenze quando approvate.
+> Le voci marcate PROPOSED non sono decisioni definitive. Le decisioni ACCEPTED sono vincolanti per le fasi successive; modificarle richiede una nuova decisione motivata.
 
 ## ADR-001 — Migrazione progressiva invece di riscrittura big-bang
 
@@ -9,12 +9,13 @@
 - Motivazione: ridurre il rischio di regressioni in lifecycle, processi e cleanup.
 - Conseguenza: per un periodo limitato convivranno implementazione di riferimento e implementazione nuova; evitare duplicazione permanente.
 
-## ADR-002 — Python come linguaggio del motore
+## ADR-002 — Python come linguaggio del progetto
 
-- Stato: PROPOSED
-- Decisione proposta: usare Python per core, configurazione, dispositivi, servizi, host, QEMU e interfacce.
-- Motivazione: gestione strutturata di stato, processi, errori, test e interfacce.
-- Conseguenza: fissare versione minima Python e politica dipendenze prima dell'implementazione.
+- Stato: ACCEPTED
+- Decisione: **Python è il linguaggio di implementazione del motore applicativo qemu-launch**. Tutti i nuovi componenti applicativi — core, configurazione, dispositivi, servizi, integrazione host, orchestrazione QEMU e interfacce CLI/TUI — devono essere sviluppati in Python.
+- Ambito: Bash non è il linguaggio target e non deve essere usato per introdurre nuove funzionalità applicative. Gli script Bash esistenti restano temporaneamente come implementazione legacy e riferimento per la parità durante la migrazione; potranno essere rimossi quando le rispettive funzioni saranno migrate e verificate.
+- Motivazione: gestione strutturata di stato, processi, errori, test e interfacce, con un unico linguaggio per il motore e i suoi servizi applicativi.
+- Conseguenze: ogni nuova implementazione e ogni nuovo test del prodotto devono seguire l'architettura Python. La versione minima di Python, il packaging e la politica delle dipendenze restano decisioni tecniche da definire; non rimettono in discussione la scelta del linguaggio.
 
 ## ADR-003 — TOML per le configurazioni VM
 
@@ -45,7 +46,7 @@
 
 ## Decisioni aperte
 
-1. Versione minima Python e modalità di installazione (pacchetto, venv, launcher).
+1. Versione minima Python e modalità di installazione (pacchetto, venv, launcher);
 2. Framework CLI e TUI; evitare di scegliere una dipendenza prima di definire i requisiti.
 3. Schema definitivo TOML e gestione dei segreti.
 4. Gestione privilegi: helper dedicato, policykit o invocazione mirata di sudo.

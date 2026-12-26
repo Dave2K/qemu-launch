@@ -1,11 +1,11 @@
 # Architettura target di qemu-launch
 
-> Stato: proposta architetturale, non implementata.  
-> Ambito: migrazione progressiva da Bash a Python mantenendo il comportamento verificato dell'applicazione.
+> Stato: linguaggio target approvato (Python); architettura e implementazione ancora in progettazione/migrazione.  
+> Ambito: migrazione progressiva del motore Bash legacy verso Python mantenendo il comportamento verificato dell'applicazione.
 
 ## Obiettivo
 
-Definire prima dell'implementazione la struttura del futuro motore Python, i confini tra componenti, i contratti e i criteri di accettazione. Questa documentazione è la specifica di riferimento della migrazione; non autorizza a rimuovere o riscrivere il motore Bash finché la parità funzionale non è dimostrata.
+Definire la struttura del motore Python, i confini tra componenti, i contratti e i criteri di accettazione. La scelta di Python come linguaggio del progetto è approvata (ADR-002): ogni nuovo componente applicativo deve essere scritto in Python. Il motore Bash esistente resta temporaneamente in funzione come baseline; non va rimosso finché la parità funzionale delle relative responsabilità non è dimostrata.
 
 ## Principi
 
@@ -77,4 +77,4 @@ Le decisioni non approvate sono raccolte in [migration/decisions.md](migration/d
 
 ## Stato
 
-Questa documentazione definisce il blueprint iniziale. Non è ancora una specifica completa di ogni opzione QEMU: i dettagli devono essere estratti e verificati contro i file e i comportamenti correnti prima di implementare la relativa area.
+Questa documentazione definisce il blueprint iniziale. La decisione sul linguaggio è definitiva; il dettaglio architetturale e l'implementazione non sono ancora completati. Non è ancora una specifica completa di ogni opzione QEMU: i dettagli devono essere estratti e verificati contro i file e i comportamenti correnti prima di implementare la relativa area.
