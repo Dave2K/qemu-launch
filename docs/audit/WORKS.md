@@ -19,7 +19,7 @@ Il registro e la TRACE devono essere coerenti. Ogni cambio di stato va riportato
 | TRACE-001 | Risolvere autosize SPICE / Remote Viewer per Ubuntu 26.04 Desktop | **Bloccato** | Immediato | Alta | Ricevere la diagnostica guest richiesta e confrontarla con la command line QEMU effettiva | [TRACE-001](traces/TRACE-001-autosize-spice.md) |
 | TRACE-002 | Completare l'audit tecnico della repository Bash | **In corso** | Attivo | Alta | Proseguire con inventario puntuale di funzioni, variabili globali, configurazione e side effect | [TRACE-002](traces/TRACE-002-audit-bash.md) |
 | TRACE-004 | Definire e applicare gli standard documentali | **In corso** | Attivo | Alta | Concordare il trattamento delle guide tecniche QEMU non ancora verificate | [TRACE-004](traces/TRACE-004-documentation-standards.md) |
-| TRACE-005 | Ricostruire il comportamento del codice e migrare la documentazione verificata | **In lavorazione** | Attivo | Alta | Completare l'inventario delle funzioni e dei globali; poi eseguire i test in ambiente Linux controllato | [TRACE-005](traces/TRACE-005-documentation-reconstruction.md) |
+| TRACE-005 | Ricostruire il comportamento del codice e migrare la documentazione verificata | **In lavorazione** | Attivo | Alta | Completare i globali nei moduli runtime e ricostruire lettori/scrittori | [TRACE-005](traces/TRACE-005-documentation-reconstruction.md) |
 | TRACE-003 | Progettare e realizzare il gestore multi-VM testuale | **Da iniziare** | Futuro, subordinato a TRACE-001 | Media | Avviare la progettazione solo dopo la conclusione del lavoro autosize | [TRACE-003](traces/TRACE-003-vm-manager.md) |
 
 ## 3. Stati dei lavori
