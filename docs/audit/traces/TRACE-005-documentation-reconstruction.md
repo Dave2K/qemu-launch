@@ -10,7 +10,7 @@
 - **Data conclusione:** Non concluso.
 - **Stato:** In lavorazione.
 - **Motivo dello stato:** attività avviata su richiesta esplicita; completata la prima ricognizione del branch, della struttura documentale e di alcune fonti primarie. La ricognizione statica iniziale del launcher, dei principali moduli e dei test è documentata; restano da completare gli inventari puntuali, le verifiche dinamiche e il confronto completo con la documentazione storica.
-- **Ultimo aggiornamento:** 2026-12-26 21:52 UTC
+- **Ultimo aggiornamento:** 2026-12-26 (ora UTC non registrata)
 
 ## Obiettivo
 
@@ -84,6 +84,7 @@ La cronologia è append-only.
 | 2026-12-26 21:52 | Estratte 173 dichiarazioni di funzione con percorso e riga nella baseline corrente. Registrate duplicazioni tra `misc.sh` e `utils.sh`, un helper con side effect senza chiamanti trovati e la distinzione tra modulo input presente e non caricato. I campi call graph e globali restano UNVERIFIED. |
 | 2026-12-26 21:52 | Aggiunta una mappa separata per il tree corrente e distinta la baseline storica da quella corrente negli indici. La mappa storica non è stata riscritta. |
 | 2026-12-26 21:52 | Creata la ricostruzione statica del lifecycle corrente: bootstrap, configurazione eseguibile, sequenza di preparazione, controllo identità, QMP, foreground/daemon, watcher e cleanup. Aggiunto il link nell'indice entrypoint. I test runtime restano NOT TESTED. |
+| 2026-12-26 (ora UTC non registrata) | Riallineati gli indici dell'audit alla distinzione tra baseline del codice (`2eed996...`) e HEAD documentale del branch. Chiarito che il CSV delle 173 dichiarazioni è un inventario statico di simboli, mentre `functions.csv`, `globals.csv`, `dependencies.csv`, `side-effects.csv` e `test-cases.csv` restano da popolare. Corretta la tabella dell'indice inventari. Nessun sorgente applicativo modificato. |
 
 ## Risultato finale
 
