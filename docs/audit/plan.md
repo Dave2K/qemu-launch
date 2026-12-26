@@ -44,7 +44,7 @@
 - [ ] Completare il call graph repository-wide e verificare i chiamanti residui.
 - [x] Cercati i caller delle 12 funzioni prima marcate UNVERIFIED in tutti i 49 file `.sh`/`.py`; 6 call map dirette e 6 predicate senza caller diretto trovato.
 - [ ] Completare chiamanti e chiamate effettuate per le 150 funzioni ancora `CALLERS_PARTIAL`; mantenere i 6 predicate host_info come parziali senza caller diretto.
-- [x] Inventariate 196 righe globals: 141 `DECLARED_ONLY`, 42 scritture statiche rilevate, 12 riferimenti e 1 caso context-dependent; lettori/lifetime non completi.
+- [x] Inventariate 196 righe globals: 132 `DECLARED_ONLY`, 48 `STATIC_WRITE_DETECTED`, 3 `REFERENCED`, 12 `STATIC_DECLARED_AND_REFERENCED` e 1 `STATIC_WRITE_CONTEXT_DEPENDENT`; lettori/lifetime non completi.
 - [x] Mappati readers/writers di `VM_CONFIG`, `VM_DEVICES` e sette globali HugePages (OBS-028).
 - [ ] Completare lettori/scrittori per le restanti 187 voci e verificare scope/lifetime.
 - [x] Prima classificazione di sei predicate `host_info` senza caller diretto rilevato (OBS-027); non equivalgono a codice certamente morto.
