@@ -14,11 +14,12 @@
 
 - [x] Prima lettura di `launch.sh`.
 - [x] Rilevare le funzioni dichiarate e i moduli caricati.
-- [x] Prima ricostruzione statica del parsing CLI e della risoluzione dei percorsi.\n- [ ] Verificare tutti i casi limite e i percorsi relativi.
-- [ ] Ricostruire tutte le fasi in ordine, con prerequisiti e output.
-- [ ] Tracciare segnali, trap, exit code e command substitution.
-- [ ] Documentare avvio foreground/daemon e watcher.
-- [ ] Mappare PID file, log, socket, file temporanei e cleanup.
+- [x] Prima ricostruzione statica del parsing CLI e della risoluzione dei percorsi.
+- [ ] Verificare tutti i casi limite e i percorsi relativi.
+- [x] Prima ricostruzione statica delle fasi in ordine, con prerequisiti e output.
+- [x] Prima ricostruzione statica di segnali, trap, exit code e command substitution.
+- [x] Prima ricostruzione statica di avvio foreground/daemon e watcher.
+- [x] Prima mappatura statica di PID file, log, socket, file temporanei e cleanup.
 - [ ] Definire casi di fault injection per ogni fase.
 
 **Output:** state machine del lifecycle, sequence diagram e test di riferimento.
@@ -80,7 +81,8 @@
 
 ## Fase 7 — Baseline dei test
 
-- [x] Individuare la suite automatizzata `tests/` e gli script diagnostici/prototipi.\n- [ ] Eseguire la suite in ambiente Linux controllato e classificare ogni script manuale.
+- [x] Individuare la suite automatizzata `tests/` e gli script diagnostici/prototipi.
+- [ ] Eseguire la suite in ambiente Linux controllato e classificare ogni script manuale.
 - [ ] Associare ogni test ai requisiti verificati.
 - [ ] Registrare prerequisiti, privilegi, hardware e side effect.
 - [ ] Definire test unitari senza QEMU reale.
