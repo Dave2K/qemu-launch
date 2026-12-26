@@ -107,6 +107,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 20 funzioni di `modules/vm_config.sh`: registrati input/output, relazioni dirette, mutazioni di `VM_CONFIG`, contratti di errore statici e chiamanti noti. Rilevate tre variabili di iterazione globali nel percorso standard (`item`, `param`, `index_requested`) e una variabile `key` a scope dinamico dipendente dal chiamante; aggiunte come VAR-142–VAR-145 in `globals.csv` e collegate alle funzioni. Documentati ID facoltativo, prevalenza degli override, assunzione di indici contigui e assenza di test diretti del parser. Nessuna configurazione Bash eseguita e nessuna modifica applicativa.
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 28 funzioni di `modules/vm_device.sh`: registrati contratti di lettura/scrittura di `VM_DEVICES`, chiavi, ID, conteggi, trasformazione `VM_CONFIG` → `VM_DEVICES`, dispatch e output dei helper. Rilevate variabili senza scope locale (`module`, `index_config`, `device_type`, `index`, oltre a `key`/`param` context-dependent), aggiunte a `globals.csv` (VAR-146–VAR-149 e aggiornamento VAR-143/144). La ricerca nei sette builder device non ha trovato chiamanti eseguibili per `find_devices_by_params`, `generate_iothread_id` e `generate_usb_id`; la ricerca repository-wide resta aperta. Nessun test eseguito.
+
 ## Risultato finale
 
 `Non concluso`.
