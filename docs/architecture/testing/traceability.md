@@ -10,6 +10,7 @@
 | TEST-004 | report e logging correnti | formati, livelli e diagnosi | fixture/report standard | report con commit e ambiente | UNVERIFIED |
 | TEST-005 | suite lifecycle e hardware | prerequisiti e condizioni BLOCKED | marker pytest e report | BLOCKED distinto da PASS | UNVERIFIED |
 | TEST-006 | script passthrough e test host | privilegi ed effetti collaterali | test isolati/manuali | nessuna modifica host in CI | UNVERIFIED |
+| TEST-007 | `script-test/` | classificazione strumenti diagnostici, esperimenti e utility | `tests/` o strumenti di sviluppo, secondo esito audit | inventario con owner e decisione | UNVERIFIED |
 
 ## Inventario test
 
