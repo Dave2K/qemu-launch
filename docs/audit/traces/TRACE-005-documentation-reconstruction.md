@@ -181,6 +181,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Analizzati i 406 call site esterni per frequenza e contesto; creato `external-command-review.md`. Chiarito che le etichette HOST_MUTATING/STANDALONE/TEST_HARNESS descrivono la provenienza del call site, non il singolo comando. Dipendenze di pacchetto, fallback ed exit handling restano da verificare; nessun comando eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Creato lo snapshot `docs.old/` al commit `4d07e5c`: 81 file copiati (73 Markdown, 8 CSV), confronto SHA 81/81 identico rispetto a `docs/`. La root `docs/` è stata lasciata intatta per consentire la ricostruzione progressiva; nessuna eliminazione o modifica applicativa. |
+
 ## Risultato finale
 
 `Non concluso`.

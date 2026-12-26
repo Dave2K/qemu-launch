@@ -34,7 +34,9 @@ Questa review classifica i documenti presenti in `docs/` prima della migrazione 
 5. Ricostruire `docs/` copiando/migrando soltanto i documenti audit correnti e i contenuti verificati; mantenere architettura target separata dall'implementazione.
 6. Verificare che ogni file originale sia presente in `docs.old/`, che nessun file sia stato perso e che tutti i link della nuova documentazione siano validi.
 
-**Stato filesystem:** `docs.old/` non esiste ancora; nessun file è stato spostato o eliminato. La migrazione non è stata eseguita.
+## Snapshot legacy preservato
+
+Al commit `4d07e5c88fff61282c01327e30e4c7537466892c` sono stati copiati tutti gli 81 file da `docs/` a `docs.old/` mantenendo gli stessi blob Git: 73 Markdown e 8 CSV, 81/81 SHA identici. La directory originale `docs/` è rimasta intatta; nessun file è stato eliminato o spostato fuori dalla root. Questo snapshot è il riferimento immutabile per il confronto durante la ricostruzione. La successiva rimozione dei vecchi contenuti da `docs/` avverrà solo dopo la creazione e verifica della nuova documentazione.
 
 
 ## Verifica dei collegamenti Markdown

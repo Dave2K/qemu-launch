@@ -104,6 +104,9 @@
 - [x] Confronto statico delle quattro guide QEMU legacy con i builder; registrate differenze e limite di versione (DOC-010–DOC-012).
 - [x] Prima classificazione dei documenti legacy e definizione dei gate per la migrazione `docs/` → `docs.old/`.
 - [x] Prima verifica dei link Markdown: 71 file controllati, nessun target relativo mancante; anchor e link HTML restano da verificare.
+- [x] Creato snapshot `docs.old/` con tutti gli 81 file legacy (73 Markdown, 8 CSV); verificati 81/81 blob SHA identici.
+- [ ] Definire la nuova struttura `docs/`, mappare i documenti correnti e verificare link/anchor.
+- [ ] Rimuovere i vecchi contenuti da `docs/` solo dopo la ricostruzione e la verifica completa.
 - [x] Registrata la classificazione imprecisa delle guide QEMU nell'indice generale (DOC-014).
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
@@ -146,7 +149,7 @@
 - [ ] Riesaminare tutte le matrici per tracce mancanti.
 - [ ] Risolvere funzioni, moduli e test orfani.
 - [ ] Approvare le decisioni architetturali aperte.
-- [ ] Definire priorità e vertical slice di migrazione.
+- [ ] Definire priorità e vertical slice della nuova documentazione; lo snapshot legacy è già preservato in `docs.old/`.
 - [ ] Autorizzare la prima implementazione Python.
 
 **Gate:** nessuna funzionalità essenziale sconosciuta o senza criterio di verifica.
