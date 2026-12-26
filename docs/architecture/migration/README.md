@@ -24,6 +24,14 @@ Migrazione per vertical slice, con il motore Bash ancora disponibile come riferi
 | 7. CLI/TUI | Gestione testuale delle VM | Flussi principali end-to-end PASS |
 | 8. Dismissione | Rimozione del motore Bash | Nessun elemento obbligatorio aperto; rollback disponibile |
 
+## Documenti operativi
+
+- [Inventario attuale](current-inventory.md)
+- [Matrice di parità funzionale](functional-parity.md)
+- [Decisioni architetturali](decisions.md)
+- [Tracciabilità della migrazione](traceability.md)
+- [Tracciabilità generale](../traceability.md)
+
 ## Regole di avanzamento
 
 - Non iniziare una fase se le dipendenze della fase precedente non sono definite.
@@ -31,12 +39,7 @@ Migrazione per vertical slice, con il motore Bash ancora disponibile come riferi
 - I test bloccati per assenza di hardware o privilegi restano BLOCKED, non PASS.
 - Le funzionalità non più desiderate vanno marcate DEPRECATED/OUT OF SCOPE con motivazione e approvazione, non eliminate silenziosamente.
 - Mantenere un percorso di rollback fino alla validazione su host reale.
-
-## Documenti operativi
-
-- [Inventario attuale](current-inventory.md)
-- [Matrice di parità funzionale](functional-parity.md)
-- [Decisioni architetturali](decisions.md)
+- Ogni modifica a requisiti, design, codice o test aggiorna la matrice generale e quella dell'area interessata.
 
 ## Stato iniziale
 
