@@ -10,7 +10,7 @@ Questa directory raccoglie la documentazione tecnica, architetturale, operativa 
 - **Guide operative** descrivono procedure e attività da svolgere sul sistema.
 - **Roadmap e tracciamento** raccolgono attività pianificate e lo stato del lavoro.
 
-Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organizzazione dei documenti di dettaglio.
+Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organizzazione dei documenti di dettaglio. Le convenzioni comuni sono raccolte in [standards.md](standards.md).
 
 ## Guide tecniche
 
