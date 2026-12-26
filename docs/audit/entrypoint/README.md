@@ -9,7 +9,8 @@ Ricostruire in modo preciso il comportamento dell'applicazione dal processo iniz
 ## Documenti
 
 - [Scheda audit di launch.sh](launch.sh.md): ricognizione riferita alla baseline generale dell'audit.
-- [Ricostruzione storica del lifecycle runtime](runtime-lifecycle.md): analisi riferita a una baseline distinta (`9d5945a7e03b43dd9c862ec0ff6e8076b280722e`); conservarla come riferimento storico.\n- [Lifecycle runtime corrente](runtime-lifecycle-current.md): analisi statica riferita alla baseline `2eed996` del branch `fix/runtime-lifecycle-safety`.
+- [Ricostruzione storica del lifecycle runtime](runtime-lifecycle.md): analisi riferita a una baseline distinta (`9d5945a7e03b43dd9c862ec0ff6e8076b280722e`); conservarla come riferimento storico.
+- [Lifecycle runtime corrente](runtime-lifecycle-current.md): analisi statica riferita alla baseline `2eed996` del branch `fix/runtime-lifecycle-safety`.
 
 ## Attività
 
