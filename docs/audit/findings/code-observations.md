@@ -123,6 +123,32 @@ La stessa review ha rilevato che `has_id` viene assegnata ma mai letta, che l'ID
 
 **Azione suggerita:** valutare una correzione di scope delle variabili e aggiungere test unitari per indici non contigui, chiavi duplicate e ID omesso. Nessuna modifica applicativa è stata effettuata.
 
+
+## OBS-012 — Scope globale e ordine non deterministico nella gestione device
+
+La review statica delle 28 funzioni di `modules/vm_device.sh` ha rilevato ulteriori variabili di iterazione/assegnazione senza dichiarazione locale:
+
+- `module` in `load_device_modules`;
+- `key` in `get_device_count`, `get_device_count_by_type` e nel primo ciclo di `find_devices_by_params`;
+- `index_config` e `device_type` in `build_vmdevices`;
+- `index` e `param` in `find_devices_by_params`;
+- `param` in `get_qemu_params` e `transfer_params_from_config_to_device`.
+
+Le scritture sono state collegate alle funzioni e registrate in `globals.csv` (VAR-143–VAR-149; VAR-143/144 includono anche i writer individuati in `vm_config.sh`). Per `key` e `param` lo scope effettivo può dipendere dalle variabili locali visibili lungo la catena di chiamata Bash.
+
+Altri comportamenti statici rilevanti:
+
+- `load_device_modules` carica con `source` tutti i file `modules/device/*.sh` trovati dal glob;
+- `build_vmdevices` trasforma `VM_CONFIG` in `VM_DEVICES` e instrada ogni tipo verso il relativo attach builder;
+- `generate_device_id` restituisce `tipo_conteggio`; l'indice e il prefisso locale non contribuiscono al valore generato;
+- `get_device_count` e `add_device` assumono indici sequenziali/contigui;
+- `find_devices_by_params` e `get_qemu_params` iterano array associativi: l'ordine degli indici/parametri emessi non è garantito;
+- `transfer_params_from_config_to_device` copia solo valori non vuoti.
+
+Non sono stati identificati test diretti del parser/build pipeline device nella suite `tests/`; i test esistenti non provano la correttezza degli array QEMU generati.
+
+**Azione suggerita:** valutare la localizzazione esplicita degli iteratori, aggiungere test unitari per ID e indici non contigui e definire se l'ordine dei parametri deve essere deterministico. Nessuna modifica applicativa è stata effettuata.
+
 ## Riferimenti
 
 - `modules/misc.sh`
