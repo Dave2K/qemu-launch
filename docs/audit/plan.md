@@ -27,7 +27,7 @@
 ## Fase 2 — Inventario moduli
 
 - [x] Prima estrazione statica delle dichiarazioni di funzione per file e riga (173 dichiarazioni in `function-declarations-current.csv`).
-- [ ] Verificare completezza e intervalli di fine funzione.
+- [x] Rappresentate in `functions.csv` tutte le 173 dichiarazioni statiche; la completezza degli intervalli e dei chiamanti resta da verificare.
 - [x] Trasferire una prima tranche di otto funzioni di `modules/process_manager.sh` in `functions.csv`, con intervalli, tipo, input/output e side effect statici.
 - [x] Estendere la review statica a `modules/logging.sh` e `modules/error_handling.sh` (13 funzioni).
 - [x] Censire le 20 funzioni dichiarate in `modules/vm_config.sh`, registrando intervalli, riferimenti esterni e chiamate interne staticamente rilevate.
@@ -43,8 +43,8 @@
 - [x] Rappresentare in `functions.csv` tutte le 173 dichiarazioni statiche; mantenere espliciti i limiti del call graph e le funzioni inattive/annidate.
 - [ ] Completare il call graph repository-wide e verificare i chiamanti residui.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
-- [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
-- [ ] Registrare variabili globali lette e scritte e verificare scope/lifetime.
+- [x] Inventariate 196 righe globals: 141 `DECLARED_ONLY`, 42 scritture statiche rilevate, 12 riferimenti e 1 caso context-dependent; lettori/lifetime non completi.
+- [ ] Completare lettori/scrittori per tutte le 196 voci e verificare scope/lifetime.
 - [ ] Identificare funzioni duplicate o sovrapposte.
 - [ ] Separare funzioni pure da funzioni con side effect.
 - [x] Prima mappa delle dipendenze esplicite di caricamento `source`/esecuzione da `launch.sh` e `tools.sh`.
@@ -55,6 +55,9 @@
 ## Fase 3 — Configurazione
 
 - [x] Prima ricognizione statica di `ubuntu.conf`, `windows.conf`, `defaults.json` e loader Python.
+- [x] Prima tranche di 59 parametri: 16 campi JSON, 33 fallback Bash, 8 campi specifici dei profili e 2 array `VM_DEVICE_REQUESTED`.
+- [x] Confrontati i principali override Ubuntu/Windows e ricostruita la pipeline di parsing/dispatch dei device.
+- [ ] Completare la copertura di ogni parametro, override, path derivato e consumer; 59 righe non equivalgono ancora a un catalogo completo.
 - [ ] Estrarre ogni parametro e il suo consumer da entrambe le configurazioni.
 - [ ] Individuare default e fallback applicati dai moduli.
 - [ ] Registrare tipo, unità, valori ammessi e validazioni.
@@ -81,21 +84,16 @@
 ## Fase 5 — Servizi e host
 
 - [x] Prima ricognizione statica di swtpm, virtiofsd e HugePages.
-- [x] Prima tranche dell'inventario comandi esterni per rilevamento host, verifica dipendenze/moduli e process manager/QMP (33 invocazioni aggiunte; registro ancora parziale).
+- [x] Prime tranche incrementali dell'inventario comandi esterni; consolidate in 406 call site statici su tutti i 49 file `.sh`/`.py` tracciati.
 - [x] Estendere l'inventario comandi esterni a `misc.sh` e `utils.sh`, distinguendo le invocazioni attive dall'helper host non chiamato.
 - [x] Prima tranche comandi esterni degli strumenti interattivi (`tools.sh`, `tools_utils.sh`), incluse operazioni HMP/USB e diagnostica.
 - [x] Prima tranche comandi esterni del launcher (`launch.sh`), inclusi startup QEMU, PID file, watcher e SPICE.
 - [x] Prima tranche comandi esterni dei servizi HugePages, VirtioFS, swtpm, CPU pinning e caricamento moduli device.
 - [x] Censire gli script host-mutating autonomi di passthrough/GPU senza eseguirli; evidenziati gli effetti su GRUB, modprobe, modules-load e initramfs.
 - [x] Censire utility standalone di diagnostica e prototipi VirtioFS; identificati effetti di permessi estesi su firmware, workspace, socket e disco VM.
-- [x] Prima tranche comandi del runner Linux e dei test Bash; separati mock, fixture temporanee e server QMP fittizio. Test non eseguiti.
+- [x] Censiti 8 record test: runner Linux + 7 test Bash; separati mock, fixture temporanee e server QMP fittizio. Tutti `NOT_RUN`.
 - [x] Completata la prima scansione statica dei moduli logging/error handling e degli script Python di supporto; aggiunti i soli comandi esterni effettivi individuati in `logging.sh`.
 - [x] Scansione statica di tutti i 49 file `.sh`/`.py` tracciati; 406 call site in `external-commands.csv` (copertura nominale, non verifica dinamica).
-- [x] Prima tranche inventario configurazione: 16 campi JSON (`CFG-001`–`CFG-016`) con default, tipi, validazione e consumatori.
-- [x] Seconda tranche inventario configurazione: 33 fallback Bash (`CFG-017`–`CFG-049`), con espressioni, consumatori ed effetti.
-- [x] Aggiunti i parametri specifici dei profili Ubuntu/Windows e confrontati i principali override; array device documentati separatamente.
-- [x] Inventariati gli array `VM_DEVICE_REQUESTED` dei profili Ubuntu/Windows e ricostruita la pipeline di parsing/dispatch; registrato il limite quote-aware.
-- [x] Consolidate le sezioni della documentazione di configurazione; rimossa duplicazione parser e aggiornato il registro discrepanze DOC-006/DOC-008.
 - [x] Confrontata la sezione logging operativo con il codice; registrata la differenza tra log persistente e cattura temporanea (DOC-009/OBS-026).
 - [x] Aggiornate le schede host/lifecycle con la copertura 406 call site e la cattura temporanea stdout/stderr.
 - [x] Confronto statico delle quattro guide QEMU legacy con i builder; registrate differenze e limite di versione (DOC-010–DOC-012).
@@ -114,8 +112,8 @@
 
 - [ ] Separare menu, logica di dominio e comandi monitor.
 - [x] Prima ricostruzione statica dei flussi USB, shutdown, terminate e informazioni VM.
-- [ ] Classificare script di `script-test/`.
-- [ ] Classificare procedure di `script_passtrough/`.
+- [x] Prima classificazione degli script di `script-test/` (runner, test, diagnostica e prototipi).
+- [x] Prima classificazione delle procedure di `script_passtrough/`; nessuno script host-mutating eseguito.
 - [ ] Analizzare workspace e task editor presenti.
 - [ ] Definire contratti CLI non interattivi e messaggistica.
 
@@ -124,7 +122,7 @@
 ## Fase 7 — Baseline dei test
 
 - [x] Individuare la suite automatizzata `tests/` e gli script diagnostici/prototipi.
-- [x] Prima classificazione statica dei sette test Bash e del runner Linux.
+- [x] Prima classificazione statica dei sette test Bash e del runner Linux; inventario 8 record complessivi.
 - [ ] Eseguire la suite in ambiente Linux controllato e registrare output/ambiente.
 - [ ] Associare ogni test ai requisiti verificati e completare le lacune dell'inventario.
 - [ ] Associare ogni test ai requisiti verificati.

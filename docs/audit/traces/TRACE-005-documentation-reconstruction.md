@@ -167,6 +167,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Verificati i target file dei link Markdown nei 71 documenti sotto `docs/`: zero destinazioni relative mancanti. Il controllo non ha validato anchor, link HTML o reference-style link; la verifica completa va ripetuta dopo la migrazione. `docs.old/` risulta ancora assente e nessun file è stato spostato. |
 
+| 2026-12-26 (ora UTC non registrata) | Riallineato il piano operativo ai registri effettivi: 173 funzioni, 196 righe globals, 26 dipendenze, 29 side effects, 8 record test (tutti NOT_RUN), 59 parametri configurazione e 406 call site esterni. Le fasi non concluse restano esplicitamente aperte; nessun test è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
