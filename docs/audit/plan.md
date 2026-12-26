@@ -34,7 +34,8 @@
 - [ ] Registrare variabili globali lette e scritte e verificare scope/lifetime.
 - [ ] Identificare funzioni duplicate o sovrapposte.
 - [ ] Separare funzioni pure da funzioni con side effect.
-- [ ] Rilevare dipendenze implicite dall'ordine di `source`.
+- [x] Prima mappa delle dipendenze esplicite di caricamento `source`/esecuzione da `launch.sh` e `tools.sh`.
+- [ ] Rilevare dipendenze implicite dall'ordine di `source` e chiamate tra funzioni.
 
 **Output:** inventario funzioni, grafo chiamate e grafo dipendenze.
 
