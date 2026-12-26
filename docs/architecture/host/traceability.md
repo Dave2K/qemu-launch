@@ -4,11 +4,11 @@
 
 | Requisito | Sorgente Bash da ispezionare | Elemento preciso da estrarre | Destinazione Python | Verifica richiesta | Stato |
 |---|---|---|---|---|---|
-| HOST-01 | `modules/host_info.sh` | OS, kernel, CPU, KVM, hardware | `host/detection.py` | fixture + host supportato | UNVERIFIED |
-| HOST-02 | `modules/sw_support.sh`, `modules/misc.sh` | dipendenze, moduli e binari | `host/dependencies.py` | dipendenze presenti/assenti | UNVERIFIED |
-| HOST-03 | `launch.sh`, `modules/misc.sh` | sudo, gruppi e privilegi richiesti | `host/privileges.py` | utente non privilegiato | UNVERIFIED |
-| HOST-04 | moduli device e script USB | permessi device e regole | `host/permissions.py` | permessi controllati | UNVERIFIED |
-| HOST-05 | `script_passtrough/*.sh` | IOMMU/VFIO, file modificati e rollback | `host/passthrough/` | VM/host dedicato | UNVERIFIED |
+| HOST-001 | `modules/host_info.sh` | OS, kernel, CPU, KVM, hardware | `host/detection.py` | fixture + host supportato | UNVERIFIED |
+| HOST-002 | `modules/sw_support.sh`, `modules/misc.sh` | dipendenze, moduli e binari | `host/dependencies.py` | dipendenze presenti/assenti | UNVERIFIED |
+| HOST-003 | `launch.sh`, `modules/misc.sh` | sudo, gruppi e privilegi richiesti | `host/privileges.py` | utente non privilegiato | UNVERIFIED |
+| HOST-004 | moduli device e script USB | permessi device e regole | `host/permissions.py` | permessi controllati | UNVERIFIED |
+| HOST-006 | `script_passtrough/*.sh` | IOMMU/VFIO, file modificati e rollback | `host/passthrough/` | VM/host dedicato | UNVERIFIED |
 
 ## Audit obbligatorio passthrough
 
