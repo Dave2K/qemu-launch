@@ -1,0 +1,89 @@
+# TRACE-005 — Ricostruzione verificata e migrazione della documentazione
+
+## Identificazione
+
+- **ID:** TRACE-005
+- **Titolo:** Ricostruire la documentazione a partire dal comportamento effettivo del codice
+- **Descrizione:** analizzare il codice e le verifiche disponibili, confrontare i risultati con la documentazione attuale conservata in `docs.old/` e realizzare una nuova documentazione canonica in `docs/`.
+- **Data apertura/registrazione:** 2026-12-26 21:52 UTC
+- **Data inizio effettivo:** 2026-12-26 21:52 UTC
+- **Data conclusione:** Non concluso.
+- **Stato:** In lavorazione.
+- **Motivo dello stato:** attività avviata su richiesta esplicita; completata la prima ricognizione del branch, della struttura documentale e di alcune fonti primarie. L'analisi del codice e il confronto documentale sono ancora parziali.
+- **Ultimo aggiornamento:** 2026-12-26 21:52 UTC
+
+## Obiettivo
+
+Produrre una nuova documentazione canonica, coerente con il comportamento effettivo di qemu-launch e supportata da evidenze. Conservare integralmente la documentazione precedente in `docs.old/` come riferimento storico e materiale di confronto, senza considerarla automaticamente corretta.
+
+## Ambito
+
+- Inventario completo di sorgenti, configurazioni, test, strumenti e documentazione.
+- Fissare una baseline riproducibile sul branch operativo.
+- Ricostruire comportamento, responsabilità, dipendenze, configurazione, lifecycle, processi, risorse, sicurezza ed effetti collaterali.
+- Distinguere evidenza statica, dinamica e documentale/esterna.
+- Confrontare ogni affermazione rilevante della vecchia documentazione con codice e test.
+- Registrare conferme, conferme parziali, informazioni obsolete, contraddizioni e punti non verificabili.
+- Costruire progressivamente la nuova `docs/` e aggiornare gli indici e i riferimenti.
+- Verificare guide QEMU rispetto alle versioni effettivamente dichiarate/supportate, senza inventare una matrice di compatibilità.
+
+## Fuori ambito e vincoli
+
+- Nessuna modifica al comportamento applicativo senza autorizzazione separata.
+- Nessuna esecuzione di procedure che modificano l'host, incluse procedure VFIO/IOMMU, GRUB, initramfs, driver o udev.
+- Non eseguire configurazioni Bash come codice per estrarne i dati.
+- Non dichiarare verificato un comportamento sulla sola base della presenza di codice o di una descrizione storica.
+- Non rimuovere documenti storici o riferimenti prima di averne verificato la conservazione e aggiornato i link.
+- Non promuovere automaticamente proposte architetturali o opzioni QEMU non verificate a fatti implementati.
+
+## Criteri di completamento
+
+- Baseline e inventario dei file riproducibili.
+- Sorgenti e test classificati per ruolo e ambito.
+- Comportamenti principali ricostruiti con riferimenti puntuali al codice.
+- Differenze tra codice, test e documentazione precedente registrate e classificate.
+- Affermazioni della nuova documentazione collegate a evidenze e al relativo livello di verifica.
+- Nuova `docs/` completa nei limiti dell'ambito concordato, con indici e link validi.
+- Vecchia documentazione conservata in `docs.old/` senza perdita di contenuto o provenienza.
+- Guide QEMU con ambito/versioni e stato di verifica espliciti.
+- Revisione finale di contenuti, link, stati e coerenza con il repository.
+
+## Dipendenze e impedimenti
+
+- Accesso al branch operativo e ai commit sorgente.
+- Test eseguibili e ambiente Linux controllato per le verifiche dinamiche.
+- Versione QEMU e dipendenze di riferimento da identificare prima di certificare le guide tecniche.
+- Eventuali comportamenti dipendenti da hardware o privilegi possono restare BLOCKED fino a verifica su host dedicato.
+
+## Baseline e riferimenti iniziali
+
+- **Repository:** `Dave2K/qemu-launch`
+- **Branch:** `fix/runtime-lifecycle-safety`
+- **Commit iniziale:** `2eed9966793983613aeb767597947670108cf6cc`
+- **Baseline audit storica esistente:** `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` (non assumere che descriva il branch corrente).
+- **Documenti/sorgenti:** `README.md`, `docs/`, `launch.sh`, `modules/`, `config/`, configurazioni VM, `tests/`, `script-test/`, `script_passtrough/`.
+
+## Cronologia
+
+La cronologia è append-only.
+
+| Data/ora UTC | Evento |
+|---|---|
+| 2026-12-26 21:52 | Avviata la ricognizione remota. Verificato branch `fix/runtime-lifecycle-safety`, HEAD `2eed9966793983613aeb767597947670108cf6cc`, 154 voci nell'albero Git e assenza di `docs.old/`. |
+| 2026-12-26 21:52 | Rilevata una prima incongruenza: la scheda storica di `launch.sh` descrive `windows.conf` come configurazione predefinita, mentre il sorgente corrente richiede esplicitamente `-c`. La scheda è riferita a una baseline precedente e non va usata come descrizione del branch corrente. |
+| 2026-12-26 21:52 | Rilevata una seconda differenza di baseline: la documentazione di audit dichiara `cbf56b4`, mentre il branch corrente contiene `modules/process_manager.sh` e una directory `tests/` non rappresentati nella source map storica. Da riallineare prima di trarre conclusioni globali. |
+| 2026-12-26 21:52 | Prima lettura degli indici, standard comuni, standard audit, specifiche architetturali, traceability e guide QEMU. Nessun file è stato spostato o modificato in questa fase di ricognizione. |
+
+## Risultato finale
+
+`Non concluso`.
+
+## Riferimenti
+
+- [Indice documentazione corrente](../../README.md)
+- [Standard comuni correnti](../../standards.md)
+- [Audit corrente](../README.md)
+- [Piano audit corrente](../plan.md)
+- [Mappa sorgenti storica](../source-map.md)
+- [Trace di audit Bash](TRACE-002-audit-bash.md)
+- [Trace di standardizzazione](TRACE-004-documentation-standards.md)
