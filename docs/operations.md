@@ -1,7 +1,9 @@
 # Note operative
 
-Questa pagina descrive il comportamento operativo introdotto nella fase di
-stabilizzazione del launcher e le impostazioni d'esempio per guest Linux.
+> **Ambito:** comportamento del launcher Bash su host Linux e note operative per guest Linux.  
+> **Stato:** documento di riferimento esistente; i contenuti devono essere verificati rispetto al codice e all'ambiente effettivamente in uso prima di applicare procedure con effetti sull'host o sulle VM.
+
+Questa pagina raccoglie il comportamento operativo introdotto nella fase di stabilizzazione del launcher. Non sostituisce l'indice generale, le guide tecniche QEMU o le procedure specifiche dell'ambiente.
 
 ## Profilo Kubuntu e SPICE
 
