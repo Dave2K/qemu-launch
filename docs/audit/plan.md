@@ -97,6 +97,8 @@
 - [x] Censiti 8 record test: runner Linux + 7 test Bash; separati mock, fixture temporanee e server QMP fittizio. Tutti `NOT_RUN`.
 - [x] Completata la prima scansione statica dei moduli logging/error handling e degli script Python di supporto; aggiunti i soli comandi esterni effettivi individuati in `logging.sh`.
 - [x] Scansione statica di tutti i 49 file `.sh`/`.py` tracciati; 406 call site in `external-commands.csv` (copertura nominale, non verifica dinamica).
+- [x] Prima classificazione per contesto e frequenza in `external-command-review.md`.
+- [ ] Verificare exit status, timeout, fallback e requisiti di pacchetto per i comandi runtime.
 - [x] Confrontata la sezione logging operativo con il codice; registrata la differenza tra log persistente e cattura temporanea (DOC-009/OBS-026).
 - [x] Aggiornate le schede host/lifecycle con la copertura 406 call site e la cattura temporanea stdout/stderr.
 - [x] Confronto statico delle quattro guide QEMU legacy con i builder; registrate differenze e limite di versione (DOC-010–DOC-012).
