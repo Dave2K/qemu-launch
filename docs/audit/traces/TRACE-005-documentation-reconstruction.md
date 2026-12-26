@@ -127,7 +127,9 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la copertura nominale di `function-declarations-current.csv`: aggiunti FUN-170–FUN-173 per `die`, `run_timed_step`, `handle_existing_vm` e il builder inattivo `build_qemu_input_args`. `functions.csv` ora rappresenta tutte le 173 dichiarazioni; il call graph e la review semantica restano parziali. Aggiunte VAR-195 (`i` implicita in `handle_existing_vm`) e VAR-196 (`local_existing_vm_status` top-level). Nessun test eseguito. |
 
-| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 5 a 38 invocazioni statiche: aggiunte 33 righe per `host_info.sh`, `sw_support.sh` e `process_manager.sh`. Registrati privilegi, timeout QMP (4 secondi per operazione socket), input/output, gestione errori ed effetti. Le invocazioni sono censite per call site; comandi shell builtin e stringhe di installazione/commenti non sono inclusi. Stato `STATIC_REVIEW_REQUIRED`; non sono stati eseguiti comandi host o QMP. |\n\n## Risultato finale
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 5 a 38 invocazioni statiche: aggiunte 33 righe per `host_info.sh`, `sw_support.sh` e `process_manager.sh`. Registrati privilegi, timeout QMP (4 secondi per operazione socket), input/output, gestione errori ed effetti. Le invocazioni sono censite per call site; comandi shell builtin e stringhe di installazione/commenti non sono inclusi. Stato `STATIC_REVIEW_REQUIRED`; non sono stati eseguiti comandi host o QMP. |
+
+## Risultato finale
 
 `Non concluso`.
 
