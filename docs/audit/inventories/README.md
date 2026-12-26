@@ -10,7 +10,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
 | [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |
 | [side-effects.csv](side-effects.csv) | File, processi, socket, mount e cleanup |
-| [dependencies.csv](dependencies.csv) | Grafo delle dipendenze tra file/moduli |
+| [dependencies.csv](dependencies.csv) | Dipendenze di caricamento `source` ed esecuzione rilevate staticamente; call graph da completare |
 | [test-cases.csv](test-cases.csv) | Casi di test staticamente censiti; stato NOT_RUN finché non eseguiti |
 
 ## Regole CSV
