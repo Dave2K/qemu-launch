@@ -111,6 +111,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Rettificato il conteggio dei builder device: i sette file `modules/device/*.sh` contengono 22 funzioni, non 23. Le 53 dichiarazioni della tranche precedente sono quindi 28 in `vm_device.sh` + 22 nei builder device + 3 in `qemu_arguments.sh`. Corretti OBS-009, piano e prossimo passo; la cronologia precedente resta conservata come evento storico e questa voce ne chiarisce il conteggio. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 22 funzioni nei sette moduli `modules/device/*.sh`: trasferimento parametri, allocazione controller/namespace/porte, ID, emissione QEMU e stato condiviso. Aggiornati i record FUN-070–FUN-091. Inventariate 12 mappe associative globali (VAR-150–VAR-161) e tre ulteriori variabili implicite (`i`, `port`, `iothread_id`, VAR-162–VAR-164). Registrati rischi statici per il grouping SCSI/VirtIO quando cambia `iothread`, espansioni non quotate nel builder rete e virgola finale nel builder USB. Non sono state eseguite fixture né QEMU. |
+
 ## Risultato finale
 
 `Non concluso`.
