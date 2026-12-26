@@ -86,6 +86,7 @@
 - [x] Prima tranche comandi esterni degli strumenti interattivi (`tools.sh`, `tools_utils.sh`), incluse operazioni HMP/USB e diagnostica.
 - [x] Prima tranche comandi esterni del launcher (`launch.sh`), inclusi startup QEMU, PID file, watcher e SPICE.
 - [x] Prima tranche comandi esterni dei servizi HugePages, VirtioFS, swtpm, CPU pinning e caricamento moduli device.
+- [x] Censire gli script host-mutating autonomi di passthrough/GPU senza eseguirli; evidenziati gli effetti su GRUB, modprobe, modules-load e initramfs.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

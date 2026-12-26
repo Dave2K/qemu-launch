@@ -241,3 +241,10 @@ Le 173 dichiarazioni elencate in `function-declarations-current.csv` sono ora ra
 `modules/input.sh:build_qemu_input_args` è stato catalogato come `STATIC_DECLARED_NOT_ACTIVE`: il file non viene caricato dal launcher e il builder non compare in `qemu_builders`. Il codice descrive un possibile set di dispositivi input, non una funzionalità attiva.
 
 **Limite:** il completamento dei 173 record non dimostra che tutte le funzioni siano raggiungibili né che ogni relazione di chiamata sia stata trovata.
+
+
+## OBS-020 — Script autonomi di passthrough e configurazione GPU
+
+Gli script `script_passtrough/imposta-passthrough.sh`, `ripristina-normale.sh`, `script-test/fix_hdmi_nvidia_only.sh` e `restore_original_gpu_config.sh` sono utility standalone, non chiamate dal launcher. Le invocazioni censite includono modifiche a `/etc/default/grub`, `/etc/modprobe.d/`, `/etc/modules-load.d/`, cancellazioni di configurazione e rigenerazione di initramfs/GRUB.
+
+**Vincolo operativo:** nessuno di questi script è stato eseguito. Non costituiscono una procedura verificata o sicura da seguire; richiedono audit dedicato, backup/rollback verificati e valutazione della distribuzione prima di qualunque eventuale uso.
