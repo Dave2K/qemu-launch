@@ -68,9 +68,9 @@ VirtIOFS (`VIRTIOFS_*`) e dispositivi virtuali tramite `VM_DEVICE_REQUESTED`.
 Per predisporre il disco della VM Ubuntu:
 
 ```bash
-mkdir -p "/home/davide/My_Workspace/VirtualMachines/Ubuntu"
+mkdir -p "$HOME/VirtualMachines/Ubuntu"
 qemu-img create -f qcow2 \
-  "/home/davide/My_Workspace/VirtualMachines/Ubuntu/Ubuntu.qcow2" 64G
+  "$HOME/VirtualMachines/Ubuntu/Ubuntu.qcow2" 64G
 ```
 
 Il comando crea un disco con capacità virtuale massima di 64 GiB; un'immagine qcow2
@@ -144,15 +144,18 @@ cambiarla può modificare il comportamento di sicurezza/compatibilità.
 
 ## Test e validazione
 
-Il workflow GitHub Actions `.github/workflows/validate-shell.yml` contiene controlli
-di sintassi Bash e Python. Questi controlli non sostituiscono test runtime: prima di
-usare o integrare modifiche, verificare la configurazione reale con QEMU/KVM, swtpm,
-virtiofsd e i dispositivi passthrough effettivamente utilizzati.
+La repository non contiene attualmente un workflow GitHub Actions di validazione.
+Eseguire i controlli locali di sintassi Bash e Python prima di integrare modifiche.
+Questi controlli non sostituiscono test runtime: verificare la configurazione reale
+con QEMU/KVM, swtpm, virtiofsd e i dispositivi passthrough effettivamente utilizzati.
 
 ## Documentazione
 
-- [Implementazioni future e gestore multi-VM testuale](docs/future-implementations.md)
-- [Tracciamento autosize SPICE / Remote Viewer](AUTOSIZE_TRACKING.md)
+- [Indice generale della documentazione](docs/README.md)
+- [Architettura target e migrazione Python](docs/architecture/README.md)
+- [Audit Bash e registro generale dei lavori](docs/audit/README.md) · [WORKS](docs/audit/WORKS.md)
+- [Gestore multi-VM testuale — TRACE-003](docs/audit/traces/TRACE-003-vm-manager.md)
+- [Tracciamento autosize SPICE / Remote Viewer](AUTOSIZE_TRACKING.md) · [TRACE-001](docs/audit/traces/TRACE-001-autosize-spice.md)
 - [Storage QEMU `-drive`](docs/drive.md)
 - [NVMe in QEMU](docs/nvme.md)
 - [Bus e object QEMU](docs/bus_object.md)
