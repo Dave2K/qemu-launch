@@ -13,9 +13,11 @@ Il branch di manutenzione `fix/runtime-lifecycle-safety` contiene anche `modules
 ## Ricognizione corrente
 
 - [Mappa delle responsabilità dei moduli runtime](runtime-modules-current.md): prima classificazione statica sul branch corrente; non sostituisce gli inventari funzione/globali.
+- [Builder QEMU di supporto](qemu-support-builders-current.md): review statica di grafica, audio, HugePages, CPU pinning, VirtioFS, TPM e ordine di composizione degli argomenti.
 
 ## Attività
 
+- [x] Prima ricognizione semantica dei builder di supporto e dei relativi effetti host (documento dedicato); inventario puntuale e call graph restano da completare.
 - [ ] Inventariare funzioni e intervalli di righe.
 - [ ] Identificare variabili globali definite, lette e scritte.
 - [ ] Registrare funzioni richiamate in altri file.
