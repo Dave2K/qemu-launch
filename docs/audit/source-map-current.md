@@ -38,7 +38,7 @@ Una descrizione statica non equivale a prova runtime; un test non dimostra compo
 | `.vscode/launch.json`, `qemu-launch.code-workspace` | ambiente sviluppo | Configurazione editor/workspace; verificare target e percorsi effettivi. |
 | `README.md`, `AUTOSIZE_TRACKING.md`, `docs/*` | documentazione | Confrontare ogni affermazione con la baseline sorgente; le matrici Python sono blueprint se non esiste implementazione corrispondente. |
 | `.gitignore` | repository | Artefatti ignorati, output e file runtime. |
-| `tools.sh`, `tools_utils.sh`, `tools_utils.sh`, `tools.sh` | entrypoint/tool root | I file sono strumenti versionati, non moduli caricati dal launcher principale. |
+| `tools.sh`, `tools_utils.sh` | entrypoint/tool root | I file sono strumenti versionati, non moduli caricati dal launcher principale. |
 
 ## Differenze rispetto alla mappa storica
 
