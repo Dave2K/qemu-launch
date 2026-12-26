@@ -43,7 +43,7 @@ Il loader dichiara `config_version=1` e accetta solo le sezioni/chiavi elencate 
 
 Il loader rifiuta sezioni/chiavi sconosciute, tipi diversi da quelli attesi, stringhe vuote e timeout interi non positivi. Il valore booleano viene emesso come `true/false`; gli altri valori sono quotati con `shlex.quote`.
 
-**Limiti verificati del loader:** le singole chiavi dello schema non sono obbligatorie: sezioni/chiavi omesse non producono assegnazioni e possono essere completate dai fallback Bash. Il controllo `data.get("config_version") != 1` non verifica il tipo: in Python `True == 1`, quindi il valore JSON booleano `true` può superare il controllo. Il loader non valida esistenza/scrivibilità dei path né esistenza del binario QEMU; quest'ultimo controllo è demandato a `verify_dependencies()`. `test_defaults.sh` controlla quattro assegnazioni generate, non questi casi limite.
+**Limiti verificati del loader:** le singole chiavi dello schema non sono obbligatorie: sezioni/chiavi omesse non producono assegnazioni e possono essere completate dai fallback Bash. Il controllo `data.get("config_version") != 1` non verifica il tipo: in Python `True == 1`, quindi il valore JSON booleano `true` può superare il controllo. Il loader non valida esistenza/scrivibilità dei path né esistenza del binario QEMU; quest'ultimo controllo è demandato a `verify_dependencies()`. `QEMU_LOG_ENABLED=false` disabilita gli argomenti persistenti QEMU `-D` e `-d`, ma `launch.sh` continua a redirigere stdout/stderr su un file temporaneo per mostrare gli errori; il file temporaneo viene rimosso dopo l'avvio/uscita riuscita. `test_defaults.sh` controlla quattro assegnazioni generate, non questi casi limite.
 
 
 ## 3. Fallback generali
@@ -148,7 +148,7 @@ Le tre voci `ide-cd` commentate nel profilo Windows non vengono caricate. La gra
 
 ## 9. Fallback Bash e limiti dei parametri
 
-`fallback_config.sh` viene caricato dopo il file VM. Le espressioni `${VAR:=default}` completano variabili non impostate o vuote; non costituiscono una validazione del tipo o del dominio. Alcuni valori vengono invece derivati da altri parametri (per esempio `VIRTIOFS_HOST_PATH` da `WORKSPACE_PATH` e `SWTPM_STATE_PATH` da `STORAGE_PATH`). La condizione `LOG_ENABLED=false` forza inoltre alcuni sottosistemi di logging a disabilitarsi.
+`fallback_config.sh` viene caricato dopo il file VM. Le espressioni `${VAR:=default}` completano variabili non impostate o vuote; non costituiscono una validazione del tipo o del dominio. Alcuni valori vengono invece derivati da altri parametri (per esempio `VIRTIOFS_HOST_PATH` da `WORKSPACE_PATH` e `SWTPM_STATE_PATH` da `STORAGE_PATH`). Quando `LOG_ENABLED` è diverso dalla stringa esatta `true`, il fallback forza `SCRIPT_LOG_ENABLED`, `SCRIPT_LOG_TO_CONSOLE`, `QEMU_LOG_ENABLED` e `SWTPM_LOG_ENABLED` a `false` e imposta `VIRTIOFSD_LOG_LEVEL=off`.
 
 `VM_NAME_SANITIZED` sostituisce soltanto gli spazi con underscore. Non vengono rimossi slash, `..` o altri caratteri dal nome prima di comporre i path runtime; il valore deve quindi essere trattato come input fidato fino a una validazione dedicata. I parametri stringa QEMU (machine, CPU, SPICE, graphics, extra args e device options) non vengono validati contro una versione QEMU nel fallback.
 

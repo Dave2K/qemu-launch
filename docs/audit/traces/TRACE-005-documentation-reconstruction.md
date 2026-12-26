@@ -157,6 +157,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Ripulito `current-configuration-model.md`: rimossa una seconda copia contraddittoria della sezione parser (la prima descrizione, che qualifica `key` come context-dependent per lo scope dinamico Bash, è quella conservata); riordinata la sezione fallback e aggiunta la tokenizzazione di `VM_PARAMS_EXTRA`. Aggiornato DOC-006 e aggiunto DOC-008 per il controllo non strict di `config_version`. |
 
+| 2026-12-26 (ora UTC non registrata) | Confrontata la sezione Logging globale di `docs/operations.md` con fallback e launcher. Aggiunto DOC-009/OBS-026: disabilitare `QEMU_LOG_ENABLED` rimuove `-D/-d` e i log persistenti, ma non la cattura temporanea stdout/stderr usata per diagnosticare errori. Precisata anche la condizione globale `LOG_ENABLED != true`. Il documento legacy non è stato modificato. |
+
 ## Risultato finale
 
 `Non concluso`.

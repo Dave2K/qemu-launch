@@ -96,6 +96,7 @@
 - [x] Aggiunti i parametri specifici dei profili Ubuntu/Windows e confrontati i principali override; array device documentati separatamente.
 - [x] Inventariati gli array `VM_DEVICE_REQUESTED` dei profili Ubuntu/Windows e ricostruita la pipeline di parsing/dispatch; registrato il limite quote-aware.
 - [x] Consolidate le sezioni della documentazione di configurazione; rimossa duplicazione parser e aggiornato il registro discrepanze DOC-006/DOC-008.
+- [x] Confrontata la sezione logging operativo con il codice; registrata la differenza tra log persistente e cattura temporanea (DOC-009/OBS-026).
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

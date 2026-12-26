@@ -293,3 +293,10 @@ Il loader non verifica esistenza/writability dei percorsi né esistenza del bina
 **Valutazione:** path o valori contenenti spazi vengono frammentati in token distinti e possono essere rifiutati come chiavi sconosciute o interpretati in modo errato. La variabile `has_id` viene impostata ma non utilizzata per una validazione successiva.
 
 **Azione suggerita:** definire un formato strutturato o un parser quote-aware e uno schema per i valori obbligatori/opzionali. Nessuna modifica applicativa applicata.
+
+
+## OBS-026 — Logging QEMU disabilitato non elimina la cattura temporanea
+
+Quando `QEMU_LOG_ENABLED` non è `true`, `prepare_qemu_arguments()` non aggiunge `-D` e `-d`. Tuttavia `launch.sh` crea comunque un file temporaneo con `mktemp` e redirige stdout/stderr di QEMU su quel file per poter mostrare gli errori. Nei percorsi di successo il file viene rimosso; in caso di errore viene mostrato e poi rimosso nei rami gestiti.
+
+**Implicazione documentale:** distinguere il log QEMU persistente dalla cattura temporanea dell'output. La frase in `docs/operations.md` che parla di redirezione disabilitata è troppo ampia. Nessun QEMU è stato avviato.
