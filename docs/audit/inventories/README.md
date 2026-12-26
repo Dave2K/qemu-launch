@@ -9,7 +9,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | [globals.csv](globals.csv) | Dichiarazioni top-level di `fallback_config.sh` e globali espliciti in alcuni moduli; lettori/scrittori da verificare |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
 | [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |
-| [side-effects.csv](side-effects.csv) | File, processi, socket, mount e cleanup |
+| [side-effects.csv](side-effects.csv) | Effetti host e runtime censiti staticamente; ownership e rollback da verificare |
 | [dependencies.csv](dependencies.csv) | Dipendenze di caricamento `source` ed esecuzione rilevate staticamente; call graph da completare |
 | [test-cases.csv](test-cases.csv) | Casi di test staticamente censiti; stato NOT_RUN finché non eseguiti |
 
