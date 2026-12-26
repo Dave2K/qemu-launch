@@ -11,7 +11,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |
 | [side-effects.csv](side-effects.csv) | File, processi, socket, mount e cleanup |
 | [dependencies.csv](dependencies.csv) | Grafo delle dipendenze tra file/moduli |
-| [test-cases.csv](test-cases.csv) | Test, requisiti, prerequisiti ed evidenze |
+| [test-cases.csv](test-cases.csv) | Casi di test staticamente censiti; stato NOT_RUN finché non eseguiti |
 
 ## Regole CSV
 
