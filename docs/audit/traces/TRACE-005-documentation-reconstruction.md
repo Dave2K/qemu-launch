@@ -125,6 +125,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica di `tools.sh` e `tools_utils.sh`: aggiunti FUN-149–FUN-169. Registrate le variabili implicite del menu e degli helper come VAR-176–VAR-194. Distinti gli helper USB annidati da funzioni top-level; rilevati il rischio di riuso PID prima di SIGKILL, la riparazione USB che non verifica gli exit status e il commento `info mem` non implementato in `get_qemu_memory_info`. `tools.sh` è un entry point separato dal launcher; nessun hotplug, comando monitor o shutdown è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la copertura nominale di `function-declarations-current.csv`: aggiunti FUN-170–FUN-173 per `die`, `run_timed_step`, `handle_existing_vm` e il builder inattivo `build_qemu_input_args`. `functions.csv` ora rappresenta tutte le 173 dichiarazioni; il call graph e la review semantica restano parziali. Aggiunte VAR-195 (`i` implicita in `handle_existing_vm`) e VAR-196 (`local_existing_vm_status` top-level). Nessun test eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.

@@ -230,3 +230,14 @@ Il commento di `get_qemu_memory_info` dichiara una lettura di `info balloon` o u
 `tools.sh` è un entry point separato dal launcher: carica i default, richiede `-c`, carica la configurazione VM e il process manager, quindi avvia il menu. Le funzioni di diagnostica interrogano il monitor HMP via `socat`; `guest_shutdown` usa QMP per system_powerdown/query-status/quit e non forza la terminazione, mentre `terminate_qemu` usa segnali. Il menu USB invia HMP `device_add`/`device_del` e può modificare permessi host.
 
 La review è statica. Non sono stati eseguiti hotplug USB, comandi monitor, shutdown o terminazioni QEMU.
+
+
+## OBS-019 — Catalogo completo delle dichiarazioni e builder input inattivo
+
+Le 173 dichiarazioni elencate in `function-declarations-current.csv` sono ora rappresentate in `functions.csv`. Questo completa la copertura nominale del catalogo, non il call graph: chiamanti e chiamate restano parziali, alcuni campi sono `UNVERIFIED`, e le funzioni annidate o inattive vanno distinte dalle API top-level.
+
+`launch.sh:handle_existing_vm` gestisce PID file, ricerca processi, residui runtime, stato guest QMP, Remote Viewer e arresto controllato. Restituisce 0 (scelta gestita), 1 (nessuna VM attiva; avvio consentito) o 2 (stato non sicuro). Usa la variabile di iterazione globale `i`, registrata in VAR-195. Il dispatcher top-level memorizza il risultato in `local_existing_vm_status` (VAR-196).
+
+`modules/input.sh:build_qemu_input_args` è stato catalogato come `STATIC_DECLARED_NOT_ACTIVE`: il file non viene caricato dal launcher e il builder non compare in `qemu_builders`. Il codice descrive un possibile set di dispositivi input, non una funzionalità attiva.
+
+**Limite:** il completamento dei 173 record non dimostra che tutte le funzioni siano raggiungibili né che ogni relazione di chiamata sia stata trovata.

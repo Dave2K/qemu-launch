@@ -40,7 +40,8 @@
 - [x] Prima review semantica statica di `modules/host_info.sh` (11 funzioni) e `modules/sw_support.sh` (7 funzioni); registrati contratti, dipendenze, effetti host e variabili implicite.
 - [x] Prima review semantica statica di `modules/misc.sh` e `modules/utils.sh`; registrati cleanup, riparazioni host, duplicazioni e scope implicito.
 - [x] Prima review semantica statica di `tools.sh` e `tools_utils.sh`; catalogati menu, hotplug USB, shutdown, terminazione e diagnostica.
-- [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
+- [x] Rappresentare in `functions.csv` tutte le 173 dichiarazioni statiche; mantenere espliciti i limiti del call graph e le funzioni inattive/annidate.
+- [ ] Completare il call graph repository-wide e verificare i chiamanti residui.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
 - [ ] Registrare variabili globali lette e scritte e verificare scope/lifetime.
