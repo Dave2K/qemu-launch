@@ -9,7 +9,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | [../modules/qemu-support-builders-current.md](../modules/qemu-support-builders-current.md) | Review semantica statica dei builder di supporto; non è un sostituto del catalogo puntuale in `functions.csv` |
 | [globals.csv](globals.csv) | Dichiarazioni top-level e scritture implicite rilevate; lettori e lifetime ancora da completare |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
-| [external-commands.csv](external-commands.csv) | 85 invocazioni censite in NVMe, host, dipendenze, process manager, cleanup, permessi e helper; censimento repository-wide ancora da completare |
+| [external-commands.csv](external-commands.csv) | 142 invocazioni censite in NVMe, host, dipendenze, process manager, cleanup, permessi e strumenti interattivi; censimento repository-wide ancora da completare |
 | [side-effects.csv](side-effects.csv) | Effetti host e runtime censiti staticamente; ownership e rollback da verificare |
 | [dependencies.csv](dependencies.csv) | Dipendenze di caricamento `source` ed esecuzione rilevate staticamente; call graph da completare |
 | [test-cases.csv](test-cases.csv) | Casi di test staticamente censiti; stato NOT_RUN finché non eseguiti |

@@ -83,6 +83,7 @@
 - [x] Prima ricognizione statica di swtpm, virtiofsd e HugePages.
 - [x] Prima tranche dell'inventario comandi esterni per rilevamento host, verifica dipendenze/moduli e process manager/QMP (33 invocazioni aggiunte; registro ancora parziale).
 - [x] Estendere l'inventario comandi esterni a `misc.sh` e `utils.sh`, distinguendo le invocazioni attive dall'helper host non chiamato.
+- [x] Prima tranche comandi esterni degli strumenti interattivi (`tools.sh`, `tools_utils.sh`), incluse operazioni HMP/USB e diagnostica.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

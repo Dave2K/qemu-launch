@@ -131,6 +131,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 38 a 85 invocazioni statiche con 47 righe per `misc.sh` e `utils.sh`: inclusi controlli identità/gruppi, riparazioni permessi, cleanup, accesso ai device, `bc` e helper non chiamato `fix_kvm_perms`. I comandi privilegiati e le modifiche a device/workspace sono marcati; le invocazioni dell'helper inutilizzato restano censite ma non attive nel flusso standard. Nessuna procedura host eseguita. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 85 a 142 invocazioni statiche con 57 righe per `tools.sh` e `tools_utils.sh`: inclusi accesso al monitor HMP via `socat`, hotplug USB, permessi socket/device, diagnostica `/proc`, `remote-viewer`, comandi di formattazione e polling. Distinte le chiamate `kill` che possono risolversi nel builtin Bash o nell'eseguibile tramite `SUDO_CMD`. Nessun comando monitor, hotplug o terminazione è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
