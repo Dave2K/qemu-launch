@@ -61,7 +61,7 @@ Le sezioni non applicabili possono essere omesse; non vanno riempite con testo g
 
 Non usare un unico campo ambiguo `Stato` per descrivere maturità diverse. Quando utile, indicare separatamente:
 
-**Stato della decisione/specificatione**
+**Stato della decisione/specifica**
 - `PROPOSED`: proposta da valutare, non vincolante.
 - `ACCEPTED`: decisione approvata e vincolante nel proprio ambito.
 - `OPEN`: questione ancora da decidere.
