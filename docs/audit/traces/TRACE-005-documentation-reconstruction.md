@@ -103,6 +103,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `functions.csv` da 94 a 110 record aggiungendo le funzioni dei moduli grafica, audio, HugePages, CPU pinning, VirtioFS e swtpm; inclusa separatamente la funzione annidata `check_tpm_deps`. Corretto l'intervallo di `setup_swtpm` per includere il corpo della funzione annidata. I record hanno chiamanti ancora UNVERIFIED; le righe sono classificazioni statiche e non test. Aggiornati conteggi e registro lavori.
 
+| 2026-12-26 (ora UTC non registrata) | Verificati i call site dei 16 record aggiunti: launcher, `prepare_qemu_arguments()`, `cleanup_all()` e chiamate interne dei moduli. Aggiornati callers/callees dove il collegamento è stato trovato; lo stato resta PARTIAL perché la ricerca non è esaustiva sull'intero repository. Documentato l'ordine di setup HugePages → VirtioFS → TPM e il relativo cleanup centralizzato. Nessun test o servizio eseguito.
+
 ## Risultato finale
 
 `Non concluso`.
