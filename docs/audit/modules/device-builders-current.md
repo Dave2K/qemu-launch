@@ -72,6 +72,16 @@ Il builder audio attuale aggiunge sempre `ich9-intel-hda`, `hda-micro` e backend
 - Associare ogni opzione a QEMU versioned help/docs e ad almeno un test o fixture.
 - Eseguire i test di regressione in ambiente Linux controllato.
 
+
+## Rischi emersi dalla review semantica
+
+- Per SCSI, l'ID del controller usa tipo/profilo/queues ma non include il flag `iothread`; per VirtIO Block usa tipo/profilo/aio ma non include `iothread`. Poiché il primo device crea il controller/IOThread e i successivi riutilizzano la mappa, configurazioni diverse possono condividere uno stato determinato dal primo device. È un rischio statico da riprodurre con fixture, non un difetto confermato.
+- Il builder di rete usa espansioni non quotate quando aggiunge `-netdev` e `-device` all'array; il builder USB aggiunge una virgola anche se non sono presenti parametri opzionali. Entrambi i casi richiedono test degli argomenti generati.
+- `generate_iothread_id`, `generate_usb_id` e `find_devices_by_params` non hanno call site eseguibili individuati nei sette moduli device esaminati; per `find_devices_by_params` è presente soltanto un esempio commentato. La ricerca repository-wide resta aperta.
+- Le variabili `i`, `port` e `iothread_id` sono assegnate senza dichiarazione locale in helper di allocazione/emissione.
+
+Vedere anche [OBS-013](../findings/code-observations.md#obs-013--builder-device-grouping-controller-e-stato-implicito) per la classificazione e le azioni suggerite.
+
 ## Riferimenti
 
 - `modules/vm_config.sh`
