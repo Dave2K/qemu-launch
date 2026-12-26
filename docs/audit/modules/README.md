@@ -4,7 +4,7 @@ Sorgenti: `modules/*.sh`.
 
 ## File da esaminare
 
-`audio.sh`, `cpu-pinning.sh`, `error_handling.sh`, `fallback_config.sh`, `graphic.sh`, `host_info.sh`, `hugepages.sh`, `input.sh`, `logging.sh`, `misc.sh`, `qemu_arguments.sh`, `sw_support.sh`, `swtpm.sh`, `utils.sh`, `virtiofs.sh`, `vm_config.sh`, `vm_device.sh`.
+`audio.sh`, `cpu-pinning.sh`, `error_handling.sh`, `fallback_config.sh`, `graphic.sh`, `host_info.sh`, `hugepages.sh`, `input.sh`, `logging.sh`, `misc.sh`, `process_manager.sh`, `qemu_arguments.sh`, `sw_support.sh`, `swtpm.sh`, `utils.sh`, `virtiofs.sh`, `vm_config.sh`, `vm_device.sh`.
 
 ## Attività
 
