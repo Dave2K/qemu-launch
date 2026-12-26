@@ -113,6 +113,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 22 funzioni nei sette moduli `modules/device/*.sh`: trasferimento parametri, allocazione controller/namespace/porte, ID, emissione QEMU e stato condiviso. Aggiornati i record FUN-070–FUN-091. Inventariate 12 mappe associative globali (VAR-150–VAR-161) e tre ulteriori variabili implicite (`i`, `port`, `iothread_id`, VAR-162–VAR-164). Registrati rischi statici per il grouping SCSI/VirtIO quando cambia `iothread`, espansioni non quotate nel builder rete e virgola finale nel builder USB. Non sono state eseguite fixture né QEMU. |
 
+| 2026-12-26 (ora UTC non registrata) | Avviato l'inventario dei comandi esterni con la prima tranche di cinque invocazioni in `modules/device/nvme.sh` (`date`, `cut`, due `head`, `tr`) usate per generare il seriale NVMe. Registrati contesto, stdin/stdout, privilegi, exit handling ed effetti. Il registro è ancora parziale e non rappresenta il censimento di tutti i comandi della repository. |
+
 ## Risultato finale
 
 `Non concluso`.
