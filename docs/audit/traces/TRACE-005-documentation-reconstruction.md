@@ -155,6 +155,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completato il primo inventario dei valori `VM_DEVICE_REQUESTED`: aggiunti CFG-058/059 per gli array Ubuntu e Windows. Ricostruita la catena `build_vmconfig` → `parse_and_register_config` → `VM_CONFIG` → `build_vmdevices` → dispatch QEMU. Registrati default/profile/override, tipi e chiavi supportati, e il limite del parsing per spazi senza quoting (OBS-025). Le configurazioni sono state lette, non eseguite. |
 
+| 2026-12-26 (ora UTC non registrata) | Ripulito `current-configuration-model.md`: rimossa una seconda copia contraddittoria della sezione parser (la prima descrizione, che qualifica `key` come context-dependent per lo scope dinamico Bash, è quella conservata); riordinata la sezione fallback e aggiunta la tokenizzazione di `VM_PARAMS_EXTRA`. Aggiornato DOC-006 e aggiunto DOC-008 per il controllo non strict di `config_version`. |
+
 ## Risultato finale
 
 `Non concluso`.

@@ -84,16 +84,6 @@ Il file VM definisce `VM_DEVICE_REQUESTED` come array di stringhe, ad esempio `t
 
 Questi rilievi sono statici. Le condizioni limite (chiavi duplicate, indici non contigui, variabili globali preesistenti) non sono state eseguite come test.
 
-### Dettagli semantici del parser e punti aperti
-
-- Per ogni device il parser applica prima i parametri del profilo `default`, poi quelli del profilo selezionato (se diverso da `default`), infine gli override espliciti. In caso di chiave ripetuta, la scrittura successiva sovrascrive quella precedente in `VM_CONFIG`.
-- Il campo `id` non è obbligatorio nel parser: `has_id` viene impostato ma non viene letto. Se l'ID non è presente o è vuoto, `build_vmdevices()` passa un valore vuoto ad `add_device()`, che genera un ID. Un `id` esplicito viene invece trasferito come parametro.
-- `get_config_count()` conta gli indici distinti presenti; `add_config()` assegna `count + 1`. Il codice presuppone quindi indici contigui, condizione vera nel normale inserimento sequenziale ma non garantita da una mappa prepopolata con buchi.
-- Alcuni cicli non dichiarano `local` per la variabile iteratore. In Bash queste assegnazioni restano nella shell globale: `item` (`array_contains`), `key` (`get_config_count` e `register_params_from_profile`), `param` (`parse_and_register_config`) e `index_requested` (`build_vmconfig`). Sono registrate come scritture implicite in `inventories/globals.csv` (VAR-142–VAR-145).
-- `tests/test_defaults.sh` verifica il loader JSON, non il parsing di `VM_DEVICE_REQUESTED`; al momento non è stato associato un test diretto del parser in `tests/`.
-
-Questi rilievi sono statici. Le condizioni limite (chiavi duplicate, indici non contigui, variabili globali preesistenti) non sono state eseguite come test.
-
 ### Conseguenza del parser attuale
 
 Poiché ogni stringa device è divisa sugli spazi senza un parser di quoting, un valore contenente spazi non è preservato come singolo parametro. La documentazione delle configurazioni deve dichiarare questa limitazione finché il parser non cambia. Non inferire che tutte le sintassi shell siano supportate solo perché il file di configurazione è Bash.
@@ -147,7 +137,7 @@ Le righe commentate degli ISO Windows non sono device attivi. `HYPERV_FEATURES` 
 
 I file VM definiscono `VM_DEVICE_REQUESTED` come array Bash di stringhe. `build_vmconfig()` scorre gli elementi e `parse_and_register_config()` li separa con `IFS=' ' read -ra`: il primo campo `type=` è obbligatorio; `profile=` è facoltativo e in assenza viene usato il profilo `default`. Il parser rifiuta tipi, profili e chiavi non presenti negli elenchi supportati. Applica prima i default del profilo `default`, poi quelli del profilo selezionato e infine i valori espliciti dell'elemento.
 
-Il parser non è quote-aware: le stringhe vengono divise sugli spazi letterali, quindi valori/path contenenti spazi non sono rappresentabili in modo affidabile. Non esiste uno schema di tipo/range per i valori; i parametri obbligatori mancanti vengono rilevati successivamente da `get_config_param()` durante la costruzione dei device. I file `.conf` sono comunque eseguiti con `source` prima del parsing.
+Il parser non è quote-aware: le stringhe vengono divise sugli spazi letterali, quindi valori/path contenenti spazi non sono rappresentabili in modo affidabile. Non esiste uno schema di tipo/range per i valori; i parametri obbligatori mancanti vengono rilevati successivamente da `get_config_param()` durante la costruzione dei device. I file `.conf` sono comunque eseguiti con `source` prima del parsing. Anche `VM_PARAMS_EXTRA` viene separato con `read -r -a` in `modules/qemu_arguments.sh`: il quoting shell non viene interpretato e i valori con spazi non restano un singolo argomento.
 
 | Profilo | Elementi attivi |
 |---|---|
@@ -156,7 +146,14 @@ Il parser non è quote-aware: le stringhe vengono divise sugli spazi letterali, 
 
 Le tre voci `ide-cd` commentate nel profilo Windows non vengono caricate. La grafica QXL Windows è definita separatamente in `VM_GRAPHIC_DEVICES`, non nell'array `VM_DEVICE_REQUESTED`.
 
-## 9. Punti da verificare
+## 9. Fallback Bash e limiti dei parametri
+
+`fallback_config.sh` viene caricato dopo il file VM. Le espressioni `${VAR:=default}` completano variabili non impostate o vuote; non costituiscono una validazione del tipo o del dominio. Alcuni valori vengono invece derivati da altri parametri (per esempio `VIRTIOFS_HOST_PATH` da `WORKSPACE_PATH` e `SWTPM_STATE_PATH` da `STORAGE_PATH`). La condizione `LOG_ENABLED=false` forza inoltre alcuni sottosistemi di logging a disabilitarsi.
+
+`VM_NAME_SANITIZED` sostituisce soltanto gli spazi con underscore. Non vengono rimossi slash, `..` o altri caratteri dal nome prima di comporre i path runtime; il valore deve quindi essere trattato come input fidato fino a una validazione dedicata. I parametri stringa QEMU (machine, CPU, SPICE, graphics, extra args e device options) non vengono validati contro una versione QEMU nel fallback.
+
+
+## 10. Punti da verificare
 
 - Contratto esatto e casi limite del parser delle stringhe device.
 - Precedenza e comportamento dei fallback quando una variabile è vuota rispetto a non impostata.
@@ -178,10 +175,3 @@ Le tre voci `ide-cd` commentate nel profilo Windows non vengono caricate. La gra
 - `windows.conf`
 - `modules/qemu_arguments.sh`
 - `modules/device/*.sh`
-
-
-## 8. Fallback Bash e limiti dei parametri
-
-`fallback_config.sh` viene caricato dopo il file VM. Le espressioni `${VAR:=default}` completano variabili non impostate o vuote; non costituiscono una validazione del tipo o del dominio. Alcuni valori vengono invece derivati da altri parametri (per esempio `VIRTIOFS_HOST_PATH` da `WORKSPACE_PATH` e `SWTPM_STATE_PATH` da `STORAGE_PATH`). La condizione `LOG_ENABLED=false` forza inoltre alcuni sottosistemi di logging a disabilitarsi.
-
-`VM_NAME_SANITIZED` sostituisce soltanto gli spazi con underscore. Non vengono rimossi slash, `..` o altri caratteri dal nome prima di comporre i path runtime; il valore deve quindi essere trattato come input fidato fino a una validazione dedicata. I parametri stringa QEMU (machine, CPU, SPICE, graphics, extra args e device options) non vengono validati contro una versione QEMU nel fallback.
