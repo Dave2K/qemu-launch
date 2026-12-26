@@ -1,6 +1,6 @@
 # Configurazione e profili VM
 
-> Stato della specifica: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.\n> Nota: TOML è un formato candidato, non ancora congelato.
+> Stato della specifica: PROPOSED.\n> Stato implementazione target Python: NOT_IMPLEMENTED.\n> Nota: TOML è un formato candidato, non ancora congelato. Il helper esistente `config/load_defaults.py` valida i default JSON e produce assegnazioni Bash; non costituisce da solo l'implementazione target del sottosistema di configurazione.
 
 ## Obiettivi
 
