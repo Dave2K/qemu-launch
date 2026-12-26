@@ -185,6 +185,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Review estesa a tutti i 136 file versionati e riconciliati gli indici: corretto il duplicato OBS-013 (la nota sull'ordine servizi è ora OBS-029), aggiunti OBS-030–OBS-035 per schema device, porte SATA, test zombie, propagazione errori builder, logging VirtIOFS e artefatto `qemu_args.txt`. Aggiunto EFF-030 e aggiornati inventario effetti, scheda host e comportamento operativo. Corretto il commit sorgente errato in VAR-164. Nessun sorgente applicativo modificato e test non eseguiti. |
 
+| 2026-12-26 (ora UTC non registrata) | Aggiornata DOC-014 dopo la revisione dell'indice: `docs/README.md` attivo ora distingue le note QEMU dalle opzioni esposte e rimanda alla review comparativa; la snapshot `docs.old/README.md` conserva la formulazione storica. Le guide restano non certificate per versione (DOC-010–DOC-012). |
+
 ## Risultato finale
 
 `Non concluso`.
