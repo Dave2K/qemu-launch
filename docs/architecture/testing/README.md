@@ -1,6 +1,6 @@
 # Strategia di test
 
-> Stato della strategia: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.
+> Stato della strategia: PROPOSED.\n> Stato implementazione target Python: NOT_IMPLEMENTED.
 
 ## Obiettivo
 
