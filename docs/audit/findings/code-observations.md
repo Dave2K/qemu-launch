@@ -255,3 +255,14 @@ Gli script `script_passtrough/imposta-passthrough.sh`, `ripristina-normale.sh`, 
 Gli script standalone `script-test/vm-virtiofsd-boot.sh` e `vm-virtiofsd-win.sh` non sono chiamati dal launcher corrente. Le invocazioni censite includono `chmod 1777` sulla directory condivisa, `chmod a+rwx` sul socket, permessi estesi su OVMF e, nello script Windows, sul disco VM. Queste scelte espongono file/socket a utenti locali oltre quanto previsto dal flusso corrente di `modules/virtiofs.sh`.
 
 **Valutazione:** sono prototipi legacy e non devono essere trattati come procedure operative correnti. Nessuno script è stato eseguito; nessun permesso host è stato modificato.
+
+
+## OBS-022 — Validazione parziale del loader JSON
+
+`config/load_defaults.py` valida le chiavi presenti, i tipi esatti dei valori, le stringhe non vuote e i timeout interi positivi. Non richiede però che ogni chiave dello schema sia presente: le omissioni producono nessuna assegnazione e vengono eventualmente completate da `fallback_config.sh`.
+
+Il controllo `data.get("config_version") != 1` non verifica il tipo del valore. In Python `True == 1`; quindi `"config_version": true` supera il controllo attuale, pur non essendo un intero JSON esplicito. È un limite statico non coperto da `test_defaults.sh`.
+
+Il loader non verifica esistenza/writability dei percorsi né esistenza del binario QEMU; il binario viene controllato più avanti da `verify_dependencies()`. I valori stringa sono quotati con `shlex.quote` prima di essere applicati dal launcher tramite `eval`.
+
+**Azione suggerita:** validare `config_version` con `type(value) is int` e testare versioni, tipi, chiavi sconosciute/omesse, stringhe vuote e timeout non positivi. Nessuna modifica applicativa applicata.

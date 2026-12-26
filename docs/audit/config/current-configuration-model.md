@@ -43,6 +43,9 @@ Il loader dichiara `config_version=1` e accetta solo le sezioni/chiavi elencate 
 
 Il loader rifiuta sezioni/chiavi sconosciute, tipi diversi da quelli attesi, stringhe vuote e timeout interi non positivi. Il valore booleano viene emesso come `true/false`; gli altri valori sono quotati con `shlex.quote`.
 
+**Limiti verificati del loader:** le singole chiavi dello schema non sono obbligatorie: sezioni/chiavi omesse non producono assegnazioni e possono essere completate dai fallback Bash. Il controllo `data.get("config_version") != 1` non verifica il tipo: in Python `True == 1`, quindi il valore JSON booleano `true` può superare il controllo. Il loader non valida esistenza/scrivibilità dei path né esistenza del binario QEMU; quest'ultimo controllo è demandato a `verify_dependencies()`. `test_defaults.sh` controlla quattro assegnazioni generate, non questi casi limite.
+
+
 ## 3. Fallback generali
 
 Tra i fallback definiti in `fallback_config.sh`:

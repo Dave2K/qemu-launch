@@ -147,6 +147,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la scansione statica dei 49 file `.sh` e `.py` tracciati nel repository. `external-commands.csv` contiene 406 call site, con ID EXT-001–EXT-406 e 18 colonne; la copertura nominale dei file è completa, ma ogni record resta evidenza statica e non prova che il comando venga eseguito in ogni percorso o abbia successo. I comandi builtin Bash, le API Python standard e i token `id=` nelle stringhe QEMU sono esclusi. Nessun test o comando host è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Avviato l'inventario configurazione con 16 campi di `config/defaults.json` (CFG-001–CFG-016): versione, logging, QEMU, path runtime, suffissi e timeout. Registrati tipi, default, chiavi opzionali, consumatori ed effetti. Rilevato OBS-022: `config_version: true` può superare il confronto `!= 1` per l'uguaglianza Python bool/int; nessun test negativo è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
