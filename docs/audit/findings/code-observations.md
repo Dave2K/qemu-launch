@@ -284,3 +284,12 @@ Il loader non verifica esistenza/writability dei percorsi né esistenza del bina
 **Valutazione:** i file sono profili locali dell'autore, non esempi portabili. Il percorso SPICE fisso può non corrispondere all'utente che avvia il launcher; i path assoluti possono non esistere su altri host. Non sono stati eseguiti.
 
 **Azione suggerita:** separare i path locali dai profili versionati e derivare i socket da `XDG_RUNTIME_DIR` in modo uniforme. Nessuna modifica applicativa applicata.
+
+
+## OBS-025 — Parser device non quote-aware e senza schema dei valori
+
+`parse_and_register_config()` divide ogni stringa device con `IFS=' ' read -ra`. Il parser riconosce `type`, `profile`, `id` e chiavi supportate; valida presenza/tipo del device, appartenenza del profilo e appartenenza delle chiavi. Non interpreta quoting o escape degli spazi e non valida tipo/range dei valori. I parametri obbligatori vengono verificati più avanti dai builder tramite `get_config_param()`.
+
+**Valutazione:** path o valori contenenti spazi vengono frammentati in token distinti e possono essere rifiutati come chiavi sconosciute o interpretati in modo errato. La variabile `has_id` viene impostata ma non utilizzata per una validazione successiva.
+
+**Azione suggerita:** definire un formato strutturato o un parser quote-aware e uno schema per i valori obbligatori/opzionali. Nessuna modifica applicativa applicata.

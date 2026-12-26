@@ -141,7 +141,22 @@ I percorsi assoluti presenti nei due file sono specifici dell'ambiente dell'auto
 
 Le righe commentate degli ISO Windows non sono device attivi. `HYPERV_FEATURES` è presente soltanto nel profilo Windows; il commento che lo associa a QEMU 11.1.3 non è una verifica di compatibilità.
 
-## 8. Punti da verificare
+
+
+## 8. Parsing e valori degli array VM_DEVICE_REQUESTED
+
+I file VM definiscono `VM_DEVICE_REQUESTED` come array Bash di stringhe. `build_vmconfig()` scorre gli elementi e `parse_and_register_config()` li separa con `IFS=' ' read -ra`: il primo campo `type=` è obbligatorio; `profile=` è facoltativo e in assenza viene usato il profilo `default`. Il parser rifiuta tipi, profili e chiavi non presenti negli elenchi supportati. Applica prima i default del profilo `default`, poi quelli del profilo selezionato e infine i valori espliciti dell'elemento.
+
+Il parser non è quote-aware: le stringhe vengono divise sugli spazi letterali, quindi valori/path contenenti spazi non sono rappresentabili in modo affidabile. Non esiste uno schema di tipo/range per i valori; i parametri obbligatori mancanti vengono rilevati successivamente da `get_config_param()` durante la costruzione dei device. I file `.conf` sono comunque eseguiti con `source` prima del parsing.
+
+| Profilo | Elementi attivi |
+|---|---|
+| Ubuntu | `usb-keyboard`, `usb-tablet`, `virtio-blk` performance su disco qcow2, `ide-cd` ISO Ubuntu, `network` performance |
+| Windows | `ovmf-code`, `ovmf-vars`, `usb-keyboard`, `usb-tablet`, `nvme` su disco qcow2, `network` performance con MAC esplicito |
+
+Le tre voci `ide-cd` commentate nel profilo Windows non vengono caricate. La grafica QXL Windows è definita separatamente in `VM_GRAPHIC_DEVICES`, non nell'array `VM_DEVICE_REQUESTED`.
+
+## 9. Punti da verificare
 
 - Contratto esatto e casi limite del parser delle stringhe device.
 - Precedenza e comportamento dei fallback quando una variabile è vuota rispetto a non impostata.

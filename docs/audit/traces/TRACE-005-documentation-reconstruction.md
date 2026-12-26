@@ -153,6 +153,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `configuration.csv` da 49 a 57 parametri con otto campi presenti nei profili (`STORAGE_PATH`, ISO/log paths, boot menu, Remote Viewer, SPICE socket, Hyper-V features e script logging). Aggiornati i record esistenti con override Ubuntu/Windows e aggiunta tabella comparativa dei profili. Rilevato OBS-024 sui path assoluti e sul diverso calcolo del socket SPICE. File `.conf` letti come testo, mai eseguiti. |
 
+| 2026-12-26 (ora UTC non registrata) | Completato il primo inventario dei valori `VM_DEVICE_REQUESTED`: aggiunti CFG-058/059 per gli array Ubuntu e Windows. Ricostruita la catena `build_vmconfig` → `parse_and_register_config` → `VM_CONFIG` → `build_vmdevices` → dispatch QEMU. Registrati default/profile/override, tipi e chiavi supportati, e il limite del parsing per spazi senza quoting (OBS-025). Le configurazioni sono state lette, non eseguite. |
+
 ## Risultato finale
 
 `Non concluso`.

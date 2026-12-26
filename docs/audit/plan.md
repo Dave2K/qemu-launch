@@ -94,6 +94,7 @@
 - [x] Prima tranche inventario configurazione: 16 campi JSON (`CFG-001`–`CFG-016`) con default, tipi, validazione e consumatori.
 - [x] Seconda tranche inventario configurazione: 33 fallback Bash (`CFG-017`–`CFG-049`), con espressioni, consumatori ed effetti.
 - [x] Aggiunti i parametri specifici dei profili Ubuntu/Windows e confrontati i principali override; array device documentati separatamente.
+- [x] Inventariati gli array `VM_DEVICE_REQUESTED` dei profili Ubuntu/Windows e ricostruita la pipeline di parsing/dispatch; registrato il limite quote-aware.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.
