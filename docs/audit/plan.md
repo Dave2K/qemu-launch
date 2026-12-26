@@ -26,8 +26,9 @@
 
 ## Fase 2 — Inventario moduli
 
-- [x] Prima estrazione statica delle dichiarazioni di funzione per file e riga (173 dichiarazioni).
+- [x] Prima estrazione statica delle dichiarazioni di funzione per file e riga (173 dichiarazioni in `function-declarations-current.csv`).
 - [ ] Verificare completezza e intervalli di fine funzione.
+- [ ] Trasferire le dichiarazioni verificate in `functions.csv` completando ID, intervallo e tipo di funzione.
 - [ ] Registrare chiamanti e chiamate effettuate.
 - [ ] Registrare variabili globali lette e scritte.
 - [ ] Identificare funzioni duplicate o sovrapposte.
