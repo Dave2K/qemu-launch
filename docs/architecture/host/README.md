@@ -1,6 +1,6 @@
 # Integrazione con l'host Linux
 
-> Stato della specifica: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.
+> Stato della specifica: PROPOSED.\n> Stato implementazione target Python: NOT_IMPLEMENTED.
 
 ## Responsabilità
 
