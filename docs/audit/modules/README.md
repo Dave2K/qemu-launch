@@ -10,6 +10,10 @@ Sorgenti: `modules/*.sh` alla baseline audit `cbf56b4500bb0f80a26ccb7ebfc0393533
 
 Il branch di manutenzione `fix/runtime-lifecycle-safety` contiene anche `modules/process_manager.sh`, assente dalla baseline audit. Non includerlo nell'inventario della baseline: un audit che comprenda questo modulo deve dichiarare una baseline aggiornata e distinguere i risultati aggiunti successivamente.
 
+## Ricognizione corrente
+
+- [Mappa delle responsabilità dei moduli runtime](runtime-modules-current.md): prima classificazione statica sul branch corrente; non sostituisce gli inventari funzione/globali.
+
 ## Attività
 
 - [ ] Inventariare funzioni e intervalli di righe.
