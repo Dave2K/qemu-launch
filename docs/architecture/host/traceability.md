@@ -8,7 +8,8 @@
 | HOST-002 | `modules/sw_support.sh`, `modules/misc.sh` | dipendenze, moduli e binari | `host/dependencies.py` | dipendenze presenti/assenti | UNVERIFIED |
 | HOST-003 | `launch.sh`, `modules/misc.sh` | sudo, gruppi e privilegi richiesti | `host/privileges.py` | utente non privilegiato | UNVERIFIED |
 | HOST-004 | moduli device e script USB | permessi device e regole | `host/permissions.py` | permessi controllati | UNVERIFIED |
-| HOST-005 | `script_passtrough/*.sh` | IOMMU/VFIO, file modificati e rollback | `host/passthrough/` | VM/host dedicato | UNVERIFIED |
+| HOST-005 | moduli host e script passthrough | rilevamento IOMMU, gruppi e stato VFIO | `host/vfio.py` | fixture + host dedicato | UNVERIFIED |
+| HOST-006 | `script_passtrough/*.sh` | file modificati, comandi privilegiati e rollback | `host/passthrough/` | revisione sicurezza + host dedicato | UNVERIFIED |
 
 ## Audit obbligatorio passthrough
 
