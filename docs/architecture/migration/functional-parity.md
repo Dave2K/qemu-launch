@@ -1,0 +1,77 @@
+# Matrice di parità funzionale Bash → Python
+
+> Stato iniziale: BASELINE DA VERIFICARE.  
+> Questa matrice è il registro di accettazione della migrazione. Nessuna voce è PASS solo perché esiste un file Bash corrispondente.
+
+## Stati
+
+- **NOT AUDITED** — comportamento non ancora inventariato completamente.
+- **SPECIFIED** — comportamento e criterio di accettazione documentati.
+- **IMPLEMENTED** — implementazione Python presente.
+- **PASS** — test riproducibile superato con evidenza registrata.
+- **FAIL** — test eseguito e comportamento non conforme.
+- **BLOCKED** — test non eseguibile per dipendenza esterna, privilegi o hardware; riportare la causa.
+- **DEPRECATED** — funzione esclusa con decisione approvata e piano di rimozione.
+
+## Regola di accettazione
+
+Una riga può diventare PASS soltanto quando:
+1. è stato descritto il comportamento Bash osservabile;
+2. sono noti input, output, errori, exit status ed effetti collaterali;
+3. esiste un test appropriato;
+4. la versione Python supera il test;
+5. cleanup e regressioni correlate sono verificati;
+6. l'evidenza (comando, report o log) è collegata alla riga.
+
+## Matrice
+
+| ID | Area | Comportamento da preservare | Test minimo | Stato |
+|---|---|---|---|---|
+| CORE-01 | Config bootstrap | Selezione file configurazione, opzione `-c`, risoluzione percorso | Config relativa/assoluta e file mancante | NOT AUDITED |
+| CORE-02 | Defaults | Fallback e default dinamici per VM | Fixture di default per OS/profilo | NOT AUDITED |
+| CORE-03 | Error handling | Errori inattesi, exit code e cleanup | Fault injection per ogni fase | NOT AUDITED |
+| CORE-04 | Logging | Livelli, destinazione file/console e output essenziale/verboso | Test livelli e redazione segreti | NOT AUDITED |
+| CORE-05 | Lifecycle | Preparazione, avvio, stop, reboot, cleanup | Test end-to-end su host Linux | NOT AUDITED |
+| CORE-06 | Concorrenza | Doppio avvio e PID/socket obsoleti | Due avvii concorrenti e PID non QEMU | NOT AUDITED |
+| QEMU-01 | Command line | Ordine e contenuto degli argomenti QEMU | Snapshot per configurazioni di riferimento | NOT AUDITED |
+| QEMU-02 | Processo | Foreground/daemon, log, PID e codici uscita | Processo fake e QEMU reale | NOT AUDITED |
+| QEMU-03 | Monitor | Connessione monitor e comandi di gestione | Test HMP/QMP con socket fake e reale | NOT AUDITED |
+| QEMU-04 | Informazioni VM | Parametri, uptime, CPU, memoria, storage, rete, A/V | Fixture output e query QMP | NOT AUDITED |
+| CFG-01 | Config | Parsing e validazione di tutti i parametri esistenti | Tabella chiavi/default/tipi | NOT AUDITED |
+| CFG-02 | Config legacy | Importazione di `windows.conf` senza eseguire Bash | Conversione e confronto valori | NOT AUDITED |
+| DEV-01 | Modello device | ID, tipo, profilo, parametri e relazioni | Test ID univoci e profili | NOT AUDITED |
+| DEV-02 | Drive | Collegamento drive e backend | Snapshot e test QEMU | NOT AUDITED |
+| DEV-03 | NVMe | Controller, namespace, seriali e associazioni | Più controller/namespace e ID | NOT AUDITED |
+| DEV-04 | SATA | Controller e drive SATA | Configurazioni multiple | NOT AUDITED |
+| DEV-05 | SCSI | Controller e drive SCSI | Configurazioni multiple | NOT AUDITED |
+| DEV-06 | VirtIO Block | Controller e drive VirtIO Block | Configurazioni multiple | NOT AUDITED |
+| DEV-07 | Network | Backend e MAC address | Validità MAC e argomenti QEMU | NOT AUDITED |
+| DEV-08 | USB | Controller, permessi, hotplug e rimozione | QMP e dispositivo reale | NOT AUDITED |
+| DEV-09 | Audio/video/input | Builder grafica, audio e input | Snapshot per profili supportati | NOT AUDITED |
+| SVC-01 | TPM | Setup, socket, stato, argomenti e cleanup swtpm | Avvio/stop e stato persistente | NOT AUDITED |
+| SVC-02 | VirtIOFS | virtiofsd, socket, tag, permessi e cleanup | Avvio guest e arresto | NOT AUDITED |
+| SVC-03 | HugePages | Calcolo, allocazione, argomenti e rilascio | Test host controllato | NOT AUDITED |
+| HOST-01 | Host info | OS, versione, CPU, virtualizzazione e KVM | Fixture e host Linux | NOT AUDITED |
+| HOST-02 | Dependencies | Binari, pacchetti e moduli kernel richiesti | Binari presenti/assenti | NOT AUDITED |
+| HOST-03 | Privileges | Verifica sudo e privilegi minimi | Utente non privilegiato | NOT AUDITED |
+| HOST-04 | Permissions | KVM, USB e file device | Test permessi controllato | NOT AUDITED |
+| HOST-05 | VFIO/IOMMU | Rilevamento e procedure passthrough | Audit + host dedicato | NOT AUDITED |
+| IF-01 | Menu | Menu principale e navigazione | Test interfaccia/CLI | NOT AUDITED |
+| IF-02 | USB menu | Selezione e gestione USB da menu | Test manuale e QMP | NOT AUDITED |
+| IF-03 | VM info | Riepilogo e diagnostica VM | Output di riferimento | NOT AUDITED |
+| IF-04 | Message modes | Essenziale e verboso, senza pause bloccanti non richieste | Test terminale interattivo/non interattivo | NOT AUDITED |
+| TOOL-01 | Utility scripts | Classificazione e destinazione degli script di test | Inventario con owner e decisione | NOT AUDITED |
+| TOOL-02 | Passthrough scripts | Backup, modifica host e rollback | Revisione sicurezza + test isolato | NOT AUDITED |
+
+## Colonne da aggiungere durante l'esecuzione
+
+Per ogni ID mantenere anche: riferimento al codice Bash, modulo Python, test, commit, data, host/versione QEMU, esito, link al report, note e approvatore.
+
+## Gate finale
+
+La dismissione Bash richiede:
+- tutte le righe obbligatorie in PASS;
+- le righe non applicabili in DEPRECATED con motivazione approvata;
+- nessuna riga NOT AUDITED, FAIL o BLOCKED non risolta nelle funzioni essenziali;
+- test lifecycle reali superati;
+- piano di rollback e documentazione aggiornata.
