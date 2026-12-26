@@ -73,6 +73,8 @@ Il builder audio attuale aggiunge sempre `ich9-intel-hda`, `hda-micro` e backend
 - Eseguire i test di regressione in ambiente Linux controllato.
 
 
+- Il seriale NVMe è costruito con `date +%s%N`, `cut`, `head /dev/urandom`, `tr` e `head -c 4`. La pipeline non verifica esplicitamente la lunghezza del suffisso casuale né ciascun exit status; i cinque invocamenti sono censiti in `inventories/external-commands.csv`.
+
 ## Rischi emersi dalla review semantica
 
 - Per SCSI, l'ID del controller usa tipo/profilo/queues ma non include il flag `iothread`; per VirtIO Block usa tipo/profilo/aio ma non include `iothread`. Poiché il primo device crea il controller/IOThread e i successivi riutilizzano la mappa, configurazioni diverse possono condividere uno stato determinato dal primo device. È un rischio statico da riprodurre con fixture, non un difetto confermato.
