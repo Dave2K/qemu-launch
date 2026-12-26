@@ -163,6 +163,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Confrontate staticamente le quattro guide QEMU legacy con i builder correnti. Creato `qemu-guides-review.md`; aggiunti DOC-010–DOC-012 per differenze NVMe, esempio `-object`/qcow2 e opzioni `-drive` non esposte. Nessuna versione QEMU target è dichiarata; sintassi/default restano UNVERIFIED e nessun comando QEMU è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima classificazione dei documenti legacy; creato `findings/legacy-document-review.md` con categorie, esiti preliminari e gate di migrazione. Confermato che `docs.old/` non esiste e nessun file è stato spostato. Aggiunto DOC-013 per la scheda lifecycle basata sulla baseline storica `9d5945a`. |
+
 ## Risultato finale
 
 `Non concluso`.

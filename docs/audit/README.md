@@ -64,6 +64,7 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Mappa dei moduli runtime correnti](modules/runtime-modules-current.md)
 - [Modello corrente dei builder QEMU](modules/device-builders-current.md)
 - [Review delle guide QEMU legacy](qemu-guides-review.md)
+- [Review preliminare della documentazione legacy](findings/legacy-document-review.md)
 - [Modello di configurazione runtime corrente](config/current-configuration-model.md)
 - [Effetti host e rischi operativi correnti](host-effects-current.md)
 - [Osservazioni strutturali sul codice](findings/code-observations.md)
