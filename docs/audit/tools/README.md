@@ -2,6 +2,10 @@
 
 Sorgenti: `tools.sh`, `tools_utils.sh`.
 
+## Ricognizione corrente
+
+- [Strumenti runtime correnti](tools-runtime-current.md): menu, USB, monitor, shutdown, terminazione e diagnostica.
+
 ## Funzionalità da tracciare
 
 - Menu principale e navigazione.
