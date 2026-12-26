@@ -37,7 +37,8 @@
 
 ## Fase 3 — Configurazione
 
-- [ ] Estrarre ogni parametro da `windows.conf`.
+- [x] Prima ricognizione statica di `ubuntu.conf`, `windows.conf`, `defaults.json` e loader Python.
+- [ ] Estrarre ogni parametro e il suo consumer da entrambe le configurazioni.
 - [ ] Individuare default e fallback applicati dai moduli.
 - [ ] Registrare tipo, unità, valori ammessi e validazioni.
 - [ ] Individuare espansioni shell, path relativi e valori derivati.
