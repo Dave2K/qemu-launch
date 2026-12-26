@@ -105,6 +105,24 @@ Questi sono rilievi statici, non esiti di test. Non è stata verificata la compa
 
 **Azione suggerita:** fissare le versioni target e costruire test isolati degli array; approfondire concorrenza HugePages, determinismo CPU pinning e profilo di sicurezza VirtioFS. Nessuna correzione applicativa è autorizzata o applicata.
 
+
+## OBS-011 — Variabili globali implicite nel parser VM
+
+La review semantica di `modules/vm_config.sh` ha rilevato variabili di iterazione non dichiarate `local`:
+
+| Variabile | Funzioni | Evidenza | Effetto |
+|---|---|---|---|
+| `item` | `array_contains` | `for item in ...` | scrittura nello scope globale della shell |
+| `key` | `get_config_count`, `register_params_from_profile` | `for key in ...` | scrittura nello scope globale della shell |
+| `param` | `parse_and_register_config` | `for param in ...` | scrittura nello scope globale della shell |
+| `index_requested` | `build_vmconfig` | variabile del ciclo aritmetico | scrittura nello scope globale della shell |
+
+Le scritture sono state aggiunte a `globals.csv` come VAR-142–VAR-145 e ai campi `globals_written` delle funzioni interessate. Questo è un effetto collaterale statico; non è stato dimostrato un conflitto concreto con altri call site. Le variabili possono essere sovrascritte da invocazioni successive o interferire con altri moduli che riutilizzino gli stessi nomi.
+
+La stessa review ha rilevato che `has_id` viene assegnata ma mai letta, che l'ID device è quindi facoltativo nel parser e che `get_config_count() + 1` presuppone indici contigui. Il profilo `default` viene applicato prima del profilo specifico e degli override espliciti; le scritture successive prevalgono.
+
+**Azione suggerita:** valutare una correzione di scope delle variabili e aggiungere test unitari per indici non contigui, chiavi duplicate e ID omesso. Nessuna modifica applicativa è stata effettuata.
+
 ## Riferimenti
 
 - `modules/misc.sh`
