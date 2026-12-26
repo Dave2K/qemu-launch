@@ -26,7 +26,8 @@
 
 ## Fase 2 — Inventario moduli
 
-- [ ] Elencare tutte le funzioni per file e intervallo di righe.
+- [x] Prima estrazione statica delle dichiarazioni di funzione per file e riga (173 dichiarazioni).
+- [ ] Verificare completezza e intervalli di fine funzione.
 - [ ] Registrare chiamanti e chiamate effettuate.
 - [ ] Registrare variabili globali lette e scritte.
 - [ ] Identificare funzioni duplicate o sovrapposte.
