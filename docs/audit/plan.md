@@ -35,7 +35,8 @@
 - [ ] Verificare con test i casi limite del parser e completare i chiamanti sull'intero repository.
 - [x] Censire le 28 funzioni di `modules/vm_device.sh`, le 22 funzioni dei sette builder device e le 3 funzioni di `modules/qemu_arguments.sh`, con intervalli e chiamate dirette rilevate staticamente.
 - [x] Prima review semantica delle 28 funzioni `vm_device.sh`; registrati input/output, mutazioni, variabili globali implicite e chiamanti noti.
-- [ ] Verificare input/output, globali, side effect e contratti di errore dei 22 builder device; i campi non analizzati restano UNVERIFIED.
+- [x] Prima review semantica delle 22 funzioni nei sette builder device; registrati contratti statici, variabili globali, stato condiviso e call site noti.
+- [ ] Verificare con fixture le combinazioni controller/IOThread, l'ordine degli argomenti e i token QEMU generati.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
