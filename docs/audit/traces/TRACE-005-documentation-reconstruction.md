@@ -91,6 +91,8 @@ La cronologia è append-only.
 | 2026-12-26 (ora UTC non registrata) | Popolato `side-effects.csv` con 29 operazioni rappresentative: modifiche a gruppi e permessi, HugePages, directory condivise, socket, PID file, processi, moduli kernel e procedure VFIO/GRUB. Le voci sono statiche e marcate STATIC_REVIEW_REQUIRED; privilegi, rollback e rischi di concorrenza richiedono completamento puntuale. Le procedure host non sono state eseguite. |
 | 2026-12-26 (ora UTC non registrata) | Verificata la consistenza strutturale dei quattro registri popolati: 141 righe globali, 26 dipendenze, 29 side effect e 8 casi di test, con numero di colonne coerente per ogni riga e baseline sorgente uniforme. Verificati anche i link interni dei documenti aggiornati: nessun riferimento mancante. Questa verifica è strutturale, non sostituisce la review semantica né l'esecuzione dei test. |
 
+| 2026-12-26 (ora UTC non registrata) | Analizzato in dettaglio `modules/process_manager.sh` e verificati i contratti statici delle otto funzioni dichiarate: ispezione `/proc`, controllo identità QEMU, ripristino PID file, comandi QMP e ricerca delle istanze. Popolata la prima tranche di `functions.csv` con intervalli di riga, input/output, globali, effetti e test associati. I chiamanti sono solo parziali e marcati come tali; nessun esito dinamico è stato attribuito. La ricognizione ha inoltre confermato che i test collegati usano processi/socket simulati, non QEMU reale. Nessun sorgente applicativo modificato. |
+
 ## Risultato finale
 
 `Non concluso`.
@@ -109,6 +111,7 @@ La cronologia è append-only.
 - [Modello builder device](../modules/device-builders-current.md)
 - [Strumenti runtime](../tools/tools-runtime-current.md)
 - [Dichiarazioni funzioni correnti](../inventories/function-declarations-current.csv)
+- [Inventario funzioni analizzate](../inventories/functions.csv)
 - [Osservazioni strutturali codice](../findings/code-observations.md)
 - [Lifecycle runtime corrente](../entrypoint/runtime-lifecycle-current.md)
 - [Trace di audit Bash](TRACE-002-audit-bash.md)

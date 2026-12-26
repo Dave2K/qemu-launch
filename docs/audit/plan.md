@@ -28,8 +28,9 @@
 
 - [x] Prima estrazione statica delle dichiarazioni di funzione per file e riga (173 dichiarazioni in `function-declarations-current.csv`).
 - [ ] Verificare completezza e intervalli di fine funzione.
-- [ ] Trasferire le dichiarazioni verificate in `functions.csv` completando ID, intervallo e tipo di funzione.
-- [ ] Registrare chiamanti e chiamate effettuate.
+- [x] Trasferire una prima tranche di otto funzioni di `modules/process_manager.sh` in `functions.csv`, con intervalli, tipo, input/output e side effect statici.
+- [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
+- [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
 - [ ] Registrare variabili globali lette e scritte e verificare scope/lifetime.
 - [ ] Identificare funzioni duplicate o sovrapposte.

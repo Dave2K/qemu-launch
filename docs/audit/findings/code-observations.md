@@ -54,6 +54,14 @@ Nel caricamento standard di `launch.sh`, `misc.sh` viene caricato prima di `util
 
 **Azione suggerita:** completare i campi per gruppi funzionali e registrare separatamente le funzioni non raggiungibili dal flusso runtime.
 
+## OBS-006 — Prima tranche del catalogo funzioni process manager
+
+È stata completata una review statica puntuale delle otto funzioni dichiarate in `modules/process_manager.sh` e trasferita in `inventories/functions.csv` con intervalli di riga, tipo, input/output, globali, effetti collaterali ed error handling.
+
+La relazione interna è parziale: le chiamate dirette tra funzioni del modulo sono registrate, mentre i chiamanti esterni sono stati annotati solo dove già verificati in `launch.sh` e `tools.sh`. Il call graph globale resta incompleto. I test associati (`TST-006`, `TST-007`) sono mock e restano NOT_RUN nell'inventario dei test; non costituiscono verifica con processi QEMU reali.
+
+**Azione suggerita:** estendere lo stesso livello di review ai moduli runtime successivi e verificare i chiamanti con una ricerca sull'intero branch.
+
 ## Riferimenti
 
 - `modules/misc.sh`
