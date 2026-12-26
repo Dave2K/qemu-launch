@@ -201,3 +201,32 @@ La review statica di `modules/misc.sh` e `modules/utils.sh` ha aggiunto FUN-129�
 Questa è review statica; TST-001, TST-003 e TST-005 sono associazioni di test mock/statiche e restano NOT_RUN. Nessuna correzione applicativa o procedura host è stata eseguita.
 
 **Azione suggerita:** valutare separatamente la rimozione delle duplicazioni, la localizzazione delle variabili, la gestione degli errori di `fix_kvm_perms` e la rimozione di credenziali letterali dal log. Nessuna di queste correzioni è stata applicata.
+
+
+## OBS-015 — Terminazione SIGKILL senza nuova verifica d'identità
+
+In `tools.sh:terminate_qemu`, `check_qemu_pid` verifica inizialmente l'identità del processo. Dopo SIGTERM, il codice attende usando `kill -0` sul PID; se il PID risulta ancora presente, può chiedere conferma e inviare SIGKILL senza richiamare `qemu_process_matches_vm`.
+
+**Valutazione:** tra il controllo iniziale e SIGKILL esiste una finestra di race: se QEMU termina e il PID viene riutilizzato, `kill -0` non dimostra che il processo ancora presente sia la VM attesa. Il rischio è statico e non è stata dimostrata una riutilizzazione concreta del PID.
+
+**Azione suggerita:** prima di un eventuale SIGKILL, ripetere la verifica d'identità con il process manager e interrompere se l'esito è incerto. Nessuna modifica applicativa applicata.
+
+## OBS-016 — Riparazione USB annidata con successo non verificato
+
+`fix_usb_device_permissions` è definita dentro `handle_usb_select` e viene resa disponibile quando viene selezionato un dispositivo host. Esegue `chown`, `chmod` e `udevadm trigger`, ma non controlla i relativi exit status e termina con `return 0`. `usb_hotplug_with_retry` ignora inoltre il risultato della riparazione prima del secondo tentativo.
+
+**Valutazione:** il messaggio di successo può essere prodotto anche se la correzione dei permessi o il trigger udev falliscono. Le due funzioni sono helper annidati, non API top-level sempre disponibili.
+
+**Azione suggerita:** verificare ogni comando e propagare il fallimento prima del retry. Nessuna modifica applicativa applicata.
+
+## OBS-017 — Commento memoria non corrispondente al comando eseguito
+
+Il commento di `get_qemu_memory_info` dichiara una lettura di `info balloon` o un fallback `info mem`; il corpo invoca soltanto `qemu_monitor_cmd "info balloon"` e stampa `No balloon info available` se non riceve output.
+
+**Valutazione:** il fallback `info mem` non è implementato nel codice corrente. Correggere la descrizione canonica; non dedurre che la funzione recuperi memoria in assenza del balloon.
+
+## OBS-018 — Ambito degli strumenti QEMU
+
+`tools.sh` è un entry point separato dal launcher: carica i default, richiede `-c`, carica la configurazione VM e il process manager, quindi avvia il menu. Le funzioni di diagnostica interrogano il monitor HMP via `socat`; `guest_shutdown` usa QMP per system_powerdown/query-status/quit e non forza la terminazione, mentre `terminate_qemu` usa segnali. Il menu USB invia HMP `device_add`/`device_del` e può modificare permessi host.
+
+La review è statica. Non sono stati eseguiti hotplug USB, comandi monitor, shutdown o terminazioni QEMU.

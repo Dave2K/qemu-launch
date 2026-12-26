@@ -39,6 +39,7 @@
 - [ ] Verificare con fixture le combinazioni controller/IOThread, l'ordine degli argomenti e i token QEMU generati.
 - [x] Prima review semantica statica di `modules/host_info.sh` (11 funzioni) e `modules/sw_support.sh` (7 funzioni); registrati contratti, dipendenze, effetti host e variabili implicite.
 - [x] Prima review semantica statica di `modules/misc.sh` e `modules/utils.sh`; registrati cleanup, riparazioni host, duplicazioni e scope implicito.
+- [x] Prima review semantica statica di `tools.sh` e `tools_utils.sh`; catalogati menu, hotplug USB, shutdown, terminazione e diagnostica.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).

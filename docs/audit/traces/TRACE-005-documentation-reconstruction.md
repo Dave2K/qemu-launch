@@ -123,6 +123,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica di `modules/misc.sh` e `modules/utils.sh`: aggiunti FUN-129–FUN-148 e VAR-169–VAR-175. Documentati cleanup conservativo QEMU, riparazioni interattive dei permessi, helper non chiamato con `chown -R` sul workspace, ridefinizioni dovute all'ordine di `source` e variabili implicite. Rilevata in `show_vm_info` una stringa di debug contenente credenziali RDP letterali d'esempio: non è verificato che siano operative, ma costituiscono un valore assimilabile a password esposto nei log. I test associati sono mock e restano NOT_RUN; nessuna procedura host eseguita e nessuna modifica applicativa. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica di `tools.sh` e `tools_utils.sh`: aggiunti FUN-149–FUN-169. Registrate le variabili implicite del menu e degli helper come VAR-176–VAR-194. Distinti gli helper USB annidati da funzioni top-level; rilevati il rischio di riuso PID prima di SIGKILL, la riparazione USB che non verifica gli exit status e il commento `info mem` non implementato in `get_qemu_memory_info`. `tools.sh` è un entry point separato dal launcher; nessun hotplug, comando monitor o shutdown è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
