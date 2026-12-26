@@ -90,6 +90,7 @@
 - [x] Censire utility standalone di diagnostica e prototipi VirtioFS; identificati effetti di permessi estesi su firmware, workspace, socket e disco VM.
 - [x] Prima tranche comandi del runner Linux e dei test Bash; separati mock, fixture temporanee e server QMP fittizio. Test non eseguiti.
 - [x] Completata la prima scansione statica dei moduli logging/error handling e degli script Python di supporto; aggiunti i soli comandi esterni effettivi individuati in `logging.sh`.
+- [x] Scansione statica di tutti i 49 file `.sh`/`.py` tracciati; 406 call site in `external-commands.csv` (copertura nominale, non verifica dinamica).
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

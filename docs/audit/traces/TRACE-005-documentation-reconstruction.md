@@ -145,6 +145,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la tranche dei comandi esterni in `modules/logging.sh`: aggiunte `dirname`, `mkdir` e `date` (EXT-404–EXT-406). `date` viene invocato per ogni messaggio di log; la creazione della directory log è un effetto filesystem. La scansione dei file Python di supporto non ha rilevato invocazioni a subprocessi/utility esterne; le occorrenze `os.path.dirname` e `self.env` sono API/nomi Python, non comandi. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la scansione statica dei 49 file `.sh` e `.py` tracciati nel repository. `external-commands.csv` contiene 406 call site, con ID EXT-001–EXT-406 e 18 colonne; la copertura nominale dei file è completa, ma ogni record resta evidenza statica e non prova che il comando venga eseguito in ogni percorso o abbia successo. I comandi builtin Bash, le API Python standard e i token `id=` nelle stringhe QEMU sono esclusi. Nessun test o comando host è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
