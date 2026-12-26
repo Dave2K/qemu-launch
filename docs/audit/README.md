@@ -2,7 +2,8 @@
 
 > **Stato dell'audit:** avviato.  
 > **Ambito:** analisi della repository Bash esistente; nessuna conversione Python è inclusa in questa fase.  
-> **Baseline storica:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.\n**Baseline corrente di ricognizione:** commit `2eed9966793983613aeb767597947670108cf6cc` sul branch `fix/runtime-lifecycle-safety`; vedere [mappa corrente](source-map-current.md).
+> **Baseline storica:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.
+**Baseline corrente di ricognizione:** commit `2eed9966793983613aeb767597947670108cf6cc` sul branch `fix/runtime-lifecycle-safety`; vedere [mappa corrente](source-map-current.md).
 
 ## 1. Scopo
 
