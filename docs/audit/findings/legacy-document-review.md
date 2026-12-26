@@ -4,14 +4,14 @@
 
 Questa review classifica i documenti presenti in `docs/` prima della migrazione in `docs.old/`. La classificazione è basata sulla lettura dei file e sul confronto statico con il codice del branch `fix/runtime-lifecycle-safety`, baseline sorgente `2eed9966793983613aeb767597947670108cf6cc`.
 
-**Stato:** prima passata completata; non è ancora autorizzata la migrazione. I link relativi e i riferimenti incrociati devono essere verificati in una passata dedicata.
+**Stato:** prima passata completata; la migrazione non è ancora stata eseguita. I target dei link Markdown relativi a file sono stati controllati (zero destinazioni mancanti); anchor, link HTML, riferimenti definiti separatamente e verifica post-migrazione restano aperti.
 
 ## Classificazione
 
 | Documento/area | Categoria | Esito del confronto | Destinazione prevista |
 |---|---|---|---|
 | `docs/README.md` | Indice generale legacy | Orienta tra guide, architettura, audit e operazioni; non è fonte di comportamento. La descrizione delle guide QEMU come opzioni già usate è troppo ampia. | Conservare in `docs.old/`; creare un nuovo indice basato sui documenti verificati. |
-| `docs/operations.md` | Guida operativa | Parti su PID identity, cleanup, HugePages, VirtIOFS e permessi sono coerenti con il codice. La nota su logging QEMU non distingue la cattura temporanea (DOC-009). Il profilo Kubuntu citato non è presente come file nel branch. | Conservare; riscrivere la guida corrente dopo review puntuale delle sezioni. |
+| `docs/operations.md` | Guida operativa | Parti su PID identity, cleanup, HugePages, VirtIOFS e permessi sono coerenti con il codice. La nota su logging QEMU non distingue la cattura temporanea (DOC-009); il comportamento corretto è riportato in `docs/audit/operations-current.md`. Il profilo Kubuntu citato non è presente come file nel branch. | Conservare il testo come storico; usare la scheda corrente per il comportamento effettivo. |
 | `docs/bus_object.md` | Guida tecnica QEMU | L'esempio `-object driver=qcow2` non corrisponde al builder corrente, che usa `-drive`; validità/versione non verificata (DOC-011). | Conservare; non certificare senza versione QEMU target. |
 | `docs/drive.md` | Catalogo opzioni QEMU | Catalogo più ampio dei parametri esposti dal builder; default e disponibilità non legati a una versione target (DOC-012). | Conservare; separare opzioni QEMU generiche da quelle esposte dal launcher. |
 | `docs/nvme.md` | Guida tecnica QEMU | Struttura controller/drive/namespace compatibile a livello generale; ID e notazione bus degli esempi non coincidono con l'output del builder (DOC-010). | Conservare; verificare la sintassi sulla versione target. |

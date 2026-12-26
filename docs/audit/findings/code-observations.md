@@ -166,19 +166,7 @@ Questi sono rischi e possibili incoerenze dedotti staticamente: non sono stati r
 
 **Azione suggerita:** creare fixture con due device dello stesso gruppo e opzioni IOThread differenti; verificare la generazione degli argomenti, la gestione dei controller e la validità dei token prodotti. Nessuna modifica applicativa è stata effettuata.
 
-## Riferimenti
-
-- `modules/misc.sh`
-- `modules/utils.sh`
-- `modules/vm_config.sh`
-- `modules/qemu_arguments.sh`
-- `modules/graphic.sh`
-- `modules/input.sh`
-- `launch.sh`
-- `docs/audit/inventories/function-declarations-current.csv`
-
-
-## OBS-013 — Ordine effettivo tra composizione argomenti e avvio servizi ausiliari
+## OBS-028 — Ordine effettivo tra composizione argomenti e avvio servizi ausiliari
 
 La sequenza statica in `launch.sh` è: `setup_hugepages` → `prepare_qemu_arguments` → `setup_virtiofsd` → `setup_swtpm`. I builder VirtioFS e TPM aggiungono quindi gli argomenti all'array prima che i rispettivi processi ausiliari siano avviati.
 
@@ -307,3 +295,43 @@ Quando `QEMU_LOG_ENABLED` non è `true`, `prepare_qemu_arguments()` non aggiunge
 La ricerca dei riferimenti nei 49 file `.sh`/`.py` tracciati non ha trovato call site diretti per `is_cpu_virtualization_supported`, `is_iommu_enabled`, `is_iommu_groups_present`, `is_kvm_loaded`, `is_vfio_loaded` e `is_os_supported`. I getter `get_os_name`, `get_os_version`, `get_os_family` e `get_os_codename` sono invece chiamati da `show_vm_info()` in `modules/misc.sh`.
 
 **Valutazione:** le sei predicate risultano dichiarate ma non direttamente utilizzate dal codice tracciato; non si esclude uso dinamico, esterno o futuro. Non rimuovere né modificare funzioni durante l'audit.
+
+
+## OBS-029 — Schema dei device richiesti non allineato ai builder
+
+In `modules/fallback_config.sh`, `VM_DEVICE_TYPES_SUPPORTED` include nomi non definiti (`DEVICE_TYPE_MEDIACDROM_NAME`, `DEVICE_TYPE_MEDIADISK_NAME`, `DEVICE_TYPE_IDE_NAME`) e tipi interni (`controller`, `namespace`, `iothread`). `device_type_is_supported()` usa questo array per validare le richieste utente, ma `build_vmdevices()` non ha dispatch per i tre tipi interni: una richiesta esplicita può superare la prima validazione e fallire nella fase successiva. Le espansioni delle costanti non definite producono inoltre elementi vuoti nell'array.
+
+La lista `VM_DEVICE_PARAMS_SUPPORTED` non comprende `interface`, `bus`, `multi-queue` e `vectors`, benché i builder e i profili usino tali chiavi. I valori forniti dai profili sono applicati dopo il controllo delle chiavi; gli override espliciti dell'utente possono invece essere rifiutati come parametri non supportati.
+
+**Azione suggerita:** separare i tipi ammessi in `VM_DEVICE_REQUESTED` dai tipi sintetici interni e allineare la allow-list dei parametri ai consumer effettivi. Aggiungere test positivi/negativi per ogni tipo e parametro. Nessuna modifica applicativa applicata.
+
+## OBS-030 — Esaurimento delle porte SATA non rilevato nel ramo automatico
+
+In `modules/device/sata.sh:sata_attach_device()`, il valore iniziale `{auto}` viene sostituito soltanto quando il ciclo trova una porta libera. Se tutte le porte sono occupate, la variabile resta `{auto}`; il controllo successivo cerca una stringa vuota e quindi non rileva l'esaurimento. Il valore sentinella può essere memorizzato come porta e produrre un argomento QEMU non valido.
+
+**Azione suggerita:** rappresentare separatamente l'esito dell'allocazione, rifiutare l'assenza di una porta e testare capacità piena, capacità disponibile e porta esplicita duplicata. Nessun test è stato eseguito.
+
+## OBS-031 — Caso zombie del test process manager non esercita il percorso previsto
+
+In `tests/test_process_manager.sh`, il caso descritto come verifica di un processo zombie invoca `qemu_process_matches_vm "$"` invece di usare il PID mock `$TEST_PID`. Il valore passato non è numerico e il controllo termina prima di arrivare alla lettura di `/proc/<pid>/stat`; il caso può quindi passare senza esercitare `process_is_zombie()`.
+
+**Conseguenza:** l'affermazione che il test copra il riconoscimento di un processo zombie è eccessiva. Il test è classificato NOT_RUN e, anche dopo l'esecuzione, quel caso andrà corretto prima di considerare coperto il ramo zombie. Nessun test è stato eseguito.
+
+## OBS-032 — Il wrapper dei builder non propaga il codice di uscita
+
+`modules/qemu_arguments.sh:add_qemu_args_by_builder()` invoca la funzione builder senza controllarne il codice di uscita e prosegue con l'append dell'array temporaneo. Il launcher non abilita globalmente `errexit`; di conseguenza un builder che restituisce un errore senza terminare il processo può essere mascherato dal successivo comando di append, e `prepare_qemu_arguments()` può apparire riuscita.
+
+**Azione suggerita:** propagare esplicitamente lo status del builder e aggiungere un test con builder mock che restituisce un codice non-zero. Nessuna modifica applicativa applicata.
+
+
+
+## Riferimenti
+
+- `modules/misc.sh`
+- `modules/utils.sh`
+- `modules/vm_config.sh`
+- `modules/qemu_arguments.sh`
+- `modules/graphic.sh`
+- `modules/input.sh`
+- `launch.sh`
+- `docs/audit/inventories/function-declarations-current.csv`

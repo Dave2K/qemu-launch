@@ -4,7 +4,7 @@ Questa directory raccoglie la documentazione tecnica, architetturale, operativa 
 
 ## Come orientarsi
 
-- **Guide tecniche** spiegano funzionalità, componenti e opzioni QEMU già utilizzate.
+- **Guide tecniche** raccolgono note QEMU; non tutte le opzioni elencate sono esposte dal launcher né validate su una versione di riferimento.
 - **Architettura** descrive la struttura target del motore Python e le decisioni della migrazione.
 - **Audit** documenta in modo verificabile il comportamento della repository Bash esistente.
 - **Guide operative** descrivono procedure e attività da svolgere sul sistema.
@@ -14,7 +14,7 @@ Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organiz
 
 ## Guide tecniche
 
-Documenti di riferimento su QEMU e sulle funzionalità già presenti. Le opzioni e i valori predefiniti possono variare tra versioni QEMU: verificare la compatibilità con la versione installata prima di usare un esempio come configurazione operativa.
+Documenti di riferimento su QEMU e sui builder presenti. Il catalogo delle guide è più ampio delle opzioni esposte dal launcher e non è certificato per una release specifica: consultare la [review comparativa](audit/qemu-guides-review.md) prima di riutilizzare gli esempi.
 
 - [Bus e object QEMU](bus_object.md)
 - [Comandi vari](comandi_vari.md)
@@ -47,16 +47,19 @@ Documenti principali:
 - [Tracce delle attività](audit/traces/README.md)
 - [Archivio delle tracce concluse o abbandonate](audit/archive/README.md)
 - [Piano operativo](audit/plan.md)
-- [Mappa dei sorgenti](audit/source-map.md)
+- [Mappa dei sorgenti corrente](audit/source-map-current.md)
+- [Mappa storica dei sorgenti](audit/source-map.md)
 - [Inventari e relativi modelli](audit/inventories/README.md)
 - [Schede e modelli di audit](audit/templates/README.md)
-- [Analisi dell'entry point launch.sh](audit/entrypoint/launch.sh.md)
+- [Lifecycle runtime corrente](audit/entrypoint/runtime-lifecycle-current.md)
+- [Scheda storica di launch.sh](audit/entrypoint/launch.sh.md)
 
 Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio TODO o UNVERIFIED. La presenza di una scheda o di un inventario non equivale al completamento dell'audit.
 
 ## Guide operative
 
-- [Operazioni](operations.md): procedure e indicazioni operative.
+- [Operazioni legacy](operations.md): note storiche da confrontare con il codice.
+- [Comportamento operativo corrente](audit/operations-current.md): ricostruzione statica del launcher e dei servizi.
 - [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): dettagli diagnostici e storico preesistente del problema; il relativo stato del lavoro è riportato in [TRACE-001](audit/traces/TRACE-001-autosize-spice.md).
 
 ## Convenzioni di organizzazione

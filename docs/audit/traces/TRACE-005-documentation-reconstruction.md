@@ -4,7 +4,7 @@
 
 - **ID:** TRACE-005
 - **Titolo:** Ricostruire la documentazione a partire dal comportamento effettivo del codice
-- **Descrizione:** analizzare il codice e le verifiche disponibili, confrontare i risultati con la documentazione attuale conservata in `docs.old/` e realizzare una nuova documentazione canonica in `docs/`.
+- **Descrizione:** analizzare il codice e le verifiche disponibili, confrontare i risultati con la documentazione attuale conservata in `docs/` e, dopo la migrazione, in `docs.old/`, quindi realizzare una nuova documentazione canonica in `docs/`.
 - **Data apertura/registrazione:** 2026-12-26 21:52 UTC
 - **Data inizio effettivo:** 2026-12-26 21:52 UTC
 - **Data conclusione:** Non concluso.
@@ -172,6 +172,7 @@ La cronologia è append-only.
 | 2026-12-26 (ora UTC non registrata) | Completata la ricerca dei chiamanti per le 12 funzioni marcate `CALLERS_UNVERIFIED`, con scansione dei 49 file `.sh`/`.py`: risolti i caller di `process_manager_read_cmdline`, `_log` e dei quattro getter OS; sei predicate `host_info` non hanno caller diretto nel codice tracciato e restano parziali per possibili usi dinamici/esterni. Aggiornati `functions.csv` e la distribuzione degli stati. |
 
 | 2026-12-26 (ora UTC non registrata) | Aggiornata la mappa runtime con gli esiti della scansione caller: quattro getter OS usati da `show_vm_info`, sei predicate host_info senza caller diretto trovato. Registrato OBS-027; nessuna funzione rimossa o modificata. |
+| 2026-12-26 23:35 UTC | Verificato l'intero tree versionato (136 file) e i registri: corretta la provenienza di VAR-164, rilevato e risolto il duplicato ID OBS-013, registrati OBS-029–OBS-032 per incoerenze statiche tra schema device, allocazione SATA, test zombie e propagazione errori builder. La review ha inoltre corretto gli indici che presentavano fonti storiche come correnti e creato la scheda operativa corrente. Nessun sorgente o test applicativo modificato; test non eseguiti. |
 
 | 2026-12-26 (ora UTC non registrata) | Aggiunto DOC-014: l'indice generale sovrastima l'uso effettivo delle opzioni elencate nelle guide QEMU; il confronto statico mostra che alcuni esempi non sono generati dai builder e molti parametri non sono esposti. Nessuna guida legacy modificata. |
 
@@ -208,3 +209,4 @@ La cronologia è append-only.
 - [Launcher](../../../launch.sh)
 - [Specifiche architetturali target](../../architecture/README.md)
 - [Registro discrepanze](../findings/discrepancies.md)
+- [Comportamento operativo corrente](../operations-current.md)
