@@ -86,7 +86,9 @@
 ## Fase 7 — Baseline dei test
 
 - [x] Individuare la suite automatizzata `tests/` e gli script diagnostici/prototipi.
-- [ ] Eseguire la suite in ambiente Linux controllato e classificare ogni script manuale.
+- [x] Prima classificazione statica dei sette test Bash e del runner Linux.
+- [ ] Eseguire la suite in ambiente Linux controllato e registrare output/ambiente.
+- [ ] Associare ogni test ai requisiti verificati e completare le lacune dell'inventario.
 - [ ] Associare ogni test ai requisiti verificati.
 - [ ] Registrare prerequisiti, privilegi, hardware e side effect.
 - [ ] Definire test unitari senza QEMU reale.
