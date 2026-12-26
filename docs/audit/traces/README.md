@@ -6,6 +6,7 @@ Questa directory contiene una TRACE per ogni lavoro non ancora concluso o abband
 
 - Ogni file corrisponde a un solo lavoro e usa l'ID permanente assegnato in WORKS.
 - Nome file: `TRACE-NNN-descrizione-breve.md`.
+- Usare il [modello TRACE](../templates/trace-record.md) per ogni nuovo lavoro.
 - La TRACE è la cronologia dettagliata; WORKS ne riporta stato, priorità e prossimo passo.
 - Ogni evento usa data e ora UTC nel formato `YYYY-MM-DD HH:MM`.
 - La cronologia è append-only: non modificare o rimuovere eventi già registrati.
