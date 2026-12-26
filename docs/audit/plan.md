@@ -1,0 +1,101 @@
+# Piano operativo dell'audit
+
+## Fase 0 — Congelare la baseline
+
+- [x] Identificare repository e branch di lavoro.
+- [x] Registrare il commit sorgente usato come baseline.
+- [x] Rilevare l'albero dei file e le categorie principali.
+- [ ] Concordare se esistono file locali non versionati da includere nell'audit.
+- [ ] Registrare eventuali submodule, release e versioni supportate.
+
+**Output:** baseline riproducibile e source map.
+
+## Fase 1 — Entry point e lifecycle
+
+- [x] Prima lettura di `launch.sh`.
+- [x] Rilevare le funzioni dichiarate e i moduli caricati.
+- [ ] Ricostruire parsing CLI e risoluzione dei percorsi.
+- [ ] Ricostruire tutte le fasi in ordine, con prerequisiti e output.
+- [ ] Tracciare segnali, trap, exit code e command substitution.
+- [ ] Documentare avvio foreground/daemon e watcher.
+- [ ] Mappare PID file, log, socket, file temporanei e cleanup.
+- [ ] Definire casi di fault injection per ogni fase.
+
+**Output:** state machine del lifecycle, sequence diagram e test di riferimento.
+
+## Fase 2 — Inventario moduli
+
+- [ ] Elencare tutte le funzioni per file e intervallo di righe.
+- [ ] Registrare chiamanti e chiamate effettuate.
+- [ ] Registrare variabili globali lette e scritte.
+- [ ] Identificare funzioni duplicate o sovrapposte.
+- [ ] Separare funzioni pure da funzioni con side effect.
+- [ ] Rilevare dipendenze implicite dall'ordine di `source`.
+
+**Output:** inventario funzioni, grafo chiamate e grafo dipendenze.
+
+## Fase 3 — Configurazione
+
+- [ ] Estrarre ogni parametro da `windows.conf`.
+- [ ] Individuare default e fallback applicati dai moduli.
+- [ ] Registrare tipo, unità, valori ammessi e validazioni.
+- [ ] Individuare espansioni shell, path relativi e valori derivati.
+- [ ] Tracciare ogni parametro fino agli argomenti QEMU o agli effetti host.
+- [ ] Definire il comportamento di import legacy senza eseguire codice Bash.
+
+**Output:** catalogo parametri e schema dichiarativo proposto.
+
+## Fase 4 — QEMU e dispositivi
+
+- [ ] Ricostruire builder globali e builder per device.
+- [ ] Registrare ordine e ripetizione degli argomenti.
+- [ ] Tracciare controller, bus, device, ID e dipendenze.
+- [ ] Rilevare differenze tra profili e sistemi guest.
+- [ ] Documentare compatibilità e versioni QEMU richieste.
+- [ ] Preparare fixture/snapshot degli argomenti attuali.
+
+**Output:** catalogo device e baseline command line.
+
+## Fase 5 — Servizi e host
+
+- [ ] Tracciare swtpm, virtiofsd e HugePages.
+- [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
+- [ ] Registrare privilegi e comandi sudo.
+- [ ] Documentare file, socket, mount e risorse create.
+- [ ] Documentare cleanup normale, errore parziale e crash.
+- [ ] Analizzare VFIO/IOMMU solo in modalità read-only.
+
+**Output:** schede servizio, matrice privilegi e registro side effect.
+
+## Fase 6 — Interfacce e strumenti
+
+- [ ] Separare menu, logica di dominio e comandi monitor.
+- [ ] Mappare flussi USB, shutdown, terminate e informazioni VM.
+- [ ] Classificare script di `script-test/`.
+- [ ] Classificare procedure di `script_passtrough/`.
+- [ ] Analizzare workspace e task editor presenti.
+- [ ] Definire contratti CLI non interattivi e messaggistica.
+
+**Output:** casi d'uso e classificazione degli strumenti.
+
+## Fase 7 — Baseline dei test
+
+- [ ] Cercare test automatici, manuali e script diagnostici.
+- [ ] Associare ogni test ai requisiti verificati.
+- [ ] Registrare prerequisiti, privilegi, hardware e side effect.
+- [ ] Definire test unitari senza QEMU reale.
+- [ ] Definire test d'integrazione con processi fake.
+- [ ] Definire test di sistema su host Linux controllato.
+- [ ] Separare PASS, FAIL, BLOCKED e NOT TESTED.
+
+**Output:** piano di test di parità e report baseline.
+
+## Fase 8 — Review e autorizzazione alla progettazione
+
+- [ ] Riesaminare tutte le matrici per tracce mancanti.
+- [ ] Risolvere funzioni, moduli e test orfani.
+- [ ] Approvare le decisioni architetturali aperte.
+- [ ] Definire priorità e vertical slice di migrazione.
+- [ ] Autorizzare la prima implementazione Python.
+
+**Gate:** nessuna funzionalità essenziale sconosciuta o senza criterio di verifica.
