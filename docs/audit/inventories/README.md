@@ -5,7 +5,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | File | Scopo |
 |---|---|
 | [function-declarations-current.csv](function-declarations-current.csv) | Dichiarazioni di funzioni Bash rilevate alla baseline corrente; non è un call graph. |
-| [functions.csv](functions.csv) | 173 record: tutte le dichiarazioni statiche sono rappresentate; status distribuiti tra 13 STATIC_REVIEWED, 144 caller parziali, 12 caller UNVERIFIED, 3 call site QEMU parziali e 1 simbolo inattivo; call graph complessivo non completo |
+| [functions.csv](functions.csv) | 173 record: tutte le dichiarazioni statiche sono rappresentate; status distribuiti tra 19 STATIC_REVIEWED, 150 STATIC_REVIEWED_CALLERS_PARTIAL, 3 STATIC_DECLARATION_AND_DIRECT_CALLS_PARTIAL, 1 STATIC_DECLARED_NOT_ACTIVE; call graph complessivo non completo |
 | [../modules/qemu-support-builders-current.md](../modules/qemu-support-builders-current.md) | Review semantica statica dei builder di supporto; non è un sostituto del catalogo puntuale in `functions.csv` |
 | [globals.csv](globals.csv) | Dichiarazioni top-level e scritture implicite rilevate; lettori e lifetime ancora da completare |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |

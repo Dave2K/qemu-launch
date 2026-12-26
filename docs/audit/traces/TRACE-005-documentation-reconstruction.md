@@ -169,6 +169,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Riallineato il piano operativo ai registri effettivi: 173 funzioni, 196 righe globals, 26 dipendenze, 29 side effects, 8 record test (tutti NOT_RUN), 59 parametri configurazione e 406 call site esterni. Le fasi non concluse restano esplicitamente aperte; nessun test è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la ricerca dei chiamanti per le 12 funzioni marcate `CALLERS_UNVERIFIED`, con scansione dei 49 file `.sh`/`.py`: risolti i caller di `process_manager_read_cmdline`, `_log` e dei quattro getter OS; sei predicate `host_info` non hanno caller diretto nel codice tracciato e restano parziali per possibili usi dinamici/esterni. Aggiornati `functions.csv` e la distribuzione degli stati. |
+
 ## Risultato finale
 
 `Non concluso`.

@@ -42,7 +42,8 @@
 - [x] Prima review semantica statica di `tools.sh` e `tools_utils.sh`; catalogati menu, hotplug USB, shutdown, terminazione e diagnostica.
 - [x] Rappresentare in `functions.csv` tutte le 173 dichiarazioni statiche; mantenere espliciti i limiti del call graph e le funzioni inattive/annidate.
 - [ ] Completare il call graph repository-wide e verificare i chiamanti residui.
-- [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
+- [x] Cercati i caller delle 12 funzioni prima marcate UNVERIFIED in tutti i 49 file `.sh`/`.py`; 6 call map dirette e 6 predicate senza caller diretto trovato.
+- [ ] Completare chiamanti e chiamate effettuate per le 150 funzioni ancora `CALLERS_PARTIAL`; mantenere i 6 predicate host_info come parziali senza caller diretto.
 - [x] Inventariate 196 righe globals: 141 `DECLARED_ONLY`, 42 scritture statiche rilevate, 12 riferimenti e 1 caso context-dependent; lettori/lifetime non completi.
 - [ ] Completare lettori/scrittori per tutte le 196 voci e verificare scope/lifetime.
 - [ ] Identificare funzioni duplicate o sovrapposte.
