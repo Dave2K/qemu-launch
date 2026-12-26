@@ -1,68 +1,102 @@
 # Audit tecnico della repository Bash
 
-> Stato: avviato. Nessuna conversione Python è inclusa in questa fase.  
-> Baseline sorgente: commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.
+> **Stato dell'audit:** avviato.  
+> **Ambito:** analisi della repository Bash esistente; nessuna conversione Python è inclusa in questa fase.  
+> **Baseline sorgente:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.
 
-## Scopo
+## 1. Scopo
 
-Questa cartella raccoglie il lavoro necessario per conoscere in modo verificabile l'implementazione Bash esistente prima di progettare e migrare il motore in Python.
+Questa sezione documenta in modo verificabile l'implementazione Bash esistente, prima della progettazione e della migrazione del motore Python.
 
-L'audit deve rispondere a queste domande:
-1. Quali file e componenti compongono il programma?
-2. Quali funzioni esistono, chi le richiama e da quali variabili globali dipendono?
-3. Quali parametri configurano una VM, con quali default e vincoli?
-4. Quali comandi esterni, processi, socket, file e privilegi vengono utilizzati?
-5. Quali effetti collaterali avvengono durante avvio, arresto, errore e cleanup?
-6. Quali comportamenti devono essere preservati e come li testeremo?
-7. Quali script sono parte del prodotto, strumenti di sviluppo, esperimenti o procedure host pericolose?
+L'audit deve chiarire:
 
-## Struttura
+1. quali file e componenti compongono il programma;
+2. quali funzioni esistono, chi le richiama e da quali variabili dipendono;
+3. quali parametri configurano una VM, con default e vincoli;
+4. quali comandi esterni, processi, socket, file e privilegi vengono utilizzati;
+5. quali effetti collaterali avvengono durante avvio, arresto, errore e cleanup;
+6. quali comportamenti devono essere preservati e come verificarli;
+7. quali script appartengono al prodotto, agli strumenti di sviluppo, agli esperimenti o a procedure host potenzialmente pericolose.
 
-La struttura segue le categorie effettivamente presenti nella repository, non la futura struttura Python.
+L'audit descrive il comportamento verificato del codice sorgente. Non deve trasformare ipotesi o intenzioni progettuali in comportamenti dichiarati.
 
-| Cartella | Contenuto da auditare |
-|---|---|
-| [entrypoint/](entrypoint/README.md) | `launch.sh` e sequenza di avvio |
-| [modules/](modules/README.md) | Moduli Bash e dipendenze |
-| [modules/device/](modules/device/README.md) | Builder dei dispositivi |
-| [tools/](tools/README.md) | Menu, monitor e gestione runtime |
-| [config/](config/README.md) | `windows.conf`, default e parser |
-| [script-test/](script-test/README.md) | Script diagnostici, sperimentali e Python ausiliari |
-| [script_passtrough/](script_passtrough/README.md) | Procedure di passthrough e modifiche host |
-| [vscode/](vscode/README.md) | Configurazione workspace e automazioni editor |
-| [repository/](repository/README.md) | File root, packaging, documentazione e convenzioni |
-| [inventories/](inventories/README.md) | Registri strutturati da compilare |
-| [templates/](templates/README.md) | Modelli uniformi per le schede di audit |
+## 2. Organizzazione
 
-## Documenti operativi
+La struttura segue le categorie effettivamente presenti nella repository Bash, non la futura struttura Python.
+
+| Area | Contenuto da analizzare | Indice |
+|---|---|---|
+| Entry point | `launch.sh` e sequenza di avvio | [entrypoint/](entrypoint/README.md) |
+| Moduli | Moduli Bash e dipendenze | [modules/](modules/README.md) |
+| Dispositivi | Builder dei dispositivi | [modules/device/](modules/device/README.md) |
+| Tools | Menu, monitor e gestione runtime | [tools/](tools/README.md) |
+| Configurazione | `windows.conf`, default e parser | [config/](config/README.md) |
+| Script di test | Script diagnostici, sperimentali e Python ausiliari | [script-test/](script-test/README.md) |
+| Passthrough | Procedure di passthrough e modifiche host | [script_passtrough/](script_passtrough/README.md) |
+| VS Code | Configurazione workspace e automazioni editor | [vscode/](vscode/README.md) |
+| Repository | File root, packaging, documentazione e convenzioni | [repository/](repository/README.md) |
+| Inventari | Registri strutturati dell'analisi | [inventories/](inventories/README.md) |
+| Modelli | Schede uniformi per le evidenze | [templates/](templates/README.md) |
+
+## 3. Gestione delle attività e delle evidenze
+
+L'audit utilizza due livelli distinti:
+
+- **WORKS** registra le attività complessive del progetto: cosa deve essere fatto, in quale stato si trova e qual è il prossimo passo.
+- **TRACE** registra la storia di una singola attività: eventi, verifiche, decisioni, impedimenti e risultato.
+
+Documenti di gestione:
+
+- [Registro generale dei lavori](WORKS.md)
+- [Tracce delle attività attive](traces/README.md)
+- [Archivio delle tracce concluse o abbandonate](archive/README.md)
+
+Ogni attività deve avere un ID TRACE permanente. Il registro deve rimandare alla relativa traccia; la traccia deve riportare lo stesso ID e lo stesso stato del registro.
+
+Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le correzioni si documentano con un nuovo evento che spiega la rettifica. Le attività concluse o abbandonate vengono trasferite in `archive/`, senza cancellarne la storia.
+
+## 4. Documenti operativi dell'audit
 
 - [Piano e ordine delle attività](plan.md)
 - [Mappa iniziale dei sorgenti](source-map.md)
-- [Prima ricognizione delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
+- [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
 - [Scheda iniziale di launch.sh](entrypoint/launch.sh.md)
 - [Inventari CSV](inventories/README.md)
+- [Modelli delle schede](templates/README.md)
 
-## Regole dell'audit
+## 5. Regole di analisi
 
-- La baseline è il commit indicato sopra. Se il codice cambia, registrare il nuovo commit e confrontare le differenze.
-- I nomi di funzioni, variabili e parametri devono essere copiati dal sorgente effettivo, non dedotti dai nomi dei file.
-- Una scansione statica iniziale non è un audit funzionale: occorre seguire chiamate, letture/scritture globali e flussi di errore.
-- Distinguere comportamento osservato, ipotesi e decisione futura.
-- Non classificare uno script come obsoleto senza comprenderne gli effetti.
-- Non eseguire durante l'audit procedure che modificano il sistema host.
+- La baseline è il commit indicato all'inizio del documento. Se il codice cambia, registrare il nuovo commit e confrontare le differenze.
+- Nomi di funzioni, variabili e parametri devono essere copiati dal sorgente effettivo, non dedotti dai nomi dei file.
+- Una scansione statica iniziale non equivale a un audit funzionale: occorre seguire chiamate, letture/scritture globali e flussi di errore.
+- Distinguere sempre comportamento osservato, ipotesi, requisito e decisione futura.
+- Non classificare uno script come obsoleto senza averne compreso gli effetti.
+- Non eseguire procedure che modificano il sistema host durante l'audit.
 - Non convertire file di configurazione Bash eseguendoli come codice durante un import.
-- Ogni comportamento rilevante deve ricevere un ID requisito e un criterio di verifica.
-- Ogni elemento non verificabile va marcato BLOCKED o UNVERIFIED, mai PASS.
+- Ogni comportamento rilevante deve avere un ID requisito e un criterio di verifica.
+- Ogni elemento non verificabile deve restare esplicitamente UNVERIFIED o BLOCKED; non deve essere dichiarato PASS.
 
-## Stati
+## 6. Stati di verifica dell'audit
 
-`TODO` → `IN_PROGRESS` → `REVIEW` → `DONE`.
+Gli stati seguenti descrivono l'avanzamento della verifica di un singolo elemento di audit, non lo stato complessivo di un lavoro nel registro WORKS.
 
-Per gli esiti di verifica usare gli stati della [matrice di tracciabilità generale](../architecture/traceability.md).
+`TODO` → `IN_PROGRESS` → `REVIEW` → `DONE`
 
-## Criterio di completamento
+| Stato | Significato |
+|---|---|
+| TODO | Elemento individuato, analisi non iniziata |
+| IN_PROGRESS | Analisi in corso |
+| REVIEW | Analisi completata, in attesa di controllo |
+| DONE | Analisi verificata e accettata |
 
-L'audit è pronto per la progettazione Python quando:
+Per gli esiti di verifica e la tracciabilità dei requisiti usare gli stati definiti nella [matrice generale](../architecture/traceability.md). In particolare, `DONE` indica che la scheda di audit è stata completata e revisionata; non significa che la futura implementazione Python sia stata realizzata o verificata.
+
+Gli stati delle attività WORKS/TRACE sono definiti nel [registro generale](WORKS.md) e non devono essere usati al posto degli stati di verifica.
+
+## 7. Criteri di completamento dell'audit
+
+L'audit è pronto per supportare la progettazione Python quando:
+
 - tutti i file sorgente sono classificati;
 - tutte le funzioni sono inventariate e le chiamate sono mappate;
 - le variabili globali hanno lettori, scrittori e proprietari identificati;
@@ -70,6 +104,14 @@ L'audit è pronto per la progettazione Python quando:
 - comandi esterni, privilegi ed effetti collaterali sono documentati;
 - la sequenza di lifecycle e i percorsi di cleanup sono rappresentati;
 - ogni comportamento obbligatorio ha un requisito e una strategia di test;
-- le aree ancora incerte sono esplicitamente elencate.
+- le aree ancora incerte sono elencate con motivazione e criterio di risoluzione.
 
-Il completamento dell'audit non equivale ancora alla parità Python: quest'ultima sarà dimostrata con test durante la migrazione.
+Il completamento dell'audit non equivale alla parità Python: quest'ultima dovrà essere dimostrata con test durante la migrazione.
+
+## 8. Manutenzione della documentazione
+
+- Ogni nuova area di audit deve essere aggiunta alla tabella di organizzazione e al relativo indice.
+- Ogni nuovo lavoro deve essere registrato in `WORKS.md` e avere una TRACE.
+- Ogni cambio di stato deve comparire sia nel registro sia nella cronologia della TRACE.
+- Le evidenze devono indicare repository, branch e commit a cui si riferiscono.
+- Aggiornare questo README quando cambiano struttura, regole o criteri generali dell'audit.
