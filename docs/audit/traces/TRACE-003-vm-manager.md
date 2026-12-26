@@ -27,15 +27,30 @@ Progettare e realizzare un gestore multi-VM testuale che consenta di individuare
 - Predisporre o creare dischi senza sovrascrivere dati esistenti.
 - Consentire eliminazioni solo dopo verifica dello stato e conferma esplicita, distinguendo configurazione, dischi, firmware e stato TPM.
 
+## Architettura e requisiti progettuali
+
+- Separare inventario/configurazione, lifecycle QEMU, storage e interfaccia utente.
+- Riutilizzare moduli e controlli esistenti, evitando di duplicare la logica di lifecycle.
+- Mantenere `launch.sh` come entry point di avvio compatibile con l'uso attuale.
+- Usare riferimenti espliciti dalla configurazione per associare file e risorse alla VM; non dedurre l'appartenenza dalla sola directory.
+- Validare l'identità dei processi prima di considerarli attivi o inviare segnali.
+- Non cancellare dischi o dati persistenti durante una normale operazione di shutdown/cleanup.
+- Prevedere modalità di sola lettura per inventario e stato.
+- Rendere le operazioni distruttive esplicite, riepilogando i percorsi coinvolti prima della conferma.
+
+## Ordine di realizzazione previsto
+
+1. Completare la diagnosi e la correzione dell'autosize nella VM Ubuntu 26.04 Desktop (TRACE-001).
+2. Progettare e implementare il gestore multi-VM testuale.
+3. Aggiungere test automatici per inventario, stato, validazione configurazioni e protezioni delle operazioni distruttive.
+4. Eseguire prove runtime controllate sulle VM, senza includere l'eliminazione di dati reali nei test automatici.
+
 ## Fuori ambito e vincoli
 
-- Interfaccia grafica: non pianificata.
+- Interfaccia grafica: non pianificata. Un'eventuale GUI richiederà una decisione e una pianificazione separate.
 - Modifiche non necessarie a `launch.sh` per introdurre il menu.
 - Cancellazione automatica di dischi, NVRAM/UEFI o stato TPM.
 - Avvio, arresto o eliminazione di VM reali nei test automatici.
-- Non assumere che tutti i file presenti nelle directory VM appartengano alla stessa macchina.
-- Non inviare segnali a processi senza averne verificato l'identità.
-- Le operazioni distruttive devono mostrare i percorsi coinvolti e richiedere conferma esplicita.
 
 ## Criteri di avvio
 
@@ -63,8 +78,9 @@ Progettare e realizzare un gestore multi-VM testuale che consenta di individuare
 
 | Data/ora UTC | Evento |
 |---|---|
-| 2026-12-26 11:14 | Registrato il lavoro sulla base di [future-implementations.md](../../future-implementations.md). L'attività non risulta avviata. |
+| 2026-12-26 11:14 | Registrato il lavoro sulla base del documento di roadmap preesistente. L'attività non risulta avviata. |
 | 2026-12-26 11:14 | Stato iniziale **Da iniziare**; avvio subordinato alla conclusione di TRACE-001. |
+| 2026-12-26 11:14 | Trasferiti in questa TRACE anche requisiti architetturali, ordine di realizzazione e vincoli della roadmap precedente. Il documento separato è stato rimosso dopo la migrazione dei contenuti; WORKS è ora il registro unico. |
 
 ## Risultato finale
 
@@ -72,6 +88,6 @@ Non concluso.
 
 ## Riferimenti
 
-- [Documento originario delle implementazioni future](../../future-implementations.md)
 - [Registro generale dei lavori](../WORKS.md)
 - [TRACE-001 — Autosize SPICE](TRACE-001-autosize-spice.md)
+- [Standard e organizzazione dell'audit](../README.md)
