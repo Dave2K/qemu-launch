@@ -6,7 +6,7 @@ Questo documento raccoglie le funzionalità pianificate ma non ancora implementa
 
 ### 1. Gestore multi-VM testuale
 
-**Stato:** pianificato; non iniziare finché non è concluso il lavoro prioritario sull'autosize SPICE di Xubuntu.
+**Stato:** pianificato; non iniziare finché non è concluso il lavoro prioritario sull'autosize SPICE della VM Ubuntu 26.04 Desktop.
 
 Realizzare un entry point indipendente da `launch.sh`, indicativamente `vm-manager.sh`, con un'interfaccia a menu testuale (TUI/CLI interattiva).
 
@@ -43,7 +43,7 @@ Non è prevista, al momento, la realizzazione di un gestore grafico. La roadmap 
 
 ## Ordine di lavoro
 
-1. Completare la diagnosi e la correzione dell'autosize nella VM Xubuntu: vedere [AUTOSIZE_TRACKING.md](../AUTOSIZE_TRACKING.md).
+1. Completare la diagnosi e la correzione dell'autosize nella VM Ubuntu 26.04 Desktop: vedere [AUTOSIZE_TRACKING.md](../AUTOSIZE_TRACKING.md).
 2. Progettare e implementare il gestore multi-VM testuale.
 3. Aggiungere test automatici per inventario, stato, validazione configurazioni e protezioni delle operazioni distruttive.
 4. Eseguire prove runtime controllate sulle VM, senza includere l'eliminazione di dati reali nei test automatici.

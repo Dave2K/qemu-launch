@@ -57,25 +57,25 @@ La configurazione è un file Bash `.conf` caricato con `source`: contiene quindi
 assegnazioni e array Bash, non un formato dati isolato. Usare soltanto file di
 configurazione fidati.
 
+- `ubuntu.conf`: Ubuntu 26.04 Desktop, 6 GiB RAM, 4 vCPU, disco qcow2 da 64 GiB,
+  ISO `ubuntu-26.04.1-desktop-amd64.iso`, display SPICE tramite Remote Viewer.
 - `windows.conf`: esempio di configurazione Windows 11.
-- `xubuntu.conf`: esempio Linux/Xubuntu 26.04 con 4 GiB RAM, 4 vCPU, disco VirtIO Block,
-  ISO di installazione, grafica QXL/SPICE e clipboard SPICE.
 
 Le opzioni principali comprendono workspace e percorsi di storage, memoria e topologia
 CPU, binario QEMU, firmware, CPU/macchina, TPM software (`SWTPM_*`), condivisione
 VirtIOFS (`VIRTIOFS_*`) e dispositivi virtuali tramite `VM_DEVICE_REQUESTED`.
 
-Per creare il disco indicato nell'esempio Kubuntu:
+Per predisporre il disco della VM Ubuntu:
 
 ```bash
-mkdir -p "/home/davide/My_Workspace/VirtualMachines/Kubuntu"
+mkdir -p "/home/davide/My_Workspace/VirtualMachines/Ubuntu"
 qemu-img create -f qcow2 \
-  "/home/davide/My_Workspace/VirtualMachines/Kubuntu/kubuntu.qcow2" 60G
+  "/home/davide/My_Workspace/VirtualMachines/Ubuntu/Ubuntu.qcow2" 64G
 ```
 
-I 60G sono la capacità virtuale massima; un'immagine qcow2 cresce man mano che il guest
-scrive dati. Il comando va eseguito una sola volta e non va ripetuto su un disco già
-contenente dati.
+Il comando crea un disco con capacità virtuale massima di 64 GiB; un'immagine qcow2
+cresce man mano che il guest scrive dati. Eseguirlo una sola volta e non ripeterlo su
+un disco già contenente dati.
 
 Per i dettagli sullo storage consultare
 [`docs/drive.md`](docs/drive.md), [`docs/nvme.md`](docs/nvme.md) e
@@ -83,7 +83,8 @@ Per i dettagli sullo storage consultare
 
 ## Grafica SPICE
 
-Il profilo Kubuntu usa `-display spice-app` e QXL. Non serve un'ISO SPICE separata.
+La configurazione Ubuntu usa Remote Viewer collegato al socket SPICE e QXL come
+dispositivo grafico. Non serve un'ISO SPICE separata.
 Su host Ubuntu, i pacchetti per QEMU grafico, moduli SPICE e client GTK sono:
 
 ```bash
@@ -98,7 +99,7 @@ verificarne la disponibilità con:
 qemu-system-x86_64 -display help
 ```
 
-Nel guest Kubuntu, installare/abilitare `spice-vdagent` se non è già presente per
+Nel guest Ubuntu, installare/abilitare `spice-vdagent` se non è già presente per
 clipboard e integrazione desktop:
 
 ```bash
@@ -151,8 +152,7 @@ virtiofsd e i dispositivi passthrough effettivamente utilizzati.
 ## Documentazione
 
 - [Implementazioni future e gestore multi-VM testuale](docs/future-implementations.md)
-- [Tracciamento autosize SPICE / Xubuntu](AUTOSIZE_TRACKING.md)
+- [Tracciamento autosize SPICE / Remote Viewer](AUTOSIZE_TRACKING.md)
 - [Storage QEMU `-drive`](docs/drive.md)
 - [NVMe in QEMU](docs/nvme.md)
 - [Bus e object QEMU](docs/bus_object.md)
-- [Note operative, permessi, cleanup e logging](docs/operations.md)
