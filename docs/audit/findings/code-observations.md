@@ -74,7 +74,7 @@ I chiamanti dei wrapper non sono ancora enumerati. Il contratto dei trap dipende
 
 Le 20 dichiarazioni di `modules/vm_config.sh` sono state trasferite in `functions.csv`. Le relazioni di chiamata interne individuate dalla lettura statica sono riportate; i riferimenti esterni sono limitati ai file controllati (`launch.sh` e `modules/vm_device.sh`).
 
-Input/output, globali, effetti e contratti di errore non sono stati completati e restano `UNVERIFIED`. La catalogazione non esegue né interpreta le configurazioni Bash.
+Aggiornamento: la review semantica successiva ha completato la prima classificazione statica di input/output, chiamate note, mutazioni ed error behavior per queste 20 funzioni; i chiamanti restano parziali e i test del parser non sono stati eseguiti. Vedere OBS-011 e il dettaglio nel modello di configurazione. La catalogazione non esegue né interpreta le configurazioni Bash.
 
 **Azione suggerita:** analizzare puntualmente `modules/vm_device.sh` e poi i builder device, verificando i chiamanti sull'intero branch.
 
