@@ -173,6 +173,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Aggiornata la mappa runtime con gli esiti della scansione caller: quattro getter OS usati da `show_vm_info`, sei predicate host_info senza caller diretto trovato. Registrato OBS-027; nessuna funzione rimossa o modificata. |
 
+| 2026-12-26 (ora UTC non registrata) | Aggiunto DOC-014: l'indice generale sovrastima l'uso effettivo delle opzioni elencate nelle guide QEMU; il confronto statico mostra che alcuni esempi non sono generati dai builder e molti parametri non sono esposti. Nessuna guida legacy modificata. |
+
 ## Risultato finale
 
 `Non concluso`.
