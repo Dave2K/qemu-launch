@@ -92,6 +92,7 @@
 - [x] Completata la prima scansione statica dei moduli logging/error handling e degli script Python di supporto; aggiunti i soli comandi esterni effettivi individuati in `logging.sh`.
 - [x] Scansione statica di tutti i 49 file `.sh`/`.py` tracciati; 406 call site in `external-commands.csv` (copertura nominale, non verifica dinamica).
 - [x] Prima tranche inventario configurazione: 16 campi JSON (`CFG-001`–`CFG-016`) con default, tipi, validazione e consumatori.
+- [x] Seconda tranche inventario configurazione: 33 fallback Bash (`CFG-017`–`CFG-049`), con espressioni, consumatori ed effetti.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.

@@ -142,3 +142,10 @@ I percorsi assoluti presenti nei due file sono specifici dell'ambiente dell'auto
 - `windows.conf`
 - `modules/qemu_arguments.sh`
 - `modules/device/*.sh`
+
+
+## 8. Fallback Bash e limiti dei parametri
+
+`fallback_config.sh` viene caricato dopo il file VM. Le espressioni `${VAR:=default}` completano variabili non impostate o vuote; non costituiscono una validazione del tipo o del dominio. Alcuni valori vengono invece derivati da altri parametri (per esempio `VIRTIOFS_HOST_PATH` da `WORKSPACE_PATH` e `SWTPM_STATE_PATH` da `STORAGE_PATH`). La condizione `LOG_ENABLED=false` forza inoltre alcuni sottosistemi di logging a disabilitarsi.
+
+`VM_NAME_SANITIZED` sostituisce soltanto gli spazi con underscore. Non vengono rimossi slash, `..` o altri caratteri dal nome prima di comporre i path runtime; il valore deve quindi essere trattato come input fidato fino a una validazione dedicata. I parametri stringa QEMU (machine, CPU, SPICE, graphics, extra args e device options) non vengono validati contro una versione QEMU nel fallback.

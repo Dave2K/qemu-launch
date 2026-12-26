@@ -266,3 +266,12 @@ Il controllo `data.get("config_version") != 1` non verifica il tipo del valore. 
 Il loader non verifica esistenza/writability dei percorsi né esistenza del binario QEMU; il binario viene controllato più avanti da `verify_dependencies()`. I valori stringa sono quotati con `shlex.quote` prima di essere applicati dal launcher tramite `eval`.
 
 **Azione suggerita:** validare `config_version` con `type(value) is int` e testare versioni, tipi, chiavi sconosciute/omesse, stringhe vuote e timeout non positivi. Nessuna modifica applicativa applicata.
+
+
+## OBS-023 — Sanitizzazione incompleta del nome VM nei path runtime
+
+`modules/fallback_config.sh` deriva `VM_NAME_SANITIZED` sostituendo soltanto gli spazi con underscore. Il valore viene poi incorporato nei path di PID file, socket e log. Non risultano rimossi slash, segmenti `..` o altri caratteri di separazione.
+
+**Valutazione:** il file VM è codice Bash fidato, ma se `VM_NAME` proviene da input non fidato o viene riutilizzato da un front-end, il nome può alterare i path runtime attesi. Non è stato dimostrato un exploit e non sono stati creati file.
+
+**Azione suggerita:** definire e testare un alfabeto ammesso per VM_NAME oppure derivare i path da un identificatore sicuro indipendente dal nome visualizzato. Nessuna modifica applicativa applicata.
