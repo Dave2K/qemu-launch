@@ -156,3 +156,4 @@ virtiofsd e i dispositivi passthrough effettivamente utilizzati.
 - [Storage QEMU `-drive`](docs/drive.md)
 - [NVMe in QEMU](docs/nvme.md)
 - [Bus e object QEMU](docs/bus_object.md)
+- [Note operative, permessi, cleanup e logging](docs/operations.md)
