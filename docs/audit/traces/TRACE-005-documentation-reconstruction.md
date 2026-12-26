@@ -135,6 +135,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 142 a 176 invocazioni statiche con 34 righe per `launch.sh`: inclusi loader Python, gestione PID file, directory/socket, timer e polling, log, Remote Viewer e invocazione dinamica del binario QEMU. L'avvio QEMU è marcato come effetto runtime primario; i comandi builtin Bash non sono censiti come eseguibili esterni. Nessun processo QEMU o client SPICE è stato avviato. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 176 a 230 invocazioni statiche con 54 righe per HugePages, VirtioFS, swtpm, CPU pinning e caricamento moduli device. Censiti lock `flock`, scritture `tee` sul contatore HugePages, startup/cleanup dei daemon, socket/PID file, permessi host, rilevamento CPU e `basename`. Distinti i binari daemon dai comandi ausiliari; nessun servizio o parametro kernel è stato modificato. |
+
 ## Risultato finale
 
 `Non concluso`.
