@@ -5,10 +5,12 @@ stabilizzazione del launcher e le impostazioni d'esempio per guest Linux.
 
 ## Profilo Kubuntu e SPICE
 
-Il file `kubuntu.conf` è un esempio per Kubuntu 26.04: assegna 8 GiB di RAM e 8 vCPU,
-usa un disco VirtIO Block qcow2 e collega l'ISO di installazione come CD-ROM IDE.
-Il profilo imposta `VM_OS_TYPE=LINUX`; il builder grafico del launcher seleziona
-QXL quando `DISPLAY_SPICEAPP=true`.
+Questa sezione descrive il profilo Kubuntu 26.04 citato nelle note operative: 8 GiB di RAM,
+8 vCPU, disco VirtIO Block qcow2 e ISO di installazione come CD-ROM IDE. Il profilo
+imposta `VM_OS_TYPE=LINUX`; il builder grafico del launcher seleziona QXL quando
+`DISPLAY_SPICEAPP=true`. Il file `kubuntu.conf` non risulta presente nella repository
+di questa revisione: non considerare il profilo un file di configurazione disponibile
+senza prima verificarne la presenza nell'ambiente locale.
 
 SPICE non richiede un'ISO da montare nel guest. Occorre distinguere:
 
