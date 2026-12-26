@@ -95,6 +95,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Estesa la review statica a `modules/logging.sh` e `modules/error_handling.sh`: aggiunte 13 funzioni a `functions.csv`, con intervalli, ruolo, relazioni dirette note, globali e side effect. I chiamanti dei wrapper di logging e i contratti completi di errore restano da verificare nei call site; non sono stati attribuiti esiti dinamici. Nessuna modifica applicativa e nessuna esecuzione dei test. |
 
+| 2026-12-26 (ora UTC non registrata) | Censite le 20 funzioni di `modules/vm_config.sh` in `functions.csv`, con intervalli di riga, riferimenti esterni rilevati e chiamate interne staticamente individuate. Non sono stati inferiti input/output, globali, side effect o contratti di errore non ancora analizzati: tali campi restano `UNVERIFIED`. Il parsing della configurazione non è stato eseguito e nessun file `.conf` è stato caricato come codice durante l'audit. |
+
 ## Risultato finale
 
 `Non concluso`.

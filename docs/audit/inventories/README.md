@@ -5,7 +5,7 @@ I CSV sono registri distinti per livello di analisi. `function-declarations-curr
 | File | Scopo |
 |---|---|
 | [function-declarations-current.csv](function-declarations-current.csv) | Dichiarazioni di funzioni Bash rilevate alla baseline corrente; non è un call graph. |
-| [functions.csv](functions.csv) | Prime tranche di funzioni del process manager, logging ed error handling; chiamanti parziali, dipendenze, input/output e side effect statici |
+| [functions.csv](functions.csv) | Tranche iniziali di funzioni del process manager, logging, error handling e configurazione VM; chiamanti parziali, dipendenze, input/output e side effect statici |
 | [globals.csv](globals.csv) | Dichiarazioni top-level di `fallback_config.sh` e globali espliciti in alcuni moduli; lettori/scrittori da verificare |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
 | [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |
