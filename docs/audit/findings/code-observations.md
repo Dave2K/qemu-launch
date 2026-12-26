@@ -300,3 +300,10 @@ Il loader non verifica esistenza/writability dei percorsi né esistenza del bina
 Quando `QEMU_LOG_ENABLED` non è `true`, `prepare_qemu_arguments()` non aggiunge `-D` e `-d`. Tuttavia `launch.sh` crea comunque un file temporaneo con `mktemp` e redirige stdout/stderr di QEMU su quel file per poter mostrare gli errori. Nei percorsi di successo il file viene rimosso; in caso di errore viene mostrato e poi rimosso nei rami gestiti.
 
 **Implicazione documentale:** distinguere il log QEMU persistente dalla cattura temporanea dell'output. La frase in `docs/operations.md` che parla di redirezione disabilitata è troppo ampia. Nessun QEMU è stato avviato.
+
+
+## OBS-027 — Predicate host_info senza caller diretto rilevato
+
+La ricerca dei riferimenti nei 49 file `.sh`/`.py` tracciati non ha trovato call site diretti per `is_cpu_virtualization_supported`, `is_iommu_enabled`, `is_iommu_groups_present`, `is_kvm_loaded`, `is_vfio_loaded` e `is_os_supported`. I getter `get_os_name`, `get_os_version`, `get_os_family` e `get_os_codename` sono invece chiamati da `show_vm_info()` in `modules/misc.sh`.
+
+**Valutazione:** le sei predicate risultano dichiarate ma non direttamente utilizzate dal codice tracciato; non si esclude uso dinamico, esterno o futuro. Non rimuovere né modificare funzioni durante l'audit.

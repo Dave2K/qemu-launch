@@ -171,6 +171,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la ricerca dei chiamanti per le 12 funzioni marcate `CALLERS_UNVERIFIED`, con scansione dei 49 file `.sh`/`.py`: risolti i caller di `process_manager_read_cmdline`, `_log` e dei quattro getter OS; sei predicate `host_info` non hanno caller diretto nel codice tracciato e restano parziali per possibili usi dinamici/esterni. Aggiornati `functions.csv` e la distribuzione degli stati. |
 
+| 2026-12-26 (ora UTC non registrata) | Aggiornata la mappa runtime con gli esiti della scansione caller: quattro getter OS usati da `show_vm_info`, sei predicate host_info senza caller diretto trovato. Registrato OBS-027; nessuna funzione rimossa o modificata. |
+
 ## Risultato finale
 
 `Non concluso`.

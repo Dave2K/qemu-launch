@@ -46,6 +46,7 @@
 - [ ] Completare chiamanti e chiamate effettuate per le 150 funzioni ancora `CALLERS_PARTIAL`; mantenere i 6 predicate host_info come parziali senza caller diretto.
 - [x] Inventariate 196 righe globals: 141 `DECLARED_ONLY`, 42 scritture statiche rilevate, 12 riferimenti e 1 caso context-dependent; lettori/lifetime non completi.
 - [ ] Completare lettori/scrittori per tutte le 196 voci e verificare scope/lifetime.
+- [x] Prima classificazione di sei predicate `host_info` senza caller diretto rilevato (OBS-027); non equivalgono a codice certamente morto.
 - [ ] Identificare funzioni duplicate o sovrapposte.
 - [ ] Separare funzioni pure da funzioni con side effect.
 - [x] Prima mappa delle dipendenze esplicite di caricamento `source`/esecuzione da `launch.sh` e `tools.sh`.

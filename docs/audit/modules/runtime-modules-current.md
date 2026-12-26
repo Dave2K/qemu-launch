@@ -26,11 +26,11 @@
 |---|---|---|
 | `logging.sh` | Logger su console/file, livelli e ripristino dei file descriptor. | Da verificare gestione errori I/O e semantica dei livelli. |
 | `error_handling.sh` | Trap EXIT/ERR/INT/TERM/USR1, cleanup una sola volta e propagazione errori dalle subshell. | Prima lettura completata; restano test fault-injection. |
-| `fallback_config.sh` | Default, normalizzazione OS, costanti, profili, parametri e mappa dei default device. | Prima lettura completata; catalogo configurazione da estrarre. |
+| `fallback_config.sh` | Default, normalizzazione OS, costanti, profili, parametri e mappa dei default device. | Prima lettura completata; `configuration.csv` contiene 59 record parziali, catalogo ancora da completare. |
 | `process_manager.sh` | Identità QEMU, PID file, ricerca processi e client QMP. | Prima lettura completata; test mock presenti ma non eseguiti. |
 | `hugepages.sh` | Prenotazione e rilascio HugePages con lock globale; builder memory backend. | Side effect host identificati; verifica dinamica bloccata a host controllato. |
 | `misc.sh` | Verifiche ambiente/permessi, cleanup generale, conversioni memoria e riepiloghi. | Prima lettura parziale; inventario funzioni ancora da fare. |
-| `host_info.sh` | Rilevamento CPU virtualization, cmdline kernel, IOMMU, moduli KVM/VFIO e OS. | Prima lettura completata; validità dei criteri IOMMU da verificare. |
+| `host_info.sh` | Rilevamento CPU virtualization, cmdline kernel, IOMMU, moduli KVM/VFIO e OS. | I getter OS sono usati da `show_vm_info()`; sei predicate non hanno caller diretto trovato nei 49 file `.sh`/`.py` tracciati (OBS-027). |
 | `sw_support.sh` | Controllo binari/pacchetti, sudo, caricamento moduli kernel e verifica client SPICE. | Side effect modprobe/sudo identificati. |
 | `utils.sh` | Riparazione permessi KVM/workspace e conversioni/utility. | Da verificare chiamanti e uso effettivo. |
 | `virtiofs.sh` | Cleanup/avvio virtiofsd, directory condivisa e builder QEMU. | Side effect e processo identificati; verifica runtime non eseguita. |
