@@ -43,6 +43,9 @@ La sezione [audit/](audit/README.md) raccoglie l'analisi verificabile dell'imple
 Documenti principali:
 
 - [Standard, scopo e organizzazione dell'audit](audit/README.md)
+- [Registro generale dei lavori](audit/WORKS.md)
+- [Tracce delle attività](audit/traces/README.md)
+- [Archivio delle tracce concluse o abbandonate](audit/archive/README.md)
 - [Piano operativo](audit/plan.md)
 - [Mappa dei sorgenti](audit/source-map.md)
 - [Inventari e relativi modelli](audit/inventories/README.md)
@@ -54,7 +57,7 @@ Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio T
 ## Guide operative
 
 - [Operazioni](operations.md): procedure e indicazioni operative.
-- [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): stato e verifiche del lavoro sull'autosize.
+- [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): dettagli diagnostici e storico preesistente del problema; il relativo stato del lavoro è riportato in [TRACE-001](audit/traces/TRACE-001-autosize-spice.md).
 
 ## Convenzioni di organizzazione
 
