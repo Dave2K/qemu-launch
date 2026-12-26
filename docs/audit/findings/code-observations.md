@@ -80,7 +80,7 @@ Aggiornamento: la review semantica successiva ha completato la prima classificaz
 
 ## OBS-009 — Gestione dispositivi e costruzione argomenti QEMU
 
-Sono state catalogate 53 dichiarazioni: 28 funzioni in `modules/vm_device.sh`, 23 funzioni nei sette moduli `modules/device/*.sh` e 3 funzioni in `modules/qemu_arguments.sh`. Il catalogo riporta gli intervalli di riga e le chiamate dirette rilevate nel sottoinsieme analizzato.
+Sono state catalogate 53 dichiarazioni: 28 funzioni in `modules/vm_device.sh`, 22 funzioni nei sette moduli `modules/device/*.sh` e 3 funzioni in `modules/qemu_arguments.sh`. Il catalogo riporta gli intervalli di riga e le chiamate dirette rilevate nel sottoinsieme analizzato.
 
 La review statica di `build_qemu_device_args` mostra un dispatch per tipo di dispositivo verso builder specifici; `prepare_qemu_arguments` invoca una sequenza di builder e compone l'array degli argomenti. Questa osservazione descrive il flusso nel codice, non dimostra che QEMU accetti gli argomenti risultanti.
 
