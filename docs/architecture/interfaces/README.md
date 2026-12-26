@@ -1,6 +1,6 @@
 # Interfacce utente
 
-> Stato: direzione approvata a livello di progetto: CLI/TUI prima della GUI.
+> Direzione: ACCEPTED (ADR-005), CLI/TUI prima della GUI.\n> Stato della specifica di dettaglio: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.
 
 ## Principio
 
