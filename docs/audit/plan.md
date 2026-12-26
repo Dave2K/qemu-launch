@@ -68,7 +68,8 @@
 - [x] Prima ricognizione statica di swtpm, virtiofsd e HugePages.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
-- [ ] Documentare file, socket, mount e risorse create.
+- [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.
+- [ ] Completare inventario di tutti gli effetti e verificare ownership/rollback.
 - [ ] Documentare cleanup normale, errore parziale e crash.
 - [ ] Analizzare VFIO/IOMMU solo in modalità read-only.
 
