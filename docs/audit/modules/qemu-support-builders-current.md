@@ -89,6 +89,18 @@ Il modulo contiene cinque funzioni:
 
 **Osservazioni:** la funzione interna `check_tpm_deps` viene definita durante l'esecuzione di `setup_swtpm` e quindi resta una definizione nella shell corrente. La gestione di stato, socket e PID ha effetti filesystem/processo; nessun servizio è stato avviato durante l'audit.
 
+
+## Integrazione nel lifecycle del launcher
+
+La review dei call site in `launch.sh` e `modules/misc.sh` ha verificato staticamente questo ordine di setup:
+
+1. `setup_hugepages` (prima di virtiofsd, come richiesto anche dal commento nel launcher);
+2. `setup_virtiofsd`;
+3. `setup_swtpm`;
+4. successivamente `prepare_qemu_arguments`, che include i rispettivi builder di argomenti.
+
+Nel cleanup centralizzato di `modules/misc.sh:cleanup_all` sono invocati `cleanup_hugepages`, `cleanup_virtiofsd` e `cleanup_swtpm`. I record FUN-095–FUN-110 riportano i chiamanti e le chiamate dirette rilevati. La ricerca è limitata ai call site controllati: non equivale ancora a un call graph completo dell'intero repository.
+
 ## Questioni aperte
 
 1. Identificare release/versione QEMU e versioni virtiofsd/swtpm effettivamente supportate.
