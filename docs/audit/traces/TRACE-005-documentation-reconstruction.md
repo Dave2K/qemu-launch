@@ -161,6 +161,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Aggiornati i documenti correnti host/lifecycle dopo la scansione: i 406 call site sono ora indicati come inventario statico da sottoporre a review semantica; classificati gli script diagnostici residui; esplicitata la differenza tra log QEMU persistente e cattura temporanea stdout/stderr in entrambe le modalità foreground/daemon. |
 
+| 2026-12-26 (ora UTC non registrata) | Confrontate staticamente le quattro guide QEMU legacy con i builder correnti. Creato `qemu-guides-review.md`; aggiunti DOC-010–DOC-012 per differenze NVMe, esempio `-object`/qcow2 e opzioni `-drive` non esposte. Nessuna versione QEMU target è dichiarata; sintassi/default restano UNVERIFIED e nessun comando QEMU è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
