@@ -31,7 +31,8 @@
 - [x] Trasferire una prima tranche di otto funzioni di `modules/process_manager.sh` in `functions.csv`, con intervalli, tipo, input/output e side effect statici.
 - [x] Estendere la review statica a `modules/logging.sh` e `modules/error_handling.sh` (13 funzioni).
 - [x] Censire le 20 funzioni dichiarate in `modules/vm_config.sh`, registrando intervalli, riferimenti esterni e chiamate interne staticamente rilevate.
-- [ ] Verificare input/output, globali, side effect e chiamanti delle funzioni di configurazione; i campi non analizzati restano UNVERIFIED.
+- [x] Prima review semantica delle 20 funzioni `vm_config.sh`; registrati input/output, chiamate note, variabili globali implicite e limiti statici.
+- [ ] Verificare con test i casi limite del parser e completare i chiamanti sull'intero repository.
 - [x] Censire le 28 funzioni di `modules/vm_device.sh`, le 23 funzioni dei sette builder device e le 3 funzioni di `modules/qemu_arguments.sh`, con intervalli e chiamate dirette rilevate staticamente.
 - [ ] Verificare input/output, globali, side effect e contratti di errore per queste funzioni; i campi non analizzati restano UNVERIFIED.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
