@@ -5,7 +5,7 @@
 | Requisito | Sorgente Bash da ispezionare | Elemento preciso da estrarre | Destinazione Python | Verifica richiesta | Stato |
 |---|---|---|---|---|---|
 | CFG-001 | `windows.conf`, `modules/fallback_config.sh`, `modules/vm_config.sh` | tutte le chiavi, default, tipi e validazioni | `config/schema.py`, `config/loader.py` | fixture completa per ogni chiave | UNVERIFIED |
-| CFG-002 | `launch.sh` e parser/config helper | selezione file e priorità config | `config/loader.py` | precedenza e file mancante | UNVERIFIED |
+| CFG-002 | `launch.sh` e parser/config helper | risoluzione del file, precedenza tra fonti e percorsi relativi/assoluti | `config/loader.py` | precedenza, percorso relativo/assoluto e file mancante | UNVERIFIED |
 | CFG-003 | `modules/vm_config.sh`, `modules/vm_device.sh` | accessori config e struttura device | `config/models.py` | tipi, ID, valori limite | UNVERIFIED |
 | CFG-004 | `windows.conf` | espansioni Bash e valori dinamici | `config/legacy_import.py` | import senza esecuzione del file | UNVERIFIED |
 
