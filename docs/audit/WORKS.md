@@ -90,4 +90,4 @@ Per il modello operativo e le regole di archiviazione vedere [README delle tracc
 
 - TRACE-001 deriva dal tracciamento esistente [AUTOSIZE_TRACKING.md](../../AUTOSIZE_TRACKING.md). Il documento originale viene mantenuto come riferimento fino a una migrazione esplicita e verificata dei suoi contenuti.
 - TRACE-002 rappresenta il lavoro di audit già avviato e documentato in questa directory.
-- TRACE-003 raccoglie la roadmap del precedente [documento Implementazioni future](../future-implementations.md). Il documento originale resta conservato durante la transizione; questo registro è la vista unificata delle attività.
+- TRACE-003 raccoglie la roadmap del precedente documento Implementazioni future. Dopo il trasferimento dei contenuti nella TRACE e in questo registro, il documento separato è stato rimosso per mantenere una sola fonte ufficiale.
