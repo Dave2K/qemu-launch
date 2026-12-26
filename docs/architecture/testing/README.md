@@ -1,6 +1,6 @@
 # Strategia di test
 
-> Stato: criteri proposti per la migrazione.
+> Stato della strategia: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.
 
 ## Obiettivo
 
