@@ -73,7 +73,7 @@
 ## Fase 6 — Interfacce e strumenti
 
 - [ ] Separare menu, logica di dominio e comandi monitor.
-- [ ] Mappare flussi USB, shutdown, terminate e informazioni VM.
+- [x] Prima ricostruzione statica dei flussi USB, shutdown, terminate e informazioni VM.
 - [ ] Classificare script di `script-test/`.
 - [ ] Classificare procedure di `script_passtrough/`.
 - [ ] Analizzare workspace e task editor presenti.
