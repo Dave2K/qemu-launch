@@ -61,6 +61,7 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Mappa iniziale dei sorgenti](source-map.md)
 - [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
 - [Scheda iniziale di launch.sh](entrypoint/launch.sh.md)
+- [Prima ricostruzione del lifecycle runtime](entrypoint/runtime-lifecycle.md): baseline specifica distinta da quella generale; riferimento storico non ancora riallineato.
 - [Inventari CSV](inventories/README.md)
 - [Modelli delle schede](templates/README.md)
 
