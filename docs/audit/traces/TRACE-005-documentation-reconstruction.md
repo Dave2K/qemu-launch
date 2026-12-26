@@ -115,6 +115,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Avviato l'inventario dei comandi esterni con la prima tranche di cinque invocazioni in `modules/device/nvme.sh` (`date`, `cut`, due `head`, `tr`) usate per generare il seriale NVMe. Registrati contesto, stdin/stdout, privilegi, exit handling ed effetti. Il registro è ancora parziale e non rappresenta il censimento di tutti i comandi della repository. |
 
+| 2026-12-26 (ora UTC non registrata) | Verifica strutturale dopo gli aggiornamenti: `functions.csv` 110 record/18 colonne, `globals.csv` 164 record/14 colonne, `external-commands.csv` 5 record/18 colonne; nessuna riga con numero colonne errato. Verificata anche l'assenza di sequenze letterali `\n` residue in piano e TRACE. HEAD al controllo: `5173f574a1127ae5cd989ba1fae4c7b00688e2b2`. I test applicativi restano NOT_RUN; nessuna modifica al codice applicativo. |
+
 ## Risultato finale
 
 `Non concluso`.
