@@ -55,13 +55,14 @@ Una riga può diventare PASS soltanto quando:
 | HOST-002 | Dependencies | Binari, pacchetti e moduli kernel richiesti | Binari presenti/assenti | NOT AUDITED |
 | HOST-003 | Privileges | Verifica sudo e privilegi minimi | Utente non privilegiato | NOT AUDITED |
 | HOST-004 | Permissions | KVM, USB e file device | Test permessi controllato | NOT AUDITED |
-| HOST-005 | VFIO/IOMMU | Rilevamento e procedure passthrough | Audit + host dedicato | NOT AUDITED |
+| HOST-005 | VFIO/IOMMU | Rilevamento IOMMU, gruppi e stato VFIO | Fixture + host dedicato | NOT AUDITED |
+| HOST-006 | Passthrough scripts | Backup, modifica host e rollback | Revisione sicurezza + test isolato | NOT AUDITED |
 | IF-001 | Menu | Menu principale e navigazione | Test interfaccia/CLI | NOT AUDITED |
 | IF-002 | USB menu | Selezione e gestione USB da menu | Test manuale e QMP | NOT AUDITED |
 | IF-003 | VM info | Riepilogo e diagnostica VM | Output di riferimento | NOT AUDITED |
 | IF-004 | Message modes | Essenziale e verboso, senza pause bloccanti non richieste | Test terminale interattivo/non interattivo | NOT AUDITED |
 | TEST-007 | Utility scripts | Classificazione e destinazione degli script di test | Inventario con owner e decisione | NOT AUDITED |
-| HOST-005 | Passthrough scripts | Backup, modifica host e rollback | Revisione sicurezza + test isolato | NOT AUDITED |
+
 
 ## Colonne da aggiungere durante l'esecuzione
 
