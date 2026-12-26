@@ -60,9 +60,9 @@
 
 ## Fase 5 — Servizi e host
 
-- [ ] Tracciare swtpm, virtiofsd e HugePages.
+- [x] Prima ricognizione statica di swtpm, virtiofsd e HugePages.
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
-- [ ] Registrare privilegi e comandi sudo.
+- [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [ ] Documentare file, socket, mount e risorse create.
 - [ ] Documentare cleanup normale, errore parziale e crash.
 - [ ] Analizzare VFIO/IOMMU solo in modalità read-only.
