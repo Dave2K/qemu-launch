@@ -1,6 +1,6 @@
 # Configurazione e profili VM
 
-> Stato: proposta. Il formato TOML è candidato, non ancora congelato.
+> Stato della specifica: PROPOSED.\n> Stato implementazione Python: NOT_IMPLEMENTED.\n> Nota: TOML è un formato candidato, non ancora congelato.
 
 ## Obiettivi
 
