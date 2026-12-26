@@ -6,6 +6,11 @@ Sorgente primario: `launch.sh`.
 
 Ricostruire in modo preciso il comportamento dell'applicazione dal processo iniziale fino all'avvio o alla terminazione di QEMU.
 
+## Documenti
+
+- [Scheda audit di launch.sh](launch.sh.md): ricognizione riferita alla baseline generale dell'audit.
+- [Prima ricostruzione del lifecycle runtime](runtime-lifecycle.md): analisi riferita a una baseline distinta (`9d5945a7e03b43dd9c862ec0ff6e8076b280722e`); conservarla come riferimento storico finché non viene riallineata alla baseline generale.
+
 ## Attività
 
 - [ ] Identificare tutte le opzioni CLI, i default e gli errori d'uso.
@@ -23,7 +28,7 @@ Ricostruire in modo preciso il comportamento dell'applicazione dal processo iniz
 
 ## Output
 
-- `launch.sh.md`: scheda del comportamento.
+- Scheda di `launch.sh` e ricostruzione del lifecycle.
 - `../inventories/functions.csv`: funzioni e chiamanti.
 - `../inventories/globals.csv`: stato globale.
 - `../inventories/side-effects.csv`: risorse e cleanup.
