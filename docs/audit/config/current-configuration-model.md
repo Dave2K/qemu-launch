@@ -70,6 +70,17 @@ Il file VM definisce `VM_DEVICE_REQUESTED` come array di stringhe, ad esempio `t
 
 `vm_device.sh` trasforma successivamente `VM_CONFIG` in `VM_DEVICES`, allocando ID, controller, namespace e IOThread quando necessari. I builder device producono poi gli argomenti QEMU.
 
+
+### Dettagli semantici del parser e punti aperti
+
+- Per ogni device il parser applica prima i parametri del profilo `default`, poi quelli del profilo selezionato (se diverso da `default`), infine gli override espliciti. In caso di chiave ripetuta, la scrittura successiva sovrascrive quella precedente in `VM_CONFIG`.
+- Il campo `id` non è obbligatorio nel parser: `has_id` viene impostato ma non viene letto. Se l'ID non è presente o è vuoto, `build_vmdevices()` passa un valore vuoto ad `add_device()`, che genera un ID. Un `id` esplicito viene invece trasferito come parametro.
+- `get_config_count()` conta gli indici distinti presenti; `add_config()` assegna `count + 1`. Il codice presuppone quindi indici contigui, condizione vera nel normale inserimento sequenziale ma non garantita da una mappa prepopolata con buchi.
+- Alcuni cicli non dichiarano `local` per la variabile iteratore. In Bash queste assegnazioni restano nella shell globale: `item` (`array_contains`), `key` (`get_config_count` e `register_params_from_profile`), `param` (`parse_and_register_config`) e `index_requested` (`build_vmconfig`). Sono registrate come scritture implicite in `inventories/globals.csv` (VAR-142–VAR-145).
+- `tests/test_defaults.sh` verifica il loader JSON, non il parsing di `VM_DEVICE_REQUESTED`; al momento non è stato associato un test diretto del parser in `tests/`.
+
+Questi rilievi sono statici. Le condizioni limite (chiavi duplicate, indici non contigui, variabili globali preesistenti) non sono state eseguite come test.
+
 ### Conseguenza del parser attuale
 
 Poiché ogni stringa device è divisa sugli spazi senza un parser di quoting, un valore contenente spazi non è preservato come singolo parametro. La documentazione delle configurazioni deve dichiarare questa limitazione finché il parser non cambia. Non inferire che tutte le sintassi shell siano supportate solo perché il file di configurazione è Bash.
