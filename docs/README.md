@@ -28,7 +28,7 @@ La sezione [architecture/](architecture/README.md) descrive l'architettura targe
 Documenti principali:
 
 - [Architettura target](architecture/README.md)
-- [Inventario della repository corrente](architecture/migration/current-inventory.md)
+- [Inventario della repository alla baseline](architecture/migration/current-inventory.md)
 - [Matrice di parità funzionale](architecture/migration/functional-parity.md)
 - [Piano di migrazione](architecture/migration/README.md)
 - [Registro delle decisioni](architecture/migration/decisions.md)
