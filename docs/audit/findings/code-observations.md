@@ -113,11 +113,11 @@ La review semantica di `modules/vm_config.sh` ha rilevato variabili di iterazion
 | Variabile | Funzioni | Evidenza | Effetto |
 |---|---|---|---|
 | `item` | `array_contains` | `for item in ...` | scrittura nello scope globale della shell |
-| `key` | `get_config_count`, `register_params_from_profile` | `for key in ...` | scrittura nello scope globale della shell |
+| `key` | `get_config_count`, `register_params_from_profile` | `for key in ...` | scrittura nello scope dinamico del chiamante; globale se non esiste un `key` locale visibile |
 | `param` | `parse_and_register_config` | `for param in ...` | scrittura nello scope globale della shell |
 | `index_requested` | `build_vmconfig` | variabile del ciclo aritmetico | scrittura nello scope globale della shell |
 
-Le scritture sono state aggiunte a `globals.csv` come VAR-142–VAR-145 e ai campi `globals_written` delle funzioni interessate. Questo è un effetto collaterale statico; non è stato dimostrato un conflitto concreto con altri call site. Le variabili possono essere sovrascritte da invocazioni successive o interferire con altri moduli che riutilizzino gli stessi nomi.
+Le scritture sono state aggiunte a `globals.csv` come VAR-142–VAR-145 e ai campi `globals_written` delle funzioni interessate. Precisazione: `key` è context-dependent per lo scope dinamico Bash; nel normale percorso parser → add_config/get_config_count e parser → register_params_from_profile può essere associata al `key` locale di `parse_and_register_config`, mentre una chiamata senza tale variabile può creare/aggiornare il globale. Questo è un effetto collaterale statico; non è stato dimostrato un conflitto concreto con altri call site. Le variabili possono essere sovrascritte da invocazioni successive o interferire con altri moduli che riutilizzino gli stessi nomi.
 
 La stessa review ha rilevato che `has_id` viene assegnata ma mai letta, che l'ID device è quindi facoltativo nel parser e che `get_config_count() + 1` presuppone indici contigui. Il profilo `default` viene applicato prima del profilo specifico e degli override espliciti; le scritture successive prevalgono.
 
