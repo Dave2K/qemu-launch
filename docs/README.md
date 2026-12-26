@@ -14,7 +14,7 @@ Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organiz
 
 ## Guide tecniche
 
-Documenti di riferimento su QEMU e sulle funzionalità già presenti:
+Documenti di riferimento su QEMU e sulle funzionalità già presenti. Le opzioni e i valori predefiniti possono variare tra versioni QEMU: verificare la compatibilità con la versione installata prima di usare un esempio come configurazione operativa.
 
 - [Bus e object QEMU](bus_object.md)
 - [Comandi vari](comandi_vari.md)
