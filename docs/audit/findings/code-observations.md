@@ -145,7 +145,7 @@ Altri comportamenti statici rilevanti:
 - `find_devices_by_params` e `get_qemu_params` iterano array associativi: l'ordine degli indici/parametri emessi non è garantito;
 - `transfer_params_from_config_to_device` copia solo valori non vuoti.
 
-Non sono stati identificati test diretti del parser/build pipeline device nella suite `tests/`; i test esistenti non provano la correttezza degli array QEMU generati.
+La ricerca nei sette file `modules/device/*.sh` non ha trovato call site eseguibili per `find_devices_by_params`, `generate_iothread_id` e `generate_usb_id`; per `find_devices_by_params` compare soltanto un esempio commentato. I chiamanti in altri file non sono ancora esclusi da una ricerca repository-wide. Non sono stati identificati test diretti del parser/build pipeline device nella suite `tests/`; i test esistenti non provano la correttezza degli array QEMU generati.
 
 **Azione suggerita:** valutare la localizzazione esplicita degli iteratori, aggiungere test unitari per ID e indici non contigui e definire se l'ordine dei parametri deve essere deterministico. Nessuna modifica applicativa è stata effettuata.
 
