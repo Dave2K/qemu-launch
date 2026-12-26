@@ -14,7 +14,7 @@
 
 - [x] Prima lettura di `launch.sh`.
 - [x] Rilevare le funzioni dichiarate e i moduli caricati.
-- [ ] Ricostruire parsing CLI e risoluzione dei percorsi.
+- [x] Prima ricostruzione statica del parsing CLI e della risoluzione dei percorsi.\n- [ ] Verificare tutti i casi limite e i percorsi relativi.
 - [ ] Ricostruire tutte le fasi in ordine, con prerequisiti e output.
 - [ ] Tracciare segnali, trap, exit code e command substitution.
 - [ ] Documentare avvio foreground/daemon e watcher.
@@ -80,7 +80,7 @@
 
 ## Fase 7 — Baseline dei test
 
-- [ ] Cercare test automatici, manuali e script diagnostici.
+- [x] Individuare la suite automatizzata `tests/` e gli script diagnostici/prototipi.\n- [ ] Eseguire la suite in ambiente Linux controllato e classificare ogni script manuale.
 - [ ] Associare ogni test ai requisiti verificati.
 - [ ] Registrare prerequisiti, privilegi, hardware e side effect.
 - [ ] Definire test unitari senza QEMU reale.
