@@ -4,10 +4,10 @@
 
 | Requisito | Sorgente Bash da ispezionare | Elemento preciso da estrarre | Destinazione Python | Verifica richiesta | Stato |
 |---|---|---|---|---|---|
-| QEMU-01 | `modules/qemu_arguments.sh` e builder device | tutte le opzioni, ordine, ripetizioni e quoting | `qemu/arguments/` | snapshot command line | UNVERIFIED |
-| QEMU-02 | `launch.sh` | invocazione, foreground/daemon, PID, stdout/stderr | `qemu/process.py` | process fake + QEMU reale | UNVERIFIED |
-| QEMU-03 | `tools_utils.sh` | socket monitor, HMP/QMP, query e comandi | `qemu/qmp.py`, `qemu/hmp.py` | server fake + QEMU reale | UNVERIFIED |
-| QEMU-04 | `tools_utils.sh`, `tools.sh` | statistiche, info e parsing output | `qemu/monitoring.py` | fixture e query runtime | UNVERIFIED |
+| QEMU-001 | `modules/qemu_arguments.sh` e builder device | tutte le opzioni, ordine, ripetizioni e quoting | `qemu/arguments/` | snapshot command line | UNVERIFIED |
+| QEMU-002 | `launch.sh` | invocazione, foreground/daemon, PID, stdout/stderr | `qemu/process.py` | process fake + QEMU reale | UNVERIFIED |
+| QEMU-003 | `tools_utils.sh` | socket monitor, HMP/QMP, query e comandi | `qemu/qmp.py`, `qemu/hmp.py` | server fake + QEMU reale | UNVERIFIED |
+| QEMU-004 | `tools_utils.sh`, `tools.sh` | statistiche, info e parsing output | `qemu/monitoring.py` | fixture e query runtime | UNVERIFIED |
 
 ## Da tracciare
 
