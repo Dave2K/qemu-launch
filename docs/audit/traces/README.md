@@ -19,3 +19,4 @@ Questa directory contiene una TRACE per ogni lavoro non ancora concluso o abband
 - [TRACE-001 — Autosize SPICE / Remote Viewer](TRACE-001-autosize-spice.md)
 - [TRACE-002 — Audit tecnico della repository Bash](TRACE-002-audit-bash.md)
 - [TRACE-003 — Gestore multi-VM testuale](TRACE-003-vm-manager.md)
+- [TRACE-004 — Standardizzazione della documentazione](TRACE-004-documentation-standards.md)
