@@ -12,6 +12,10 @@ Sorgenti: `modules/device/*.sh`.
 - `usb.sh`
 - `virtioblk.sh`
 
+## Ricognizione corrente
+
+- [Modello corrente dei builder QEMU](../device-builders-current.md): pipeline VM_CONFIG → VM_DEVICES → argomenti QEMU, controller e limiti statici.
+
 ## Attività
 
 - [ ] Elencare ogni funzione di attach e ogni builder QEMU.
