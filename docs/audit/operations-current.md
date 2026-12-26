@@ -17,7 +17,7 @@ Questa scheda descrive il comportamento implementato nella baseline indicata. No
 3. Il launcher richiede esplicitamente `-c <config_file>`; non seleziona un profilo predefinito.
 4. Il file VM viene caricato con `source`: `.conf` è codice Bash eseguibile e deve essere considerato input fidato.
 5. `modules/fallback_config.sh` completa i valori e costruisce i default dei device.
-6. Le richieste `VM_DEVICE_REQUESTED` sono tokenizzate separando gli spazi; il parser non interpreta quoting/escape e non preserva path con spazi. I limiti e le incongruenze della allow-list sono descritti in [OBS-025](findings/code-observations.md#obs-025--parser-device-non-quote-aware-e-senza-schema-dei-valori) e [OBS-029](findings/code-observations.md#obs-030--schema-dei-device-richiesti-non-allineato-ai-builder).
+6. Le richieste `VM_DEVICE_REQUESTED` sono tokenizzate separando gli spazi; il parser non interpreta quoting/escape e non preserva path con spazi. I limiti e le incongruenze della allow-list sono descritti in [OBS-025](findings/code-observations.md#obs-025--parser-device-non-quote-aware-e-senza-schema-dei-valori) e [OBS-030](findings/code-observations.md#obs-030--schema-dei-device-richiesti-non-allineato-ai-builder).
 
 ## Logging
 
@@ -31,7 +31,7 @@ Il controllo globale è la stringa esatta `LOG_ENABLED=true`. Qualsiasi altro va
 | virtiofsd | Usa il livello `VIRTIOFSD_LOG_LEVEL` configurato. | Il livello viene impostato a `off`. |
 | swtpm | Scrive nel path `SWTPM_LOG_PATHFILE`. | Il target del log viene impostato a `/dev/null`. |
 
-Il log interno QEMU (`-D/-d`) e la redirezione stdout/stderr sono due canali distinti. Disabilitare il primo non elimina la cattura temporanea usata per diagnosticare un errore di avvio. Questa distinzione corregge l'affermazione troppo ampia presente nella nota legacy [operations.md](../operations.md) (DOC-009).
+Il log interno QEMU (`-D/-d`) e la redirezione stdout/stderr sono due canali distinti. Disabilitare il primo non elimina la cattura temporanea usata per diagnosticare un errore di avvio. Questa distinzione corregge l'affermazione troppo ampia presente nella nota legacy [operations.md storico](../../docs.old/operations.md) (DOC-009).
 
 L'opzione virtiofsd `--seccomp=log` resta presente anche quando il logging globale è disabilitato: è un'impostazione del filtro seccomp, non il livello di verbosity.
 

@@ -33,7 +33,7 @@ La struttura segue le categorie effettivamente presenti nella repository Bash, n
 | Moduli | Moduli Bash e dipendenze | [modules/](modules/README.md) |
 | Dispositivi | Builder dei dispositivi | [modules/device/](modules/device/README.md) |
 | Tools | Menu, monitor e gestione runtime | [tools/](tools/README.md) |
-| Configurazione | `windows.conf`, default e parser | [config/](config/README.md) |
+| Configurazione | `ubuntu.conf`, `windows.conf`, default e parser | [config/](config/README.md) |
 | Script di test | Script diagnostici, sperimentali e Python ausiliari | [script-test/](script-test/README.md) |
 | Passthrough | Procedure di passthrough e modifiche host | [script_passtrough/](script_passtrough/README.md) |
 | VS Code | Configurazione workspace e automazioni editor | [vscode/](vscode/README.md) |
@@ -61,7 +61,7 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 ## 4. Documenti operativi dell'audit
 
 - [Piano e ordine delle attività](plan.md)
-- [Mappa storica dei sorgenti — baseline cbf56b4](source-map.md)
+- [Mappa storica dei sorgenti — baseline cbf56b4](../../docs.old/audit/source-map.md)
 - [Mappa dei sorgenti — baseline corrente fix/runtime-lifecycle-safety](source-map-current.md)
 - [Mappa dei moduli runtime correnti](modules/runtime-modules-current.md)
 - [Modello corrente dei builder QEMU](modules/device-builders-current.md)
@@ -75,9 +75,9 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Strumenti runtime QEMU correnti](tools/tools-runtime-current.md)
 - [Lifecycle runtime corrente](entrypoint/runtime-lifecycle-current.md)
 - [Registro delle discrepanze tra documentazione e codice](findings/discrepancies.md)
-- [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
-- [Scheda storica di launch.sh](entrypoint/launch.sh.md)
-- [Prima ricostruzione del lifecycle runtime](entrypoint/runtime-lifecycle.md): baseline specifica distinta da quella generale; riferimento storico non ancora riallineato.
+- [Inventario iniziale delle dichiarazioni di funzione](../../docs.old/audit/inventories/function-declarations-initial.md)
+- [Scheda storica di launch.sh](../../docs.old/audit/entrypoint/launch.sh.md)
+- [Prima ricostruzione del lifecycle runtime](../../docs.old/audit/entrypoint/runtime-lifecycle.md): baseline specifica distinta da quella generale; riferimento storico non ancora riallineato.
 - [Inventari CSV](inventories/README.md)
 - [Modelli delle schede](templates/README.md)
 

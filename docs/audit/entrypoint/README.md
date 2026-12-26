@@ -8,8 +8,8 @@ Ricostruire in modo preciso il comportamento dell'applicazione dal processo iniz
 
 ## Documenti
 
-- [Scheda storica di launch.sh](launch.sh.md): ricognizione basata sulla baseline storica `cbf56b4`; non descrive da sola il branch corrente.
-- [Ricostruzione storica del lifecycle runtime](runtime-lifecycle.md): analisi riferita a una baseline distinta (`9d5945a7e03b43dd9c862ec0ff6e8076b280722e`); conservarla come riferimento storico.
+- [Scheda storica di launch.sh](../../../docs.old/audit/entrypoint/launch.sh.md): ricognizione basata sulla baseline storica `cbf56b4`; non descrive da sola il branch corrente.
+- [Ricostruzione storica del lifecycle runtime](../../../docs.old/audit/entrypoint/runtime-lifecycle.md): analisi riferita a una baseline distinta (`9d5945a7e03b43dd9c862ec0ff6e8076b280722e`); conservarla come riferimento storico.
 - [Lifecycle runtime corrente](runtime-lifecycle-current.md): analisi statica riferita alla baseline `2eed996` del branch `fix/runtime-lifecycle-safety`.
 
 ## Attività

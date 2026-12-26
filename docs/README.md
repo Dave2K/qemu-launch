@@ -18,10 +18,10 @@ Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organiz
 
 Documenti di riferimento su QEMU e sui builder presenti. Il catalogo delle guide è più ampio delle opzioni esposte dal launcher e non è certificato per una release specifica: consultare la [review comparativa](audit/qemu-guides-review.md) prima di riutilizzare gli esempi.
 
-- [Bus e object QEMU](bus_object.md)
-- [Comandi vari](comandi_vari.md)
-- [Drive QEMU](drive.md)
-- [NVMe QEMU](nvme.md)
+- [Bus e object QEMU](../docs.old/bus_object.md)
+- [Comandi vari](../docs.old/comandi_vari.md)
+- [Drive QEMU](../docs.old/drive.md)
+- [NVMe QEMU](../docs.old/nvme.md)
 
 ## Architettura e migrazione Python
 
@@ -30,7 +30,7 @@ La sezione [architecture/](architecture/README.md) descrive l'architettura targe
 Documenti principali:
 
 - [Architettura target](architecture/README.md)
-- [Inventario della repository alla baseline](architecture/migration/current-inventory.md)
+- [Inventario della repository alla baseline](../docs.old/architecture/migration/current-inventory.md)
 - [Matrice di parità funzionale](architecture/migration/functional-parity.md)
 - [Piano di migrazione](architecture/migration/README.md)
 - [Registro delle decisioni](architecture/migration/decisions.md)
@@ -50,17 +50,17 @@ Documenti principali:
 - [Archivio delle tracce concluse o abbandonate](audit/archive/README.md)
 - [Piano operativo](audit/plan.md)
 - [Mappa dei sorgenti corrente](audit/source-map-current.md)
-- [Mappa storica dei sorgenti](audit/source-map.md)
+- [Mappa storica dei sorgenti](../docs.old/audit/source-map.md)
 - [Inventari e relativi modelli](audit/inventories/README.md)
 - [Schede e modelli di audit](audit/templates/README.md)
 - [Lifecycle runtime corrente](audit/entrypoint/runtime-lifecycle-current.md)
-- [Scheda storica di launch.sh](audit/entrypoint/launch.sh.md)
+- [Scheda storica di launch.sh](../docs.old/audit/entrypoint/launch.sh.md)
 
 Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio TODO o UNVERIFIED. La presenza di una scheda o di un inventario non equivale al completamento dell'audit.
 
 ## Guide operative
 
-- [Operazioni legacy](operations.md): note storiche da confrontare con il codice.
+- [Operazioni legacy](../docs.old/operations.md): note storiche da confrontare con il codice.
 - [Comportamento operativo corrente](audit/operations-current.md): ricostruzione statica del launcher e dei servizi.
 - [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): dettagli diagnostici e storico preesistente del problema; il relativo stato del lavoro è riportato in [TRACE-001](audit/traces/TRACE-001-autosize-spice.md).
 
