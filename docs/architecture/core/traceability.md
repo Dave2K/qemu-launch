@@ -4,7 +4,7 @@
 
 | Requisito | Sorgente Bash da ispezionare | Elemento preciso da estrarre | Destinazione Python | Verifica richiesta | Stato |
 |---|---|---|---|---|---|
-| CORE-001 | `launch.sh` | parsing opzioni, `-c`, risoluzione config | `core/bootstrap.py`, `config/` | config relativa/assoluta e assente | UNVERIFIED |
+| CORE-001 | `launch.sh` | parsing CLI, opzione `-c` e passaggio del percorso al loader | `core/bootstrap.py` | opzione presente/assente e argomenti non validi | UNVERIFIED |
 | CORE-002 | `modules/fallback_config.sh`, `modules/vm_config.sh` | variabili globali, default, fallback | `config/defaults.py`, modello VM | fixture per profilo | UNVERIFIED |
 | CORE-003 | `modules/error_handling.sh`, `launch.sh` | trap, exit, percorsi errore | `core/errors.py`, orchestrator | fault injection per fase | UNVERIFIED |
 | CORE-004 | `modules/logging.sh` | funzioni, livelli, output, file log | `core/logging.py` | livelli essenziale/verboso | UNVERIFIED |
