@@ -129,6 +129,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 5 a 38 invocazioni statiche: aggiunte 33 righe per `host_info.sh`, `sw_support.sh` e `process_manager.sh`. Registrati privilegi, timeout QMP (4 secondi per operazione socket), input/output, gestione errori ed effetti. Le invocazioni sono censite per call site; comandi shell builtin e stringhe di installazione/commenti non sono inclusi. Stato `STATIC_REVIEW_REQUIRED`; non sono stati eseguiti comandi host o QMP. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 38 a 85 invocazioni statiche con 47 righe per `misc.sh` e `utils.sh`: inclusi controlli identità/gruppi, riparazioni permessi, cleanup, accesso ai device, `bc` e helper non chiamato `fix_kvm_perms`. I comandi privilegiati e le modifiche a device/workspace sono marcati; le invocazioni dell'helper inutilizzato restano censite ma non attive nel flusso standard. Nessuna procedura host eseguita. |
+
 ## Risultato finale
 
 `Non concluso`.
