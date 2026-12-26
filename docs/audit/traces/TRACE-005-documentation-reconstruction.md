@@ -9,7 +9,7 @@
 - **Data inizio effettivo:** 2026-12-26 21:52 UTC
 - **Data conclusione:** Non concluso.
 - **Stato:** In lavorazione.
-- **Motivo dello stato:** attività avviata su richiesta esplicita; completata la prima ricognizione del branch, della struttura documentale e di alcune fonti primarie. L'analisi del codice e il confronto documentale sono ancora parziali.
+- **Motivo dello stato:** attività avviata su richiesta esplicita; completata la prima ricognizione del branch, della struttura documentale e di alcune fonti primarie. La ricognizione statica iniziale del launcher, dei principali moduli e dei test è documentata; restano da completare gli inventari puntuali, le verifiche dinamiche e il confronto completo con la documentazione storica.
 - **Ultimo aggiornamento:** 2026-12-26 21:52 UTC
 
 ## Obiettivo
@@ -73,6 +73,8 @@ La cronologia è append-only.
 | 2026-12-26 21:52 | Rilevata una prima incongruenza: la scheda storica di `launch.sh` descrive `windows.conf` come configurazione predefinita, mentre il sorgente corrente richiede esplicitamente `-c`. La scheda è riferita a una baseline precedente e non va usata come descrizione del branch corrente. |
 | 2026-12-26 21:52 | Rilevata una seconda differenza di baseline: la documentazione di audit dichiara `cbf56b4`, mentre il branch corrente contiene `modules/process_manager.sh` e una directory `tests/` non rappresentati nella source map storica. Da riallineare prima di trarre conclusioni globali. |
 | 2026-12-26 21:52 | Prima lettura degli indici, standard comuni, standard audit, specifiche architetturali, traceability e guide QEMU. Nessun file storico è stato spostato. |\n| 2026-12-26 21:52 | Analisi statica iniziale di `launch.sh`, process manager, configurazione, builder QEMU, moduli host/servizi e suite test. Confermato che il launcher carica i default JSON tramite helper Python, richiede `-c`, esegue il file VM con `source`, carica il process manager e orchestra servizi, argomenti e QEMU. La suite corrente contiene test Bash con mock per cleanup, process identity e QMP; non sono stati eseguiti in questo ambiente. |\n| 2026-12-26 21:52 | Ulteriori differenze documentali: la matrice di parità e le specifiche architetturali sono blueprint Python, non descrizioni di un package Python già presente; il tree corrente non contiene `src/qemu_launch/` né `pyproject.toml`. Il documento operativo dichiara correttamente l'assenza di workflow CI nel tree osservato. |\n| 2026-12-26 21:52 | Creato il primo registro delle discrepanze documentali, con cinque voci iniziali e distinzione tra contraddizione, baseline obsoleta, conferma parziale e contenuto non verificato. Il registro è indicizzato nell'area Audit. |
+| 2026-12-26 21:52 | Aggiunta una mappa separata per il tree corrente e distinta la baseline storica da quella corrente negli indici. La mappa storica non è stata riscritta. |
+| 2026-12-26 21:52 | Creata la ricostruzione statica del lifecycle corrente: bootstrap, configurazione eseguibile, sequenza di preparazione, controllo identità, QMP, foreground/daemon, watcher e cleanup. Aggiunto il link nell'indice entrypoint. I test runtime restano NOT TESTED. |
 
 ## Risultato finale
 
@@ -86,4 +88,5 @@ La cronologia è append-only.
 - [Piano audit corrente](../plan.md)
 - [Mappa sorgenti storica](../source-map.md)
 - [Trace di audit Bash](TRACE-002-audit-bash.md)
-- [Trace di standardizzazione](TRACE-004-documentation-standards.md)\n- [Suite di test](../../../tests/run_linux_suite.sh)\n- [Process manager](../../../modules/process_manager.sh)\n- [Launcher](../../../launch.sh)\n- [Specifiche architetturali target](../../architecture/README.md)\n- [Registro discrepanze](../findings/discrepancies.md)
+- [Trace di standardizzazione](TRACE-004-documentation-standards.md)
+- [Suite di test](../../../tests/run_linux_suite.sh)\n- [Process manager](../../../modules/process_manager.sh)\n- [Launcher](../../../launch.sh)\n- [Specifiche architetturali target](../../architecture/README.md)\n- [Registro discrepanze](../findings/discrepancies.md)
