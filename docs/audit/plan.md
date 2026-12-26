@@ -33,9 +33,9 @@
 - [x] Censire le 20 funzioni dichiarate in `modules/vm_config.sh`, registrando intervalli, riferimenti esterni e chiamate interne staticamente rilevate.
 - [x] Prima review semantica delle 20 funzioni `vm_config.sh`; registrati input/output, chiamate note, variabili globali implicite e limiti statici.
 - [ ] Verificare con test i casi limite del parser e completare i chiamanti sull'intero repository.
-- [x] Censire le 28 funzioni di `modules/vm_device.sh`, le 23 funzioni dei sette builder device e le 3 funzioni di `modules/qemu_arguments.sh`, con intervalli e chiamate dirette rilevate staticamente.
+- [x] Censire le 28 funzioni di `modules/vm_device.sh`, le 22 funzioni dei sette builder device e le 3 funzioni di `modules/qemu_arguments.sh`, con intervalli e chiamate dirette rilevate staticamente.
 - [x] Prima review semantica delle 28 funzioni `vm_device.sh`; registrati input/output, mutazioni, variabili globali implicite e chiamanti noti.
-- [ ] Verificare input/output, globali, side effect e contratti di errore dei 23 builder device; i campi non analizzati restano UNVERIFIED.
+- [ ] Verificare input/output, globali, side effect e contratti di errore dei 22 builder device; i campi non analizzati restano UNVERIFIED.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
