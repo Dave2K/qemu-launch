@@ -121,6 +121,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica delle 11 funzioni di `modules/host_info.sh` e delle 7 funzioni di `modules/sw_support.sh`; aggiunti FUN-111–FUN-128 a `functions.csv`. Rilevati `HOST_INFO` come array associativo globale e tre variabili di iterazione senza `local` (`mod`, `exe`, `p`), aggiunte come VAR-165–VAR-168. Il rilevamento host legge `/proc`, `/sys`, `dmesg`, moduli e `/etc/os-release`; la verifica moduli può caricare `kvm`, `kvm_intel`/`kvm_amd` e, se VirtioFS è abilitato, `virtiofs`/`vhost` tramite `modprobe`. `verify_spice_client` richiede Remote Viewer major >= 8 e associazione GIO `spice+unix`. I test `test_environment_checks.sh` e `test_fix_permissions.sh` non coprono queste funzioni; nessun test eseguito. Nessuna procedura host eseguita. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica di `modules/misc.sh` e `modules/utils.sh`: aggiunti FUN-129–FUN-148 e VAR-169–VAR-175. Documentati cleanup conservativo QEMU, riparazioni interattive dei permessi, helper non chiamato con `chown -R` sul workspace, ridefinizioni dovute all'ordine di `source` e variabili implicite. Rilevata in `show_vm_info` una stringa di debug contenente credenziali RDP letterali d'esempio: non è verificato che siano operative, ma costituiscono un valore assimilabile a password esposto nei log. I test associati sono mock e restano NOT_RUN; nessuna procedura host eseguita e nessuna modifica applicativa. |
+
 ## Risultato finale
 
 `Non concluso`.

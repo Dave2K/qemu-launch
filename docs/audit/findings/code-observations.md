@@ -185,3 +185,19 @@ La sequenza statica in `launch.sh` è: `setup_hugepages` → `prepare_qemu_argum
 Una precedente versione della scheda dei builder riportava erroneamente l'avvio di VirtioFS e TPM prima di `prepare_qemu_arguments`. La scheda è stata corretta e la discrepanza è registrata come DOC-007. La sequenza è evidenza statica del sorgente; non sono stati avviati servizi né eseguiti test.
 
 **Implicazione documentale:** descrivere separatamente la fase di costruzione della command line e la fase di startup dei servizi; non dedurre la disponibilità dei socket dalla sola presenza degli argomenti QEMU.
+
+
+## OBS-014 — Cleanup, riparazione permessi e scope implicito nei moduli comuni
+
+La review statica di `modules/misc.sh` e `modules/utils.sh` ha aggiunto FUN-129–FUN-148 e VAR-169–VAR-175.
+
+- `cleanup_all` invia SIGTERM solo dopo aver verificato l'identità QEMU; in caso di identità incerta o processo ancora attivo conserva PID e risorse. Se `SCRIPT_PRE_QEMU_CLEANUP` è true, può rilasciare HugePages, terminare virtiofsd/swtpm e rimuovere socket.
+- `check_environment` e `fix_permissions` sono interattive e possono modificare gruppi/permessi host tramite sudo. `fix_environment_perms` è non interattiva e ha un test mock, ma non risulta chiamata nel flusso launcher.
+- `modules/utils.sh:fix_kvm_perms` non ha chiamanti individuati; se invocata modifica KVM, HugePages e workspace, incluso un `chown -R`. I comandi non sono verificati in modo uniforme e la funzione non propaga in modo affidabile gli errori.
+- Cinque helper sono duplicati tra `misc.sh` e `utils.sh`. Nel caricamento del launcher, `utils.sh` è successivo e ridefinisce i simboli globali; le implementazioni rilevate sono equivalenti.
+- Sono state rilevate variabili di iterazione senza `local` (`attempt`, `answer`, `key`, `line`, `dtype`, `arg`, `current_prefix`), registrate come VAR-169–VAR-175.
+- `show_vm_info` contiene una stringa di debug con credenziali RDP letterali d'esempio; non è stato verificato che siano credenziali operative. La stringa espone comunque un valore assimilabile a password nei log di debug e va trattata come rilievo di sicurezza da valutare separatamente.
+
+Questa è review statica; TST-001, TST-003 e TST-005 sono associazioni di test mock/statiche e restano NOT_RUN. Nessuna correzione applicativa o procedura host è stata eseguita.
+
+**Azione suggerita:** valutare separatamente la rimozione delle duplicazioni, la localizzazione delle variabili, la gestione degli errori di `fix_kvm_perms` e la rimozione di credenziali letterali dal log. Nessuna di queste correzioni è stata applicata.
