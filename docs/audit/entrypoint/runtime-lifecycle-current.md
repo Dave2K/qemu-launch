@@ -102,7 +102,7 @@ Risorse/effetti host individuati:
 - virtiofsd: directory condivisa host, processo ausiliario, PID file accanto al socket, socket Unix, ownership/mode.
 - swtpm: directory stato TPM, processo daemon, PID file, socket Unix e log.
 - QEMU: processo, PID file, socket QMP/monitor/SPICE, log e file cattura temporaneo.
-- File repository: `qemu_args.txt` viene sovrascritto a ogni preparazione degli argomenti.
+- File repository: `qemu_args.txt` viene sovrascritto a ogni preparazione degli argomenti; il file è escluso da Git tramite `.gitignore`.
 - Host: possibile caricamento moduli kernel e riparazione interattiva permessi KVM, block device e USB.
 
 ## 7. Limiti, rischi e verifiche da completare
