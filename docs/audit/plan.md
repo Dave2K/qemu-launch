@@ -49,7 +49,8 @@
 
 ## Fase 4 — QEMU e dispositivi
 
-- [ ] Ricostruire builder globali e builder per device.
+- [x] Prima ricostruzione statica dei builder globali e dei builder per device.
+- [ ] Verificare gli argomenti prodotti con fixture e QEMU della versione di riferimento.
 - [ ] Registrare ordine e ripetizione degli argomenti.
 - [ ] Tracciare controller, bus, device, ID e dipendenze.
 - [ ] Rilevare differenze tra profili e sistemi guest.
