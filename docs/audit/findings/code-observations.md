@@ -88,6 +88,23 @@ I chiamanti esterni non sono stati cercati in modo esaustivo su tutti i file. In
 
 **Azione suggerita:** completare la review semantica di questi record e poi analizzare i builder non ancora coperti (grafica, audio, hugepages, share, CPU pinning e TPM).
 
+## OBS-010 — Builder QEMU di supporto e servizi associati
+
+La review statica ha ricostruito la sequenza dei builder globali in `prepare_qemu_arguments()` e il comportamento dei moduli grafica, audio, HugePages, CPU pinning, VirtioFS e TPM. La scheda [Builder QEMU di supporto](../modules/qemu-support-builders-current.md) riporta i flussi e gli effetti host osservati.
+
+Elementi da non perdere nella documentazione canonica:
+
+- l'audio usa un socket PulseAudio letterale sotto `/run/user/1000/`;
+- il builder grafico accetta un override tokenizzato per spazi e applica fallback distinti per OS/display;
+- HugePages modifica il contatore kernel globale `nr_hugepages`, con lock cooperativo del launcher;
+- l'algoritmo CPU pinning usa iterazioni su array associativi senza ordinamento esplicito;
+- VirtioFS viene avviato con `--sandbox=none` e `--seccomp=log`, oltre a modificare directory condivisa e socket;
+- swtpm gestisce un processo daemon, directory di stato, socket e PID file.
+
+Questi sono rilievi statici, non esiti di test. Non è stata verificata la compatibilità delle opzioni QEMU né avviato alcun servizio.
+
+**Azione suggerita:** fissare le versioni target e costruire test isolati degli array; approfondire concorrenza HugePages, determinismo CPU pinning e profilo di sicurezza VirtioFS. Nessuna correzione applicativa è autorizzata o applicata.
+
 ## Riferimenti
 
 - `modules/misc.sh`
