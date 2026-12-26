@@ -105,6 +105,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Verificati i call site dei 16 record aggiunti: launcher, `prepare_qemu_arguments()`, `cleanup_all()` e chiamate interne dei moduli. Aggiornati callers/callees dove il collegamento è stato trovato; lo stato resta PARTIAL perché la ricerca non è esaustiva sull'intero repository. Documentato l'ordine di setup HugePages → VirtioFS → TPM e il relativo cleanup centralizzato. Nessun test o servizio eseguito.
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 20 funzioni di `modules/vm_config.sh`: registrati input/output, relazioni dirette, mutazioni di `VM_CONFIG`, contratti di errore statici e chiamanti noti. Rilevate quattro variabili di iterazione implicitamente globali (`item`, `key`, `param`, `index_requested`), aggiunte come VAR-142–VAR-145 in `globals.csv` e collegate alle funzioni. Documentati ID facoltativo, prevalenza degli override, assunzione di indici contigui e assenza di test diretti del parser. Nessuna configurazione Bash eseguita e nessuna modifica applicativa.
+
 ## Risultato finale
 
 `Non concluso`.
