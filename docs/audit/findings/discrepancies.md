@@ -1,0 +1,47 @@
+# Registro delle discrepanze documentali
+
+Questo registro confronta le affermazioni della documentazione precedente con il codice e gli artefatti presenti nel branch dichiarato. Non è un elenco di bug applicativi: registra differenze di provenienza, ambito o accuratezza documentale.
+
+## Baseline di questa ricognizione
+
+- Repository: `Dave2K/qemu-launch`
+- Branch: `fix/runtime-lifecycle-safety`
+- Commit iniziale: `2eed9966793983613aeb767597947670108cf6cc`
+- Metodo: lettura statica dei sorgenti e dei documenti remoti.
+- Limite: i test non sono stati eseguiti in questo ambiente; nessun comportamento runtime è certificato da questa ricognizione.
+
+## Stati
+
+- **CONTRADICTED:** il sorgente corrente contraddice l'affermazione documentale.
+- **STALE:** l'affermazione descrive una baseline precedente, non il branch corrente.
+- **PARTIAL:** l'affermazione è vera solo per una parte dell'ambito.
+- **UNVERIFIED:** non ci sono ancora evidenze sufficienti.
+- **CONFIRMED:** il confronto con le fonti correnti conferma l'affermazione.
+
+## Registro
+
+| ID | Stato | Affermazione/documento precedente | Evidenza corrente | Valutazione e azione |
+|---|---|---|---|---|
+| DOC-001 | **CONTRADICTED** | `docs/audit/entrypoint/launch.sh.md` descrive `windows.conf` come configurazione predefinita. | `launch.sh` inizializza `config_file=""` e termina con errore se `-c` non viene fornito. | Correggere la descrizione nella nuova documentazione; non modificare retroattivamente la copia storica. |
+| DOC-002 | **STALE** | `docs/audit/README.md`, `source-map.md` e inventari dichiarano la baseline `cbf56b4...`. | Il branch corrente è a `adc4e286...`; contiene `modules/process_manager.sh`, assente dalla baseline storica. | Conservare la provenienza storica e creare una source map separata per il branch corrente. Non mescolare le due baseline. |
+| DOC-003 | **STALE** | La source map storica dichiara che nell'albero esaminato non compare una directory root `tests/`. | Il branch corrente contiene `tests/` con una suite Bash e uno script di orchestrazione. | Censire la suite corrente separatamente dalla baseline storica e classificare ogni test per ciò che verifica realmente. |
+| DOC-004 | **PARTIAL** | Le specifiche architetturali e la matrice di parità descrivono il target Python. | Nel tree corrente non risultano `src/qemu_launch/` né `pyproject.toml`; è presente `config/load_defaults.py`, usato dal launcher per validare i default JSON ed emettere assegnazioni Bash. | Mantenere le specifiche come blueprint; non descriverle come architettura Python implementata. Il loader esistente non è il motore target. |
+| DOC-005 | **UNVERIFIED** | `bus_object.md`, `drive.md`, `nvme.md` e `comandi_vari.md` presentano contenuti tecnici QEMU. | Non è ancora stata identificata una versione QEMU di riferimento né verificata ogni opzione rispetto a quella versione. | Conservare il contenuto storico; verificare ogni affermazione contro la versione dichiarata e aggiornare le guide solo con fonti puntuali. |
+
+## Osservazioni confermate da codice, da riportare nella nuova documentazione
+
+- `launch.sh` esegue il loader `config/load_defaults.py`, valuta le assegnazioni prodotte e poi carica il file VM con `source`.
+- La configurazione `.conf` è quindi codice Bash eseguibile e deve essere trattata come input fidato.
+- Il launcher carica `modules/process_manager.sh` e usa controlli d'identità basati su eseguibile, nome VM e percorso PID file; il solo PID non è considerato sufficiente.
+- Il process manager implementa operazioni QMP per `system_powerdown`, `query-status` e `quit`; il flusso di arresto va descritto distinguendo shutdown del guest e terminazione del processo QEMU.
+- `tests/test_process_manager.sh` usa mock per verificare identità del processo, PID file, processi zombie e ricerca delle istanze.
+- `tests/test_qmp_runtime.sh` usa un server QMP Unix socket finto per verificare handshake e comandi di runtime.
+- `tests/run_linux_suite.sh` esegue controlli di sintassi Bash, compilazione Python e test Bash; la sua presenza non dimostra che la suite sia stata eseguita o superata in questa ricognizione.
+
+## Regole di aggiornamento
+
+1. Non cancellare le voci: aggiornare lo stato aggiungendo evidenza e motivazione.
+2. Ogni voce deve identificare documento, sorgente e baseline.
+3. Distinguere evidenza statica, dinamica e documentale/esterna.
+4. Una discrepanza può essere chiusa solo dopo aver aggiornato la nuova documentazione e verificato i riferimenti.
+5. Le conclusioni non verificate restano esplicitamente tali.
