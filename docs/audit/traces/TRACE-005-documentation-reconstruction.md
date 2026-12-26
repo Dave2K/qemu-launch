@@ -77,6 +77,7 @@ La cronologia è append-only.
 | 2026-12-26 21:52 | Ulteriori differenze documentali: la matrice di parità e le specifiche architetturali sono blueprint Python, non descrizioni di un package Python già presente; il tree corrente non contiene `src/qemu_launch/` né `pyproject.toml`. Il documento operativo dichiara correttamente l'assenza di workflow CI nel tree osservato. |
 | 2026-12-26 21:52 | Creato il primo registro delle discrepanze documentali, con cinque voci iniziali e distinzione tra contraddizione, baseline obsoleta, conferma parziale e contenuto non verificato. Il registro è indicizzato nell'area Audit. |
 | 2026-12-26 21:52 | Completata una prima mappa statica delle responsabilità dei moduli runtime e dei builder device; registrato che `input.sh` non è caricato dal launcher e che `fix_kvm_perms` non ha chiamanti nel branch corrente. La mappa è indicizzata nell'audit moduli. |
+| 2026-12-26 21:52 | Documentato il modello di configurazione: default JSON validati da Python, file VM eseguito via `source`, fallback Bash, parsing delle richieste device e profili. Rilevata la limitazione statica dei token separati da spazi per le richieste device e `VM_PARAMS_EXTRA`; aggiunta al registro delle discrepanze. |
 | 2026-12-26 21:52 | Aggiunta una mappa separata per il tree corrente e distinta la baseline storica da quella corrente negli indici. La mappa storica non è stata riscritta. |
 | 2026-12-26 21:52 | Creata la ricostruzione statica del lifecycle corrente: bootstrap, configurazione eseguibile, sequenza di preparazione, controllo identità, QMP, foreground/daemon, watcher e cleanup. Aggiunto il link nell'indice entrypoint. I test runtime restano NOT TESTED. |
 
@@ -93,6 +94,7 @@ La cronologia è append-only.
 - [Mappa sorgenti storica](../source-map.md)
 - [Mappa sorgenti corrente](../source-map-current.md)
 - [Mappa moduli runtime](../modules/runtime-modules-current.md)
+- [Modello configurazione runtime](../config/current-configuration-model.md)
 - [Lifecycle runtime corrente](../entrypoint/runtime-lifecycle-current.md)
 - [Trace di audit Bash](TRACE-002-audit-bash.md)
 - [Trace di standardizzazione](TRACE-004-documentation-standards.md)
