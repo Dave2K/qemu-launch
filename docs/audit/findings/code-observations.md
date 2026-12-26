@@ -1,0 +1,66 @@
+# Osservazioni strutturali sul codice — baseline corrente
+
+## Provenienza
+
+- Baseline sorgente: `2eed9966793983613aeb767597947670108cf6cc`
+- Evidenza: analisi statica.
+- Non sono state applicate correzioni al codice.
+
+## OBS-001 — Funzioni duplicate tra moduli
+
+Le seguenti funzioni sono dichiarate sia in `modules/misc.sh` sia in `modules/utils.sh`:
+
+| Funzione | Dichiarazione in misc.sh | Dichiarazione in utils.sh |
+|---|---:|---:|
+| `kb_to_mb` | 456 | 36 |
+| `kb_to_gb` | 462 | 42 |
+| `get_total_vcpus` | 468 | 48 |
+| `device_file_exists` | 308 | 56 |
+| `device_file_writable` | 314 | 62 |
+
+Nel caricamento standard di `launch.sh`, `misc.sh` viene caricato prima di `utils.sh`. In Bash la seconda dichiarazione sostituisce la definizione precedente nel contesto globale della shell. Le implementazioni osservate sono equivalenti per queste funzioni, ma la duplicazione rende l'ownership ambiguo e può produrre divergenze future.
+
+**Azione suggerita:** valutare una sola definizione canonica per funzione e un solo modulo proprietario. Non modificare in questa attività.
+
+## OBS-002 — Helper con effetto host senza chiamanti
+
+`modules/utils.sh:fix_kvm_perms` contiene una procedura che modifica permessi KVM/HugePages e applica `chown -R` al workspace. La ricerca nel branch corrente ha restituito soltanto la dichiarazione della funzione, senza chiamanti.
+
+**Valutazione:** non risulta parte del flusso standard osservato. L'operazione ricorsiva sarebbe ad alto impatto se invocata.
+
+**Azione suggerita:** mantenere esplicita la condizione di helper non usato e decidere separatamente se rimuoverlo, riscriverlo o testarlo.
+
+## OBS-003 — Parser configurazione a token separati da spazi
+
+`modules/vm_config.sh:parse_and_register_config` usa `IFS=' ' read -ra` per dividere ogni richiesta device. `modules/qemu_arguments.sh` applica una tokenizzazione analoga a `VM_PARAMS_EXTRA`; `modules/graphic.sh` tokenizza `VM_GRAPHIC_DEVICES` con `read -r -a`.
+
+**Valutazione:** il parser non implementa una grammatica di quoting/escaping generale. I valori contenenti spazi non sono preservati come un unico token.
+
+**Azione suggerita:** specificare il formato ammesso e creare test di confine; eventuale parser più robusto è una modifica applicativa separata.
+
+## OBS-004 — Modulo input presente ma non caricato
+
+`modules/input.sh` dichiara `build_qemu_input_args`, ma il relativo `source` in `launch.sh` è commentato. Inoltre il builder non compare nella lista `qemu_builders` di `prepare_qemu_arguments()`.
+
+**Valutazione:** il builder input non partecipa al flusso di generazione argomenti attualmente osservato. I dispositivi tastiera/tablet configurati come USB sono invece gestiti da `modules/device/usb.sh`.
+
+**Azione suggerita:** documentare la distinzione tra modulo presente e funzionalità attiva; non riattivare il builder senza una decisione separata.
+
+## OBS-005 — Inventario dichiarazioni non equivale a call graph
+
+`function-declarations-current.csv` elenca 173 dichiarazioni rilevate staticamente nei file Bash esaminati. I campi chiamanti, chiamate, input/output, globali, effetti ed error handling sono volutamente `UNVERIFIED`.
+
+**Valutazione:** il file è un inventario di simboli e linee, non un'analisi di flusso. Le funzioni annidate e le ridefinizioni richiedono attenzione; il numero di dichiarazioni non equivale al numero di API pubbliche.
+
+**Azione suggerita:** completare i campi per gruppi funzionali e registrare separatamente le funzioni non raggiungibili dal flusso runtime.
+
+## Riferimenti
+
+- `modules/misc.sh`
+- `modules/utils.sh`
+- `modules/vm_config.sh`
+- `modules/qemu_arguments.sh`
+- `modules/graphic.sh`
+- `modules/input.sh`
+- `launch.sh`
+- `docs/audit/inventories/function-declarations-current.csv`
