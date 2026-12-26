@@ -28,3 +28,4 @@ Il branch di manutenzione `fix/runtime-lifecycle-safety` contiene anche `modules
 ## Output
 
 Usare i registri in `../inventories/` e i modelli in `../templates/`. Non effettuare ancora una traduzione file-per-file.
+
