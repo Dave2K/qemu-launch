@@ -175,6 +175,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Aggiunto DOC-014: l'indice generale sovrastima l'uso effettivo delle opzioni elencate nelle guide QEMU; il confronto statico mostra che alcuni esempi non sono generati dai builder e molti parametri non sono esposti. Nessuna guida legacy modificata. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la review statica dei 29 record `side-effects.csv`: aggiornato lo stato a `STATIC_REVIEWED` e precisati i casi di cleanup non reversibile (HugePages directory, VirtIOFS shared path, moduli kernel) e il socket SPICE incluso nella pulizia QEMU. Nessuna operazione host è stata eseguita; rollback e race restano da verificare dinamicamente. |
+
 ## Risultato finale
 
 `Non concluso`.

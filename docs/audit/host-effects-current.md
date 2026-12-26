@@ -79,6 +79,7 @@ La directory condivisa è impostata a `770` e assegnata all'utente/gruppo corren
 
 ## 5. Verifiche residue
 
+- Review semantica dei 29 side effect statici; nessuna operazione host è stata eseguita.
 - Review semantica dei 406 call site statici in `inventories/external-commands.csv`: disponibilità dei binari, pacchetti richiesti, privilegi effettivi, gestione errori e rollback.
 - Verifica incrociata dei comandi dinamici e dei wrapper `SUDO_CMD`; l'inventario statico non dimostra che ogni ramo venga eseguito.
 - Verifica dei chiamanti di ogni helper con effetti host.

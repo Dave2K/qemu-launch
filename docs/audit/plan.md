@@ -105,7 +105,8 @@
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.
-- [ ] Completare inventario di tutti gli effetti e verificare ownership/rollback.
+- [x] Review statica di tutti i 29 side effect registrati; classificati privilegi, condizioni, cleanup e rischi noti.
+- [ ] Verificare dinamicamente ownership/rollback in ambiente isolato e controllato.
 - [ ] Documentare cleanup normale, errore parziale e crash.
 - [ ] Analizzare VFIO/IOMMU solo in modalità read-only.
 
