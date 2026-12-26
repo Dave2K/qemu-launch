@@ -30,7 +30,8 @@
 - [ ] Verificare completezza e intervalli di fine funzione.
 - [ ] Trasferire le dichiarazioni verificate in `functions.csv` completando ID, intervallo e tipo di funzione.
 - [ ] Registrare chiamanti e chiamate effettuate.
-- [ ] Registrare variabili globali lette e scritte.
+- [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` (da completare con gli altri moduli).
+- [ ] Registrare variabili globali lette e scritte e verificare scope/lifetime.
 - [ ] Identificare funzioni duplicate o sovrapposte.
 - [ ] Separare funzioni pure da funzioni con side effect.
 - [ ] Rilevare dipendenze implicite dall'ordine di `source`.
