@@ -1,6 +1,7 @@
-# Inventario della repository corrente
+# Inventario della repository alla baseline
 
-> Baseline documentale iniziale. Non sostituisce un audit riga-per-riga di ogni funzione e parametro.
+> **Baseline sorgente:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.  
+> **Ambito:** fotografia iniziale della struttura sorgente a quel commit; non sostituisce un audit riga-per-riga di ogni funzione e parametro.
 
 ## Albero funzionale osservato
 
@@ -25,6 +26,10 @@
 | Diagnostica e prove | `script-test/` | `tests/` o `tools/` dopo classificazione |
 | Passthrough host | `script_passtrough/` | `host/passthrough/` (dopo audit sicurezza) |
 | Documentazione QEMU | `docs/*.md` | mantenere e collegare alla documentazione per area |
+
+## Differenze successive alla baseline
+
+Il branch di manutenzione `fix/runtime-lifecycle-safety` contiene `modules/process_manager.sh`, assente nel commit sorgente indicato sopra. Il modulo non appartiene a questa fotografia iniziale e non va retrodatato nell'inventario della baseline. Un audit esteso al branch di manutenzione dovrà registrarlo separatamente, usando una baseline aggiornata.
 
 ## Script Python già presenti
 
