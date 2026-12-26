@@ -20,19 +20,19 @@ Definire prima dell'implementazione la struttura del futuro motore Python, i con
 
 ## Struttura documentale
 
-La documentazione segue le responsabilità della futura struttura software:
-
-| Area | Documento | Responsabilità |
+| Area | Specifica | Tracciabilità |
 |---|---|---|
-| Core | [core/](core/README.md) | Stato VM, lifecycle, processi, errori, logging |
-| Configurazione | [config/](config/README.md) | Schema, validazione, migrazione dei file .conf |
-| Dispositivi | [devices/](devices/README.md) | Storage, rete, USB e dispositivi virtuali |
-| Servizi | [services/](services/README.md) | TPM, VirtIOFS, HugePages e servizi ausiliari |
-| Host | [host/](host/README.md) | KVM, CPU, permessi, VFIO, IOMMU e rilevamento |
-| QEMU | [qemu/](qemu/README.md) | Argomenti, avvio processo, QMP e monitoraggio |
-| Interfacce | [interfaces/](interfaces/README.md) | CLI, TUI e futura GUI |
-| Test | [testing/](testing/README.md) | Strategia, livelli e criteri di regressione |
-| Migrazione | [migration/](migration/README.md) | Inventario, matrice di parità, fasi e decisioni |
+| Core | [core/README.md](core/README.md) | [core/traceability.md](core/traceability.md) |
+| Configurazione | [config/README.md](config/README.md) | [config/traceability.md](config/traceability.md) |
+| Dispositivi | [devices/README.md](devices/README.md) | [devices/traceability.md](devices/traceability.md) |
+| Servizi | [services/README.md](services/README.md) | [services/traceability.md](services/traceability.md) |
+| Host | [host/README.md](host/README.md) | [host/traceability.md](host/traceability.md) |
+| QEMU | [qemu/README.md](qemu/README.md) | [qemu/traceability.md](qemu/traceability.md) |
+| Interfacce | [interfaces/README.md](interfaces/README.md) | [interfaces/traceability.md](interfaces/traceability.md) |
+| Test | [testing/README.md](testing/README.md) | [testing/traceability.md](testing/traceability.md) |
+| Migrazione | [migration/README.md](migration/README.md) | [migration/traceability.md](migration/traceability.md) |
+
+La [tracciabilità generale](traceability.md) aggrega le aree e definisce gli ID, gli stati e i gate comuni.
 
 ## Struttura software proposta
 
