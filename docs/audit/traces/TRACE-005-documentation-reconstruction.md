@@ -141,6 +141,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 266 a 348 invocazioni statiche con 82 righe per `system-info.sh`, il vecchio `script-test/tools.sh` e i due prototipi `vm-virtiofsd-*`. Distinte diagnostica read-only e utility legacy che modificano permessi di firmware, workspace, socket e disco VM, inclusi permessi world-writable. Nessuno script è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 348 a 403 invocazioni statiche con 55 righe per `run_linux_suite.sh` e i test Bash. Distinti comandi del runner, mock, fixture temporanee, controlli Git e server QMP fittizio; le funzioni `sudo`, `id`, `readlink`/altre sostituite da mock nei test non sono state trattate come comandi host effettivi. Nessun test è stato eseguito. |
+
 ## Risultato finale
 
 `Non concluso`.
