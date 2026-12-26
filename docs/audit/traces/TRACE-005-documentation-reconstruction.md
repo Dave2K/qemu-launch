@@ -143,6 +143,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `external-commands.csv` da 348 a 403 invocazioni statiche con 55 righe per `run_linux_suite.sh` e i test Bash. Distinti comandi del runner, mock, fixture temporanee, controlli Git e server QMP fittizio; le funzioni `sudo`, `id`, `readlink`/altre sostituite da mock nei test non sono state trattate come comandi host effettivi. Nessun test è stato eseguito. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la tranche dei comandi esterni in `modules/logging.sh`: aggiunte `dirname`, `mkdir` e `date` (EXT-404–EXT-406). `date` viene invocato per ogni messaggio di log; la creazione della directory log è un effetto filesystem. La scansione dei file Python di supporto non ha rilevato invocazioni a subprocessi/utility esterne; le occorrenze `os.path.dirname` e `self.env` sono API/nomi Python, non comandi. |
+
 ## Risultato finale
 
 `Non concluso`.
