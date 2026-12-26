@@ -275,3 +275,12 @@ Il loader non verifica esistenza/writability dei percorsi né esistenza del bina
 **Valutazione:** il file VM è codice Bash fidato, ma se `VM_NAME` proviene da input non fidato o viene riutilizzato da un front-end, il nome può alterare i path runtime attesi. Non è stato dimostrato un exploit e non sono stati creati file.
 
 **Azione suggerita:** definire e testare un alfabeto ammesso per VM_NAME oppure derivare i path da un identificatore sicuro indipendente dal nome visualizzato. Nessuna modifica applicativa applicata.
+
+
+## OBS-024 — Profili VM dipendenti dall'ambiente host
+
+`ubuntu.conf` e `windows.conf` definiscono path assoluti per workspace, storage, ISO e binario QEMU. I due profili usano inoltre strategie diverse per il socket SPICE: il profilo Ubuntu fissa un percorso con UID runtime esplicito, mentre Windows usa `XDG_RUNTIME_DIR` con fallback derivato dall'UID corrente.
+
+**Valutazione:** i file sono profili locali dell'autore, non esempi portabili. Il percorso SPICE fisso può non corrispondere all'utente che avvia il launcher; i path assoluti possono non esistere su altri host. Non sono stati eseguiti.
+
+**Azione suggerita:** separare i path locali dai profili versionati e derivare i socket da `XDG_RUNTIME_DIR` in modo uniforme. Nessuna modifica applicativa applicata.

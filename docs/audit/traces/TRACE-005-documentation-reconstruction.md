@@ -151,6 +151,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Esteso `configuration.csv` da 16 a 49 parametri con 33 fallback Bash di `fallback_config.sh`: identità/OS/workspace, CPU/memoria, display, VirtIOFS, HugePages, SPICE, swtpm e argomenti QEMU. Registrati default, espressioni legacy, consumatori ed effetti host/QEMU. Rilevato OBS-023: il nome VM viene sanitizzato sostituendo solo gli spazi prima di essere usato nei path runtime. I file `.conf` non sono stati eseguiti. |
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `configuration.csv` da 49 a 57 parametri con otto campi presenti nei profili (`STORAGE_PATH`, ISO/log paths, boot menu, Remote Viewer, SPICE socket, Hyper-V features e script logging). Aggiornati i record esistenti con override Ubuntu/Windows e aggiunta tabella comparativa dei profili. Rilevato OBS-024 sui path assoluti e sul diverso calcolo del socket SPICE. File `.conf` letti come testo, mai eseguiti. |
+
 ## Risultato finale
 
 `Non concluso`.

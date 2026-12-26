@@ -120,7 +120,28 @@ Questi sono valori del codice, non garanzie di compatibilità con ogni release Q
 
 I percorsi assoluti presenti nei due file sono specifici dell'ambiente dell'autore e non costituiscono default portabili.
 
-## 7. Punti da verificare
+
+
+## 7. Valori dei profili VM
+
+| Parametro | `ubuntu.conf` | `windows.conf` |
+|---|---|---|
+| `VM_NAME` / `VM_OS_TYPE` | Ubuntu / LINUX | VM-Windows / WINDOWS |
+| Memoria / SMP | 6G; 1 socket × 2 core × 2 thread | 8G; 1 socket × 4 core × 2 thread |
+| `QEMU_DAEMONIZE` / `QEMU_NODEFAULTS` | true / true | true / true |
+| `QEMU_WINDOW` / `QEMU_LOG_ENABLED` | false / true | true / false |
+| `QEMU_BOOT_MENU_ENABLED` / `DISPLAY_REMOTE_VIEWER` | true / true | true / true |
+| Clipboard / swtpm | true / false | true / true |
+| VirtIOFS / HugePages | false / false | true / false |
+| CPU pinning | off | off |
+| Graphics | default builder | QXL VGA + QXL |
+| Device requests | USB keyboard/tablet, VirtIO Block, IDE CD, network | OVMF code/vars, USB keyboard/tablet, NVMe, network |
+| CPU | host | host + Hyper-V feature list |
+| SPICE | Unix socket; fixed runtime path | Unix socket; XDG_RUNTIME_DIR fallback |
+
+Le righe commentate degli ISO Windows non sono device attivi. `HYPERV_FEATURES` è presente soltanto nel profilo Windows; il commento che lo associa a QEMU 11.1.3 non è una verifica di compatibilità.
+
+## 8. Punti da verificare
 
 - Contratto esatto e casi limite del parser delle stringhe device.
 - Precedenza e comportamento dei fallback quando una variabile è vuota rispetto a non impostata.
