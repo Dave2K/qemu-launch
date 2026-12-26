@@ -15,6 +15,7 @@
 | `modules/sw_support.sh` | `sudo modprobe` per KVM e, se abilitato, `virtiofs` e `vhost`. | Moduli kernel host. | Verifica moduli; alcuni moduli possono essere caricati. |
 | `modules/misc.sh:check_environment` | `sudo usermod -aG kvm`, `chown root:kvm`, `chmod 0660`, creazione directory HugePages e permessi. | Gruppi utente, `/dev/kvm`, directory HugePages. | Interattivo, su consenso e condizioni rilevate. |
 | `modules/misc.sh:fix_permissions` | `chown/chmod` su device USB, block device `/dev/*` e `/dev/kvm`. | Dispositivi host. | Interattivo, su consenso e device richiesti dalla VM. |
+| `tools.sh`, `tools_utils.sh` | Possibile `chown/chmod` del socket monitor; correzione USB con `chown root:kvm`, `chmod 660` e `udevadm trigger` su `/dev/bus/usb/BBB/DDD`. | Socket monitor e nodi device USB host. | Verifica permessi e hotplug USB interattivi. |
 | `modules/misc.sh:cleanup_all` | SIGTERM QEMU solo dopo verifica identità; rimozione PID file/socket; cleanup servizi e HugePages. | Processi e risorse runtime della VM. | Trap EXIT, watcher o flusso di arresto. |
 | `modules/hugepages.sh` | `sudo touch/chown/chmod` lock, scrittura `/proc/sys/vm/nr_hugepages`, creazione e modifica `/dev/hugepages`. | Contatore globale HugePages e directory host. | `HUGEPAGES_ENABLED=true`. |
 | `modules/virtiofs.sh` | Creazione directory condivisa; `chown` e `chmod 770`; avvio/terminazione virtiofsd; gestione PID/socket. | Directory host condivisa e processo ausiliario. | `VIRTIOFS_ENABLED=true`. |
