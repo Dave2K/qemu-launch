@@ -1,11 +1,11 @@
 # Registri dell'audit
 
-I CSV sono registri distinti per livello di analisi. `function-declarations-current.csv` contiene 173 dichiarazioni statiche con percorso, simbolo e riga iniziale; non contiene ancora il call graph. `globals.csv`, `dependencies.csv`, `side-effects.csv` e `test-cases.csv` contengono prime estrazioni statiche parziali. `functions.csv` contiene una prima tranche di otto funzioni del process manager; il call graph complessivo e i chiamanti non ancora censiti restano incompleti. `configuration.csv` resta scaffolding con la sola intestazione; `external-commands.csv` è ancora da popolare. Ogni riga aggiunta deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
+I CSV sono registri distinti per livello di analisi. `function-declarations-current.csv` contiene 173 dichiarazioni statiche con percorso, simbolo e riga iniziale; non contiene ancora il call graph. `globals.csv`, `dependencies.csv`, `side-effects.csv` e `test-cases.csv` contengono prime estrazioni statiche parziali. `functions.csv` contiene prime tranche per 21 funzioni del process manager, logging ed error handling; il call graph complessivo e i chiamanti non ancora censiti restano incompleti. `configuration.csv` resta scaffolding con la sola intestazione; `external-commands.csv` è ancora da popolare. Ogni riga aggiunta deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
 
 | File | Scopo |
 |---|---|
 | [function-declarations-current.csv](function-declarations-current.csv) | Dichiarazioni di funzioni Bash rilevate alla baseline corrente; non è un call graph. |
-| [functions.csv](functions.csv) | Prima tranche di funzioni del process manager; chiamanti parziali, dipendenze, input/output e side effect statici |
+| [functions.csv](functions.csv) | Prime tranche di funzioni del process manager, logging ed error handling; chiamanti parziali, dipendenze, input/output e side effect statici |
 | [globals.csv](globals.csv) | Dichiarazioni top-level di `fallback_config.sh` e globali espliciti in alcuni moduli; lettori/scrittori da verificare |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
 | [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |

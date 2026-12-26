@@ -93,6 +93,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Analizzato in dettaglio `modules/process_manager.sh` e verificati i contratti statici delle otto funzioni dichiarate: ispezione `/proc`, controllo identità QEMU, ripristino PID file, comandi QMP e ricerca delle istanze. Popolata la prima tranche di `functions.csv` con intervalli di riga, input/output, globali, effetti e test associati. I chiamanti sono solo parziali e marcati come tali; nessun esito dinamico è stato attribuito. La ricognizione ha inoltre confermato che i test collegati usano processi/socket simulati, non QEMU reale. Nessun sorgente applicativo modificato. |
 
+| 2026-12-26 (ora UTC non registrata) | Estesa la review statica a `modules/logging.sh` e `modules/error_handling.sh`: aggiunte 13 funzioni a `functions.csv`, con intervalli, ruolo, relazioni dirette note, globali e side effect. I chiamanti dei wrapper di logging e i contratti completi di errore restano da verificare nei call site; non sono stati attribuiti esiti dinamici. Nessuna modifica applicativa e nessuna esecuzione dei test. |
+
 ## Risultato finale
 
 `Non concluso`.

@@ -62,6 +62,14 @@ La relazione interna è parziale: le chiamate dirette tra funzioni del modulo so
 
 **Azione suggerita:** estendere lo stesso livello di review ai moduli runtime successivi e verificare i chiamanti con una ricerca sull'intero branch.
 
+## OBS-007 — Catalogazione logging ed error handling
+
+La review statica di `modules/logging.sh` ed `modules/error_handling.sh` ha aggiunto 13 funzioni al catalogo. Sono distinti il core `_log`, i wrapper, l'apertura/ripristino dei file descriptor e l'installazione dei trap.
+
+I chiamanti dei wrapper non sono ancora enumerati. Il contratto dei trap dipende dal contesto shell e richiede verifica dei call site e dei percorsi di uscita; la catalogazione non equivale a test dinamico.
+
+**Azione suggerita:** proseguire con moduli di configurazione e builder, poi verificare i chiamanti sull'intero branch.
+
 ## Riferimenti
 
 - `modules/misc.sh`
