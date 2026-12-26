@@ -109,6 +109,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica delle 28 funzioni di `modules/vm_device.sh`: registrati contratti di lettura/scrittura di `VM_DEVICES`, chiavi, ID, conteggi, trasformazione `VM_CONFIG` → `VM_DEVICES`, dispatch e output dei helper. Rilevate variabili senza scope locale (`module`, `index_config`, `device_type`, `index`, oltre a `key`/`param` context-dependent), aggiunte a `globals.csv` (VAR-146–VAR-149 e aggiornamento VAR-143/144). La ricerca nei sette builder device non ha trovato chiamanti eseguibili per `find_devices_by_params`, `generate_iothread_id` e `generate_usb_id`; la ricerca repository-wide resta aperta. Nessun test eseguito.
 
+| 2026-12-26 (ora UTC non registrata) | Rettificato il conteggio dei builder device: i sette file `modules/device/*.sh` contengono 22 funzioni, non 23. Le 53 dichiarazioni della tranche precedente sono quindi 28 in `vm_device.sh` + 22 nei builder device + 3 in `qemu_arguments.sh`. Corretti OBS-009, piano e prossimo passo; la cronologia precedente resta conservata come evento storico e questa voce ne chiarisce il conteggio. |
+
 ## Risultato finale
 
 `Non concluso`.
