@@ -1,11 +1,10 @@
 # Registri dell'audit
 
-I CSV sono scaffolding iniziali con intestazioni, pronti per essere popolati. Ogni riga deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
+I CSV sono registri distinti per livello di analisi. `function-declarations-current.csv` contiene 173 dichiarazioni statiche con percorso, simbolo e riga iniziale; non contiene ancora il call graph. Gli altri CSV restano scaffolding con la sola intestazione. Ogni riga aggiunta deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
 
 | File | Scopo |
 |---|---|
 | [function-declarations-current.csv](function-declarations-current.csv) | Dichiarazioni di funzioni Bash rilevate alla baseline corrente; non è un call graph. |
-|---|---|
 | [functions.csv](functions.csv) | Funzioni, chiamanti, dipendenze, input/output |
 | [globals.csv](globals.csv) | Variabili globali, lettori e scrittori |
 | [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
