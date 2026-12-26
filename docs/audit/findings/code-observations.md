@@ -149,6 +149,23 @@ La ricerca nei sette file `modules/device/*.sh` non ha trovato call site eseguib
 
 **Azione suggerita:** valutare la localizzazione esplicita degli iteratori, aggiungere test unitari per ID e indici non contigui e definire se l'ordine dei parametri deve essere deterministico. Nessuna modifica applicativa è stata effettuata.
 
+
+## OBS-013 — Builder device: grouping controller e stato implicito
+
+La review statica dei 22 builder nei sette file `modules/device/*.sh` ha evidenziato:
+
+- `SCSI_CONTROLLER_ALLOCATIONS` raggruppa per tipo/profilo/queues, mentre l'IOThread è deciso separatamente; `iothread` non fa parte dell'ID controller. Due device con la stessa chiave ma impostazioni IOThread differenti possono quindi riutilizzare il controller creato dal primo device.
+- `VIRTIO_CONTROLLER_ALLOCATIONS` raggruppa per tipo/profilo/aio, mentre la creazione IOThread è decisa separatamente; `iothread` non fa parte dell'ID. Anche qui il primo device può determinare lo stato condiviso riutilizzato dagli altri.
+- `generate_controller_usb_id` legge il tipo device ma genera l'ID dal driver; il raggruppamento avviene quindi per driver.
+- `generate_controller_sata_id` e `generate_controller_nvme_id` includono nel loro ID solo i parametri selezionati dal codice; non sono identificatori derivati da ogni opzione di configurazione.
+- `qemu_network_attach_device` inserisce alcune espansioni non quotate nell'array Bash; `qemu_usb_attach_device` aggiunge sempre la virgola dopo l'interfaccia, anche quando la stringa degli argomenti opzionali è vuota.
+- `qemu_scsi_attach_device` assegna `iothread_id` senza `local`; `nvme_allocate_namespace_id` usa il contatore `i` senza `local`; `sata_attach_device` usa `port` senza `local`. Sono state aggiunte VAR-162–VAR-164 in `globals.csv`.
+- I moduli dichiarano 12 mappe associative globali per allocazioni e deduplicazione dei controller/IOThread (VAR-150–VAR-161).
+
+Questi sono rischi e possibili incoerenze dedotti staticamente: non sono stati riprodotti con fixture né dimostrati su una VM reale. In particolare, la condivisione di controller con configurazioni discordanti richiede test mirati prima di essere classificata come difetto confermato.
+
+**Azione suggerita:** creare fixture con due device dello stesso gruppo e opzioni IOThread differenti; verificare la generazione degli argomenti, la gestione dei controller e la validità dei token prodotti. Nessuna modifica applicativa è stata effettuata.
+
 ## Riferimenti
 
 - `modules/misc.sh`
