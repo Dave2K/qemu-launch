@@ -27,7 +27,7 @@ Una riga può diventare PASS soltanto quando:
 
 | ID | Area | Comportamento da preservare | Test minimo | Stato |
 |---|---|---|---|---|
-| CORE-001 | Config bootstrap | Selezione file configurazione, opzione `-c`, risoluzione percorso | Config relativa/assoluta e file mancante | NOT AUDITED |
+| CORE-001 | CLI bootstrap | Parsing opzioni, gestione di `-c` e passaggio del percorso al loader | Opzione presente/assente e argomenti non validi | NOT AUDITED |
 | CORE-002 | Defaults | Fallback e default dinamici per VM | Fixture di default per OS/profilo | NOT AUDITED |
 | CORE-003 | Error handling | Errori inattesi, exit code e cleanup | Fault injection per ogni fase | NOT AUDITED |
 | CORE-004 | Logging | Livelli, destinazione file/console e output essenziale/verboso | Test livelli e redazione segreti | NOT AUDITED |
@@ -37,8 +37,10 @@ Una riga può diventare PASS soltanto quando:
 | QEMU-002 | Processo | Foreground/daemon, log, PID e codici uscita | Processo fake e QEMU reale | NOT AUDITED |
 | QEMU-003 | Monitor | Connessione monitor e comandi di gestione | Test HMP/QMP con socket fake e reale | NOT AUDITED |
 | QEMU-004 | Informazioni VM | Parametri, uptime, CPU, memoria, storage, rete, A/V | Fixture output e query QMP | NOT AUDITED |
-| CFG-001 | Config | Parsing e validazione di tutti i parametri esistenti | Tabella chiavi/default/tipi | NOT AUDITED |
-| CFG-002 | Config legacy | Importazione di `windows.conf` senza eseguire Bash | Conversione e confronto valori | NOT AUDITED |
+| CFG-001 | Config schema | Parsing e validazione di tutti i parametri esistenti | Tabella chiavi/default/tipi | NOT AUDITED |
+| CFG-002 | Config loading | Risoluzione file, precedenza tra fonti e percorsi | Precedenza, percorsi relativi/assoluti e file mancante | NOT AUDITED |
+| CFG-003 | Config model | Struttura dei profili e associazione dei parametri ai dispositivi | Fixture per profili e relazioni device | NOT AUDITED |
+| CFG-004 | Config legacy | Importazione di `windows.conf` e gestione delle espansioni Bash senza eseguire il file | Conversione e confronto valori | NOT AUDITED |
 | DEV-001 | Modello device | ID, tipo, profilo, parametri e relazioni | Test ID univoci e profili | NOT AUDITED |
 | DEV-002 | Drive | Collegamento drive e backend | Snapshot e test QEMU | NOT AUDITED |
 | DEV-003 | NVMe | Controller, namespace, seriali e associazioni | Più controller/namespace e ID | NOT AUDITED |
