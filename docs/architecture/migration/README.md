@@ -1,6 +1,8 @@
 # Piano di migrazione Bash → Python
 
-> Decisione sul linguaggio: ACCEPTED (ADR-002).\n> Strategia di migrazione: PROPOSED (ADR-001).\n> Stato implementazione del motore Python: NOT_IMPLEMENTED.
+> Decisione sul linguaggio: ACCEPTED (ADR-002).  
+> Strategia di migrazione: PROPOSED (ADR-001).  
+> Stato implementazione del motore Python: NOT_IMPLEMENTED.
 
 ## Obiettivo
 
@@ -26,7 +28,7 @@ Migrazione per vertical slice, con il motore Bash ancora disponibile come riferi
 
 ## Documenti operativi
 
-- [Inventario attuale](current-inventory.md)
+- [Inventario della repository alla baseline](current-inventory.md)
 - [Matrice di parità funzionale](functional-parity.md)
 - [Decisioni architetturali](decisions.md)
 - [Tracciabilità della migrazione](traceability.md)
