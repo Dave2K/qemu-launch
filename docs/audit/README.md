@@ -63,6 +63,7 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Mappa dei sorgenti — baseline corrente fix/runtime-lifecycle-safety](source-map-current.md)
 - [Mappa dei moduli runtime correnti](modules/runtime-modules-current.md)
 - [Modello di configurazione runtime corrente](config/current-configuration-model.md)
+- [Effetti host e rischi operativi correnti](host-effects-current.md)
 - [Lifecycle runtime corrente](entrypoint/runtime-lifecycle-current.md)
 - [Registro delle discrepanze tra documentazione e codice](findings/discrepancies.md)
 - [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
