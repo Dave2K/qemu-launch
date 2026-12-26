@@ -2,7 +2,7 @@
 
 > **Stato dell'audit:** avviato.  
 > **Ambito:** analisi della repository Bash esistente; nessuna conversione Python è inclusa in questa fase.  
-> **Baseline sorgente:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.
+> **Baseline storica:** commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.\n**Baseline corrente di ricognizione:** commit `2eed9966793983613aeb767597947670108cf6cc` sul branch `fix/runtime-lifecycle-safety`; vedere [mappa corrente](source-map-current.md).
 
 ## 1. Scopo
 
@@ -58,7 +58,9 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 ## 4. Documenti operativi dell'audit
 
 - [Piano e ordine delle attività](plan.md)
-- [Mappa iniziale dei sorgenti](source-map.md)\n- [Registro delle discrepanze tra documentazione e codice](findings/discrepancies.md)
+- [Mappa storica dei sorgenti — baseline cbf56b4](source-map.md)
+- [Mappa dei sorgenti — baseline corrente fix/runtime-lifecycle-safety](source-map-current.md)
+- [Registro delle discrepanze tra documentazione e codice](findings/discrepancies.md)
 - [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
 - [Scheda iniziale di launch.sh](entrypoint/launch.sh.md)
 - [Prima ricostruzione del lifecycle runtime](entrypoint/runtime-lifecycle.md): baseline specifica distinta da quella generale; riferimento storico non ancora riallineato.
