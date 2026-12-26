@@ -62,6 +62,7 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Mappa storica dei sorgenti — baseline cbf56b4](source-map.md)
 - [Mappa dei sorgenti — baseline corrente fix/runtime-lifecycle-safety](source-map-current.md)
 - [Mappa dei moduli runtime correnti](modules/runtime-modules-current.md)
+- [Modello corrente dei builder QEMU](modules/device-builders-current.md)
 - [Modello di configurazione runtime corrente](config/current-configuration-model.md)
 - [Effetti host e rischi operativi correnti](host-effects-current.md)
 - [Lifecycle runtime corrente](entrypoint/runtime-lifecycle-current.md)
