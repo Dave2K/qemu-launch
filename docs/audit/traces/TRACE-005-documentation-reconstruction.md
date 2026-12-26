@@ -101,6 +101,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Verificato nuovamente HEAD del branch: `39b6dde49b54fec1f273f5f2c06529c36c4fc131`. Estesa la review statica a `graphic.sh`, `audio.sh`, `hugepages.sh`, `cpu-pinning.sh`, `virtiofs.sh`, `swtpm.sh` e alla sequenza di `prepare_qemu_arguments()`. Documentati i contratti osservabili, gli effetti host, i punti di attenzione su audio UID 1000, lock/contatore HugePages, determinismo CPU pinning e opzioni sandbox/seccomp VirtioFS. Aggiunta la scheda `modules/qemu-support-builders-current.md` e aggiornati indici, osservazioni e piano. Nessun test eseguito, nessun servizio/QEMU avviato e nessuna modifica applicativa.
 
+| 2026-12-26 (ora UTC non registrata) | Esteso `functions.csv` da 94 a 110 record aggiungendo le funzioni dei moduli grafica, audio, HugePages, CPU pinning, VirtioFS e swtpm; inclusa separatamente la funzione annidata `check_tpm_deps`. Corretto l'intervallo di `setup_swtpm` per includere il corpo della funzione annidata. I record hanno chiamanti ancora UNVERIFIED; le righe sono classificazioni statiche e non test. Aggiornati conteggi e registro lavori.
+
 ## Risultato finale
 
 `Non concluso`.
