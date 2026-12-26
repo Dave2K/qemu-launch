@@ -86,6 +86,7 @@ La cronologia è append-only.
 | 2026-12-26 21:52 | Creata la ricostruzione statica del lifecycle corrente: bootstrap, configurazione eseguibile, sequenza di preparazione, controllo identità, QMP, foreground/daemon, watcher e cleanup. Aggiunto il link nell'indice entrypoint. I test runtime restano NOT TESTED. |
 | 2026-12-26 (ora UTC non registrata) | Riallineati gli indici dell'audit alla distinzione tra baseline del codice (`2eed996...`) e HEAD documentale del branch. Chiarito che il CSV delle 173 dichiarazioni è un inventario statico di simboli, mentre `functions.csv`, `globals.csv`, `dependencies.csv` e `side-effects.csv` restano da popolare. Corretta la tabella dell'indice inventari. Nessun sorgente applicativo modificato. |
 | 2026-12-26 (ora UTC non registrata) | Classificati staticamente i sette test Bash e il runner Linux. Popolato `test-cases.csv` con setup, input, aspettative, side effect e stato NOT_RUN. Rilevato che i test di ambiente/permessi sostituiscono `sudo` con mock e che il test QMP usa un server Unix socket fittizio; ciò descrive il perimetro del test, non un esito di esecuzione. La suite non è stata eseguita. |
+| 2026-12-26 (ora UTC non registrata) | Avviato l'inventario dei globali: registrate le dichiarazioni top-level in `modules/fallback_config.sh`, con percorso e riga alla baseline `2eed996...`. Lettori, scrittori, lifetime effettivo e dipendenze restano UNVERIFIED; il registro non è ancora completo per gli altri moduli. |
 
 ## Risultato finale
 
