@@ -99,6 +99,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Aggiunte 53 dichiarazioni a `functions.csv`: 28 funzioni di `modules/vm_device.sh`, 23 funzioni dei builder in `modules/device/*.sh` e 3 funzioni in `modules/qemu_arguments.sh`. Sono stati registrati gli intervalli di riga, le chiamate dirette tra i file analizzati e i riferimenti esterni trovati nel sottoinsieme esaminato. Questo non è ancora un call graph completo del repository: i chiamanti esterni possono mancare e input/output, globali, side effect e contratti di errore restano `UNVERIFIED`. Il builder QEMU instrada i tipi di dispositivo verso builder specifici e aggiunge argomenti a un array; nessun processo QEMU è stato avviato. |
 
+| 2026-12-26 (ora UTC non registrata) | Verificato nuovamente HEAD del branch: `39b6dde49b54fec1f273f5f2c06529c36c4fc131`. Estesa la review statica a `graphic.sh`, `audio.sh`, `hugepages.sh`, `cpu-pinning.sh`, `virtiofs.sh`, `swtpm.sh` e alla sequenza di `prepare_qemu_arguments()`. Documentati i contratti osservabili, gli effetti host, i punti di attenzione su audio UID 1000, lock/contatore HugePages, determinismo CPU pinning e opzioni sandbox/seccomp VirtioFS. Aggiunta la scheda `modules/qemu-support-builders-current.md` e aggiornati indici, osservazioni e piano. Nessun test eseguito, nessun servizio/QEMU avviato e nessuna modifica applicativa.
+
 ## Risultato finale
 
 `Non concluso`.
@@ -114,7 +116,7 @@ La cronologia è append-only.
 - [Mappa moduli runtime](../modules/runtime-modules-current.md)
 - [Modello configurazione runtime](../config/current-configuration-model.md)
 - [Effetti host e rischi operativi](../host-effects-current.md)
-- [Modello builder device](../modules/device-builders-current.md)
+- [Modello builder device](../modules/device-builders-current.md)\n- [Builder QEMU di supporto](../modules/qemu-support-builders-current.md)
 - [Strumenti runtime](../tools/tools-runtime-current.md)
 - [Dichiarazioni funzioni correnti](../inventories/function-declarations-current.csv)
 - [Inventario funzioni analizzate](../inventories/functions.csv)
