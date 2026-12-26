@@ -18,7 +18,7 @@ Riferimento metodologico: NASA Software Engineering Handbook, SWE-059, SWE-064 e
 
 ## 2. Identificatori
 
-Gli ID sono stabili e non devono essere riutilizzati:
+Gli ID sono stabili, non devono essere riutilizzati e seguono il formato `PREFIX-NNN` (tre cifre). Lo stesso ID deve identificare lo stesso requisito nella matrice generale, nella matrice locale e nella matrice di parità:
 - `CORE-xxx`: lifecycle, stato, processi, logging ed errori.
 - `CFG-xxx`: configurazione e import legacy.
 - `DEV-xxx`: dispositivi virtuali.
@@ -29,7 +29,7 @@ Gli ID sono stabili e non devono essere riutilizzati:
 - `TEST-xxx`: requisiti trasversali di test e qualità.
 - `MIG-xxx`: regole e gate di migrazione.
 
-Gli ID già presenti in `migration/functional-parity.md` sono il riferimento iniziale. In caso di differenza, aggiornare entrambi i documenti nella stessa modifica.
+Gli ID della [matrice di parità](migration/functional-parity.md) sono il riferimento comune. Ogni requisito deve avere lo stesso ID in tutte le matrici che lo riportano. Se un requisito viene diviso o accorpato, aggiornare contestualmente tutti i riferimenti e non riutilizzare gli ID ritirati.
 
 ## 3. Stati di tracciabilità
 
@@ -84,7 +84,7 @@ Ogni riga locale deve indicare:
 4. requisito ID;
 5. documento/decisione target;
 6. modulo Python previsto (o motivazione se non applicabile);
-7. test ID e fixture;
+7. test ID e fixture, quando assegnati; se il test non è ancora definito, indicare la strategia di verifica prevista e mantenere lo stato UNVERIFIED;
 8. stato e riferimento all'evidenza.
 
 Quando possibile, usare link GitHub con linee o anchor a commit specifico. Durante l'audit iniziale, i nomi di funzioni e variabili devono essere copiati dal sorgente verificato, mai dedotti dal nome del file.
