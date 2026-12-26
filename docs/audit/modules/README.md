@@ -1,10 +1,14 @@
 # Audit moduli Bash
 
-Sorgenti: `modules/*.sh`.
+Sorgenti: `modules/*.sh` alla baseline audit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c` sul branch `docs/python-migration-blueprint`.
 
 ## File da esaminare
 
-`audio.sh`, `cpu-pinning.sh`, `error_handling.sh`, `fallback_config.sh`, `graphic.sh`, `host_info.sh`, `hugepages.sh`, `input.sh`, `logging.sh`, `misc.sh`, `process_manager.sh`, `qemu_arguments.sh`, `sw_support.sh`, `swtpm.sh`, `utils.sh`, `virtiofs.sh`, `vm_config.sh`, `vm_device.sh`.
+`audio.sh`, `cpu-pinning.sh`, `error_handling.sh`, `fallback_config.sh`, `graphic.sh`, `host_info.sh`, `hugepages.sh`, `input.sh`, `logging.sh`, `misc.sh`, `qemu_arguments.sh`, `sw_support.sh`, `swtpm.sh`, `utils.sh`, `virtiofs.sh`, `vm_config.sh`, `vm_device.sh`.
+
+## File aggiunti dopo la baseline
+
+Il branch di manutenzione `fix/runtime-lifecycle-safety` contiene anche `modules/process_manager.sh`, assente dalla baseline audit. Non includerlo nell'inventario della baseline: un audit che comprenda questo modulo deve dichiarare una baseline aggiornata e distinguere i risultati aggiunti successivamente.
 
 ## Attività
 
