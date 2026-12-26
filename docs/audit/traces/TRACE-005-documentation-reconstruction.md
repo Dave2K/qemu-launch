@@ -81,6 +81,7 @@ La cronologia è append-only.
 | 2026-12-26 21:52 | Creata la prima matrice degli effetti host: moduli kernel, permessi KVM/USB/block, HugePages, virtiofsd, swtpm, cleanup e script host non caricati dal launcher. Evidenziati `--sandbox=none` e `--seccomp=log` come scelte di isolamento da sottoporre a review. Nessuno script host è stato eseguito. |
 | 2026-12-26 21:52 | Ricostruita staticamente la pipeline dei dispositivi: richieste testuali, registrazione VM_CONFIG, allocazione VM_DEVICES e generazione degli argomenti QEMU. Documentati controller NVMe/SATA/SCSI/USB, namespace, IOThread e builder VirtIO Block/rete/storage. Le opzioni QEMU restano non certificate finché non viene fissata la versione di riferimento. |
 | 2026-12-26 21:52 | Analizzati gli strumenti runtime secondari: menu USB, HMP/QMP, verifiche PID, shutdown guest, SIGTERM/SIGKILL e diagnostica. Registrate le correzioni privilegiate dei permessi socket e dei nodi USB. Nessuna operazione host è stata eseguita. |
+| 2026-12-26 21:52 | Estratte 173 dichiarazioni di funzione con percorso e riga nella baseline corrente. Registrate duplicazioni tra `misc.sh` e `utils.sh`, un helper con side effect senza chiamanti trovati e la distinzione tra modulo input presente e non caricato. I campi call graph e globali restano UNVERIFIED. |
 | 2026-12-26 21:52 | Aggiunta una mappa separata per il tree corrente e distinta la baseline storica da quella corrente negli indici. La mappa storica non è stata riscritta. |
 | 2026-12-26 21:52 | Creata la ricostruzione statica del lifecycle corrente: bootstrap, configurazione eseguibile, sequenza di preparazione, controllo identità, QMP, foreground/daemon, watcher e cleanup. Aggiunto il link nell'indice entrypoint. I test runtime restano NOT TESTED. |
 
@@ -101,6 +102,8 @@ La cronologia è append-only.
 - [Effetti host e rischi operativi](../host-effects-current.md)
 - [Modello builder device](../modules/device-builders-current.md)
 - [Strumenti runtime](../tools/tools-runtime-current.md)
+- [Dichiarazioni funzioni correnti](../inventories/function-declarations-current.csv)
+- [Osservazioni strutturali codice](../findings/code-observations.md)
 - [Lifecycle runtime corrente](../entrypoint/runtime-lifecycle-current.md)
 - [Trace di audit Bash](TRACE-002-audit-bash.md)
 - [Trace di standardizzazione](TRACE-004-documentation-standards.md)
