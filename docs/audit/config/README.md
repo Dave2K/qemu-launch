@@ -1,6 +1,10 @@
 # Audit configurazione
 
-Sorgente principale: `windows.conf`. Sorgenti correlate: `modules/fallback_config.sh`, `modules/vm_config.sh`, `modules/vm_device.sh`.
+Sorgenti primarie: `ubuntu.conf`, `windows.conf`, `config/defaults.json`, `config/load_defaults.py`. Sorgenti correlate: `modules/fallback_config.sh`, `modules/vm_config.sh`, `modules/vm_device.sh`.
+
+## Ricognizione corrente
+
+- [Modello di configurazione runtime corrente](current-configuration-model.md): precedenza, default JSON/Bash, profili device e limiti del parser.
 
 ## Attività
 
