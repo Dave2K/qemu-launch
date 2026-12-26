@@ -5,7 +5,7 @@
 - Repository: `Dave2K/qemu-launch`
 - Branch: `fix/runtime-lifecycle-safety`
 - Baseline sorgente: `2eed9966793983613aeb767597947670108cf6cc`
-- HEAD documentale consultato: `39b6dde49b54fec1f273f5f2c06529c36c4fc131`
+- HEAD documentale consultato: `18e3ab6abb8382c94214e729958281afedcef1cf`
 - Metodo: lettura statica dei moduli e del chiamante `modules/qemu_arguments.sh`.
 - Nessun test eseguito; nessun processo QEMU o servizio host avviato.
 - Le conclusioni descrivono il codice, non la validità delle opzioni rispetto a una release QEMU.
@@ -92,12 +92,14 @@ Il modulo contiene cinque funzioni:
 
 ## Integrazione nel lifecycle del launcher
 
-La review dei call site in `launch.sh` e `modules/misc.sh` ha verificato staticamente questo ordine di setup:
+La lettura statica dell'ordine effettivo in `launch.sh` distingue la composizione degli argomenti dall'avvio dei servizi:
 
-1. `setup_hugepages` (prima di virtiofsd, come richiesto anche dal commento nel launcher);
-2. `setup_virtiofsd`;
-3. `setup_swtpm`;
-4. successivamente `prepare_qemu_arguments`, che include i rispettivi builder di argomenti.
+1. `setup_hugepages`;
+2. `prepare_qemu_arguments`, che include anche gli argomenti VirtioFS e TPM in base alla configurazione;
+3. `setup_virtiofsd`;
+4. `setup_swtpm`.
+
+Quindi VirtioFS e TPM vengono avviati **dopo** la composizione dell'array QEMU. I rispettivi builder generano gli argomenti prima che i processi ausiliari siano avviati; la generazione della command line non costituisce una verifica che socket o daemon siano già pronti. Questo ordine è quello del sorgente e non è stato verificato dinamicamente.
 
 Nel cleanup centralizzato di `modules/misc.sh:cleanup_all` sono invocati `cleanup_hugepages`, `cleanup_virtiofsd` e `cleanup_swtpm`. I record FUN-095–FUN-110 riportano i chiamanti e le chiamate dirette rilevati. La ricerca è limitata ai call site controllati: non equivale ancora a un call graph completo dell'intero repository.
 

@@ -117,6 +117,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Verifica strutturale dopo gli aggiornamenti: `functions.csv` 110 record/18 colonne, `globals.csv` 164 record/14 colonne, `external-commands.csv` 5 record/18 colonne; nessuna riga con numero colonne errato. Verificata anche l'assenza di sequenze letterali `\n` residue in piano e TRACE. HEAD al controllo: `5173f574a1127ae5cd989ba1fae4c7b00688e2b2`. I test applicativi restano NOT_RUN; nessuna modifica al codice applicativo. |
 
+| 2026-12-26 (ora UTC non registrata) | Rettificata DOC-007 dopo il confronto puntuale con `launch.sh`: l'ordine corretto è `setup_hugepages` → `prepare_qemu_arguments` → `setup_virtiofsd` → `setup_swtpm`. La precedente scheda aveva confuso composizione degli argomenti e startup dei servizi; corretta la scheda builder e registrata la contraddizione. Evidenza statica, nessun servizio/test eseguito. HEAD remoto consultato prima della modifica: `18e3ab6abb8382c94214e729958281afedcef1cf`. |
+
 ## Risultato finale
 
 `Non concluso`.

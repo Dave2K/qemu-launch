@@ -64,6 +64,7 @@
 
 - [x] Prima ricostruzione statica dei builder globali e dei builder per device.
 - [x] Prima review semantica dei builder di supporto (grafica, audio, HugePages, CPU pinning, VirtioFS e TPM), con effetti host e questioni aperte documentati.
+- [x] Verificare l'ordine statico tra setup HugePages, composizione degli argomenti QEMU e avvio di VirtioFS/TPM; correggere la scheda in caso di divergenza.
 - [ ] Verificare gli argomenti prodotti con fixture e QEMU della versione di riferimento.
 - [ ] Registrare ordine e ripetizione degli argomenti.
 - [ ] Tracciare controller, bus, device, ID e dipendenze.

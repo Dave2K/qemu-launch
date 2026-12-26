@@ -176,3 +176,12 @@ Questi sono rischi e possibili incoerenze dedotti staticamente: non sono stati r
 - `modules/input.sh`
 - `launch.sh`
 - `docs/audit/inventories/function-declarations-current.csv`
+
+
+## OBS-013 — Ordine effettivo tra composizione argomenti e avvio servizi ausiliari
+
+La sequenza statica in `launch.sh` è: `setup_hugepages` → `prepare_qemu_arguments` → `setup_virtiofsd` → `setup_swtpm`. I builder VirtioFS e TPM aggiungono quindi gli argomenti all'array prima che i rispettivi processi ausiliari siano avviati.
+
+Una precedente versione della scheda dei builder riportava erroneamente l'avvio di VirtioFS e TPM prima di `prepare_qemu_arguments`. La scheda è stata corretta e la discrepanza è registrata come DOC-007. La sequenza è evidenza statica del sorgente; non sono stati avviati servizi né eseguiti test.
+
+**Implicazione documentale:** descrivere separatamente la fase di costruzione della command line e la fase di startup dei servizi; non dedurre la disponibilità dei socket dalla sola presenza degli argomenti QEMU.
