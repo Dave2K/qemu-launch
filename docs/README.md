@@ -16,5 +16,15 @@ La documentazione della futura architettura e del piano di migrazione è raccolt
 - [Matrice di parità funzionale](architecture/migration/functional-parity.md)
 - [Piano di migrazione](architecture/migration/README.md)
 - [Registro decisioni](architecture/migration/decisions.md)
+- [Tracciabilità generale](architecture/traceability.md)
 
-I documenti descrivono una proposta e una baseline da verificare. Non indicano che la migrazione Python sia già iniziata o che la parità funzionale sia stata dimostrata.
+## Audit della repository Bash
+
+Prima di implementare il motore Python, l'attuale repository viene analizzata e documentata in [audit/README.md](audit/README.md).
+
+- [Piano operativo dell'audit](audit/plan.md)
+- [Mappa iniziale dei sorgenti](audit/source-map.md)
+- [Inventari e modelli](audit/inventories/README.md)
+- [Prima scheda di launch.sh](audit/entrypoint/launch.sh.md)
+
+L'audit è una fase preliminare: la struttura e i registri sono stati creati, ma le voci non ancora verificate restano TODO/UNVERIFIED. Non indicano che la migrazione Python sia iniziata o che la parità funzionale sia stata dimostrata.

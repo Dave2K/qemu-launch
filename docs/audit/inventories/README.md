@@ -1,0 +1,22 @@
+# Registri dell'audit
+
+I CSV sono scaffolding iniziali con intestazioni, pronti per essere popolati. Ogni riga deve riferirsi alla baseline Git e contenere riferimenti puntuali al sorgente.
+
+| File | Scopo |
+|---|---|
+| [functions.csv](functions.csv) | Funzioni, chiamanti, dipendenze, input/output |
+| [globals.csv](globals.csv) | Variabili globali, lettori e scrittori |
+| [configuration.csv](configuration.csv) | Parametri, default, tipi e vincoli |
+| [external-commands.csv](external-commands.csv) | Comandi esterni e motivazione |
+| [side-effects.csv](side-effects.csv) | File, processi, socket, mount e cleanup |
+| [dependencies.csv](dependencies.csv) | Grafo delle dipendenze tra file/moduli |
+| [test-cases.csv](test-cases.csv) | Test, requisiti, prerequisiti ed evidenze |
+
+## Regole CSV
+
+- Una riga per elemento logico; usare ID stabili.
+- Percorsi relativi alla root repository.
+- Numeri di riga riferiti al commit baseline indicato.
+- Separare più valori con `;` solo se non è possibile una relazione normalizzata.
+- Non inserire password, token o dati sensibili.
+- Usare `UNVERIFIED` finché il collegamento non è controllato.

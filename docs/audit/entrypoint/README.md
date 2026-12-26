@@ -1,0 +1,30 @@
+# Audit entrypoint
+
+Sorgente primario: `launch.sh`.
+
+## Obiettivo
+
+Ricostruire in modo preciso il comportamento dell'applicazione dal processo iniziale fino all'avvio o alla terminazione di QEMU.
+
+## Attività
+
+- [ ] Identificare tutte le opzioni CLI, i default e gli errori d'uso.
+- [ ] Tracciare risoluzione di `SCRIPT_PATH`, `MODULES_PATH` e file di configurazione.
+- [ ] Elencare i file caricati con `source` nell'ordine esatto.
+- [ ] Separare bootstrap minimo, configurazione, rilevamento host e preparazione VM.
+- [ ] Documentare controlli KVM, PID file e verifica identità processo.
+- [ ] Ricostruire la sequenza delle fasi temporizzate.
+- [ ] Documentare preparazione HugePages, argomenti QEMU, VirtIOFS, TPM e permessi.
+- [ ] Ricostruire invocazione QEMU, log e codici di uscita.
+- [ ] Distinguere modalità daemon e foreground.
+- [ ] Documentare watcher e proprietà del cleanup.
+- [ ] Analizzare segnali e trap in ogni processo/subshell.
+- [ ] Definire test per fallimento di ogni fase.
+
+## Output
+
+- `launch.sh.md`: scheda del comportamento.
+- `../inventories/functions.csv`: funzioni e chiamanti.
+- `../inventories/globals.csv`: stato globale.
+- `../inventories/side-effects.csv`: risorse e cleanup.
+- matrice di parità aggiornata.

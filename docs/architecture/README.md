@@ -18,9 +18,9 @@ Definire prima dell'implementazione la struttura del futuro motore Python, i con
 7. **Sicurezza e cleanup:** ogni risorsa acquisita deve avere un proprietario e una procedura di rilascio, inclusi errori e interruzioni.
 8. **Testabilità:** le operazioni esterne devono essere incapsulate dietro interfacce sostituibili nei test.
 
-## Struttura documentale
+## Documentazione per area
 
-| Area | Specifica | Tracciabilità |
+| Area | Specifica architetturale | Tracciabilità |
 |---|---|---|
 | Core | [core/README.md](core/README.md) | [core/traceability.md](core/traceability.md) |
 | Configurazione | [config/README.md](config/README.md) | [config/traceability.md](config/traceability.md) |
@@ -33,6 +33,10 @@ Definire prima dell'implementazione la struttura del futuro motore Python, i con
 | Migrazione | [migration/README.md](migration/README.md) | [migration/traceability.md](migration/traceability.md) |
 
 La [tracciabilità generale](traceability.md) aggrega le aree e definisce gli ID, gli stati e i gate comuni.
+
+## Audit della repository sorgente
+
+La progettazione Python deve essere basata sull'audit dei sorgenti Bash correnti. Il piano operativo, gli inventari e le schede di analisi sono in [audit/README.md](../audit/README.md).
 
 ## Struttura software proposta
 
