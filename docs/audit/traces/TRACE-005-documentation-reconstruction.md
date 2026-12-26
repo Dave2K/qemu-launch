@@ -119,6 +119,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Rettificata DOC-007 dopo il confronto puntuale con `launch.sh`: l'ordine corretto è `setup_hugepages` → `prepare_qemu_arguments` → `setup_virtiofsd` → `setup_swtpm`. La precedente scheda aveva confuso composizione degli argomenti e startup dei servizi; corretta la scheda builder e registrata la contraddizione. Evidenza statica, nessun servizio/test eseguito. HEAD remoto consultato prima della modifica: `18e3ab6abb8382c94214e729958281afedcef1cf`. |
 
+| 2026-12-26 (ora UTC non registrata) | Completata la prima review semantica statica delle 11 funzioni di `modules/host_info.sh` e delle 7 funzioni di `modules/sw_support.sh`; aggiunti FUN-111–FUN-128 a `functions.csv`. Rilevati `HOST_INFO` come array associativo globale e tre variabili di iterazione senza `local` (`mod`, `exe`, `p`), aggiunte come VAR-165–VAR-168. Il rilevamento host legge `/proc`, `/sys`, `dmesg`, moduli e `/etc/os-release`; la verifica moduli può caricare `kvm`, `kvm_intel`/`kvm_amd` e, se VirtioFS è abilitato, `virtiofs`/`vhost` tramite `modprobe`. `verify_spice_client` richiede Remote Viewer major >= 8 e associazione GIO `spice+unix`. I test `test_environment_checks.sh` e `test_fix_permissions.sh` non coprono queste funzioni; nessun test eseguito. Nessuna procedura host eseguita. |
+
 ## Risultato finale
 
 `Non concluso`.

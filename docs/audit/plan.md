@@ -37,6 +37,7 @@
 - [x] Prima review semantica delle 28 funzioni `vm_device.sh`; registrati input/output, mutazioni, variabili globali implicite e chiamanti noti.
 - [x] Prima review semantica delle 22 funzioni nei sette builder device; registrati contratti statici, variabili globali, stato condiviso e call site noti.
 - [ ] Verificare con fixture le combinazioni controller/IOThread, l'ordine degli argomenti e i token QEMU generati.
+- [x] Prima review semantica statica di `modules/host_info.sh` (11 funzioni) e `modules/sw_support.sh` (7 funzioni); registrati contratti, dipendenze, effetti host e variabili implicite.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
