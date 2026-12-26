@@ -22,7 +22,7 @@ Questa review classifica i documenti presenti in `docs/` prima della migrazione 
 | `docs/architecture/migration/current-inventory.md` | Inventario storico/target | Fotografia della baseline `cbf56b4`; utile come storia della migrazione, non come inventario corrente. | Conservare in `docs.old/`; mantenere i blueprint con stato esplicito. |
 | `docs/architecture/**` | Blueprint architetturale | Python è decisione approvata; specifiche TOML e altre aree restano proposte. Non descrive l'implementazione Bash corrente. | Conservare; trasferire nella nuova documentazione come area target separata. |
 | `docs/audit/*-current.md`, `config/current-configuration-model.md` | Audit corrente | Baseline statica `2eed996`; documentano codice, inventari e limiti. I test runtime non sono stati eseguiti. | Migrare nella nuova `docs/audit/` preservando contenuti e provenienza. |
-| `docs/audit/inventories/**` | Inventari strutturati | 173 funzioni, 196 righe globals, 26 dipendenze, 29 side effects, 8 test case, 59 parametri config e 406 call site esterni. Copertura/semantica non uniforme; vedi README inventari. | Migrare nella nuova `docs/audit/inventories/`. |
+| `docs/audit/inventories/**` | Inventari strutturati | 173 funzioni, 196 righe globals, 26 dipendenze, 30 side effects, 8 test case, 59 parametri config e 406 call site esterni. Copertura/semantica non uniforme; vedi README inventari. | Migrare nella nuova `docs/audit/inventories/`. |
 | `docs/audit/findings/**`, `traces/**`, `WORKS.md`, `plan.md` | Registro audit | Contengono osservazioni, discrepanze e storia delle attività; non sono specifiche applicative. | Migrare integralmente nella nuova `docs/audit/`. |
 
 ## Gate prima della migrazione
@@ -30,7 +30,7 @@ Questa review classifica i documenti presenti in `docs/` prima della migrazione 
 1. Completare il confronto delle affermazioni operative con i sorgenti e associare ogni conferma/discrepanza a un riferimento.
 2. Verificare tutti i link Markdown relativi, inclusi link tra documenti che cambieranno percorso.
 3. Definire l'albero della nuova `docs/` e la mappa esplicita old path → new path.
-4. Spostare l'intera documentazione esistente in `docs.old/` con operazione Git che preservi contenuti e cronologia.
+4. Mantenere immutata la snapshot `docs.old/` già creata e verificata; non sovrascriverla con la nuova documentazione.
 5. Ricostruire `docs/` copiando/migrando soltanto i documenti audit correnti e i contenuti verificati; mantenere architettura target separata dall'implementazione.
 6. Verificare che ogni file originale sia presente in `docs.old/`, che nessun file sia stato perso e che tutti i link della nuova documentazione siano validi.
 

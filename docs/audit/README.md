@@ -7,6 +7,8 @@
 
 ## 1. Scopo
 
+La snapshot storica è conservata in [`../../docs.old/`](../../docs.old/README.md): 81 file (73 Markdown e 8 CSV), copiati al commit `4d07e5c88fff61282c01327e30e4c7537466892c` e verificati con SHA identici al tree sorgente di quel commit. I file originali restano in `docs/`; la snapshot non è una migrazione completata e va mantenuta immutata.
+
 Questa sezione documenta in modo verificabile l'implementazione Bash esistente, prima della progettazione e della migrazione del motore Python.
 
 L'audit deve chiarire:

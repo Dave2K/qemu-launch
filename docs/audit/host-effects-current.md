@@ -19,12 +19,15 @@
 | `modules/misc.sh:cleanup_all` | SIGTERM QEMU solo dopo verifica identità; rimozione PID file/socket; cleanup servizi e HugePages. | Processi e risorse runtime della VM. | Trap EXIT, watcher o flusso di arresto. |
 | `modules/hugepages.sh` | `sudo touch/chown/chmod` lock, scrittura `/proc/sys/vm/nr_hugepages`, creazione e modifica `/dev/hugepages`. | Contatore globale HugePages e directory host. | `HUGEPAGES_ENABLED=true`. |
 | `modules/virtiofs.sh` | Creazione directory condivisa; `chown` e `chmod 770`; avvio/terminazione virtiofsd; gestione PID/socket. | Directory host condivisa e processo ausiliario. | `VIRTIOFS_ENABLED=true`. |
+| `launch.sh:530` | Scrittura e sovrascrittura di `qemu_args.txt` con l'array completo degli argomenti QEMU. | File ignorato da Git nella directory del launcher; non rimosso dal codice. | Ogni avvio dopo la composizione degli argomenti; possibili sovrascritture concorrenti. |
 | `modules/swtpm.sh` | Creazione directory stato TPM, `chmod 700`, avvio/terminazione swtpm e gestione PID/socket/log. | Stato persistente TPM e processo ausiliario. | `SWTPM_ENABLED=true`. |
 | `modules/utils.sh:fix_kvm_perms` | `chown -R $USER:$USER "$WORKSPACE_PATH"` oltre a permessi KVM/HugePages. | Intero workspace, ricorsivamente. | La ricerca nel branch corrente ha trovato solo la dichiarazione, nessun chiamante. Non risulta nel flusso runtime osservato; non eseguirla. |
 
 ## 2. Servizi ausiliari e isolamento
 
 ### virtiofsd
+
+Il path `VIRTIOFSD_LOG_PATHFILE` è definito nel fallback ma non viene passato al daemon; stdout/stderr di virtiofsd sono rediretti a `/dev/null`. Il messaggio di debug che stampa il path non dimostra che il file venga scritto.
 
 Il comando di avvio costruisce opzioni tra cui:
 - `--shared-dir` e `--socket-path`;
@@ -79,7 +82,7 @@ La directory condivisa è impostata a `770` e assegnata all'utente/gruppo corren
 
 ## 5. Verifiche residue
 
-- Review semantica dei 29 side effect statici; nessuna operazione host è stata eseguita.
+- Review semantica dei 30 side effect statici; nessuna operazione host è stata eseguita.
 - Review semantica dei 406 call site statici in `inventories/external-commands.csv`: disponibilità dei binari, pacchetti richiesti, privilegi effettivi, gestione errori e rollback.
 - Verifica incrociata dei comandi dinamici e dei wrapper `SUDO_CMD`; l'inventario statico non dimostra che ogni ramo venga eseguito.
 - Verifica dei chiamanti di ogni helper con effetti host.

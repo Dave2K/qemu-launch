@@ -4,7 +4,7 @@
 
 - **ID:** TRACE-005
 - **Titolo:** Ricostruire la documentazione a partire dal comportamento effettivo del codice
-- **Descrizione:** analizzare il codice e le verifiche disponibili, confrontare i risultati con la documentazione attuale conservata in `docs.old/` e realizzare una nuova documentazione canonica in `docs/`.
+- **Descrizione:** analizzare il codice e le verifiche disponibili, confrontare i risultati con la documentazione attuale conservata in `docs/` e nella snapshot immutabile `docs.old/`, quindi realizzare una nuova documentazione canonica in `docs/`.
 - **Data apertura/registrazione:** 2026-12-26 21:52 UTC
 - **Data inizio effettivo:** 2026-12-26 21:52 UTC
 - **Data conclusione:** Non concluso.
@@ -183,6 +183,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Creato lo snapshot `docs.old/` al commit `4d07e5c`: 81 file copiati (73 Markdown, 8 CSV), confronto SHA 81/81 identico rispetto a `docs/`. La root `docs/` è stata lasciata intatta per consentire la ricostruzione progressiva; nessuna eliminazione o modifica applicativa. |
 
+| 2026-12-26 (ora UTC non registrata) | Review estesa a tutti i 136 file versionati e riconciliati gli indici: corretto il duplicato OBS-013 (la nota sull'ordine servizi è ora OBS-029), aggiunti OBS-030–OBS-035 per schema device, porte SATA, test zombie, propagazione errori builder, logging VirtIOFS e artefatto `qemu_args.txt`. Aggiunto EFF-030 e aggiornati inventario effetti, scheda host e comportamento operativo. Corretto il commit sorgente errato in VAR-164. Nessun sorgente applicativo modificato e test non eseguiti. |
+
 ## Risultato finale
 
 `Non concluso`.
@@ -214,3 +216,4 @@ La cronologia è append-only.
 - [Launcher](../../../launch.sh)
 - [Specifiche architetturali target](../../architecture/README.md)
 - [Registro discrepanze](../findings/discrepancies.md)
+- [Comportamento operativo corrente](../operations-current.md)

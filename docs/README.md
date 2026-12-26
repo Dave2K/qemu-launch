@@ -2,6 +2,8 @@
 
 Questa directory raccoglie la documentazione tecnica, architetturale, operativa e di audit del progetto.
 
+La snapshot storica della documentazione precedente è conservata in [`docs.old/`](../docs.old/README.md). La directory `docs/` resta la documentazione attiva in ricostruzione; `docs.old/` è il riferimento immutabile.
+
 ## Come orientarsi
 
 - **Guide tecniche** raccolgono note QEMU; non tutte le opzioni elencate sono esposte dal launcher né validate su una versione di riferimento.

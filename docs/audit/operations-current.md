@@ -17,7 +17,7 @@ Questa scheda descrive il comportamento implementato nella baseline indicata. No
 3. Il launcher richiede esplicitamente `-c <config_file>`; non seleziona un profilo predefinito.
 4. Il file VM viene caricato con `source`: `.conf` è codice Bash eseguibile e deve essere considerato input fidato.
 5. `modules/fallback_config.sh` completa i valori e costruisce i default dei device.
-6. Le richieste `VM_DEVICE_REQUESTED` sono tokenizzate separando gli spazi; il parser non interpreta quoting/escape e non preserva path con spazi. I limiti e le incongruenze della allow-list sono descritti in [OBS-025](findings/code-observations.md#obs-025--parser-device-non-quote-aware-e-senza-schema-dei-valori) e [OBS-029](findings/code-observations.md#obs-029--schema-dei-device-richiesti-non-allineato-ai-builder).
+6. Le richieste `VM_DEVICE_REQUESTED` sono tokenizzate separando gli spazi; il parser non interpreta quoting/escape e non preserva path con spazi. I limiti e le incongruenze della allow-list sono descritti in [OBS-025](findings/code-observations.md#obs-025--parser-device-non-quote-aware-e-senza-schema-dei-valori) e [OBS-029](findings/code-observations.md#obs-030--schema-dei-device-richiesti-non-allineato-ai-builder).
 
 ## Logging
 
@@ -98,6 +98,6 @@ Il menu di `tools.sh` contiene anche un'operazione manuale di terminazione QEMU.
 
 ## Test e limiti residui
 
-La suite `tests/run_linux_suite.sh` controlla sintassi Bash, compilazione Python e test Bash con mock. I test censiti restano `NOT_RUN` in questa review; il caso zombie in `test_process_manager.sh` non esercita il PID previsto (OBS-031). Restano inoltre da verificare con fixture l'allocazione dei controller/IOThread, l'esaurimento delle porte SATA e la propagazione degli errori dei builder (OBS-013, OBS-030, OBS-032).
+La suite `tests/run_linux_suite.sh` controlla sintassi Bash, compilazione Python e test Bash con mock. I test censiti restano `NOT_RUN` in questa review; il caso zombie in `test_process_manager.sh` non esercita il PID previsto (OBS-031). Restano inoltre da verificare con fixture l'allocazione dei controller/IOThread, l'esaurimento delle porte SATA, la propagazione degli errori dei builder, la allow-list device e il logging VirtIOFS (OBS-013, OBS-030–OBS-034); la persistenza dell'artefatto locale è registrata in OBS-035.
 
 Riferimenti principali: [lifecycle runtime](entrypoint/runtime-lifecycle-current.md), [effetti host](host-effects-current.md), [moduli runtime](modules/runtime-modules-current.md), [osservazioni codice](findings/code-observations.md), [inventario test](inventories/test-cases.csv).

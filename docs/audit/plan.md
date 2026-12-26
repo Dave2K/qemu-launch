@@ -37,6 +37,7 @@
 - [x] Prima review semantica delle 28 funzioni `vm_device.sh`; registrati input/output, mutazioni, variabili globali implicite e chiamanti noti.
 - [x] Prima review semantica delle 22 funzioni nei sette builder device; registrati contratti statici, variabili globali, stato condiviso e call site noti.
 - [ ] Verificare con fixture le combinazioni controller/IOThread, l'ordine degli argomenti e i token QEMU generati.
+- [x] Registrate le incoerenze statiche dei builder e del parser device (OBS-013, OBS-030, OBS-033); le correzioni applicative restano da testare.
 - [x] Prima review semantica statica di `modules/host_info.sh` (11 funzioni) e `modules/sw_support.sh` (7 funzioni); registrati contratti, dipendenze, effetti host e variabili implicite.
 - [x] Prima review semantica statica di `modules/misc.sh` e `modules/utils.sh`; registrati cleanup, riparazioni host, duplicazioni e scope implicito.
 - [x] Prima review semantica statica di `tools.sh` e `tools_utils.sh`; catalogati menu, hotplug USB, shutdown, terminazione e diagnostica.
@@ -111,7 +112,8 @@
 - [ ] Inventariare binari, pacchetti, moduli kernel e gruppi richiesti.
 - [x] Prima identificazione delle operazioni privilegiate e dei principali comandi sudo.
 - [x] Prima matrice dei principali side effect su processi, file, socket, permessi, kernel e configurazione boot.
-- [x] Review statica di tutti i 29 side effect registrati; classificati privilegi, condizioni, cleanup e rischi noti.
+- [x] Review statica di tutti i 30 side effect registrati; classificati privilegi, condizioni, cleanup e rischi noti.
+- [x] Aggiunto l'artefatto persistente `qemu_args.txt` all'inventario effetti (EFF-030); identificato il path VirtIOFS non collegato al daemon (OBS-034).
 - [ ] Verificare dinamicamente ownership/rollback in ambiente isolato e controllato.
 - [ ] Documentare cleanup normale, errore parziale e crash.
 - [ ] Analizzare VFIO/IOMMU solo in modalità read-only.
@@ -135,7 +137,6 @@
 - [x] Prima classificazione statica dei sette test Bash e del runner Linux; inventario 8 record complessivi.
 - [ ] Eseguire la suite in ambiente Linux controllato e registrare output/ambiente.
 - [ ] Associare ogni test ai requisiti verificati e completare le lacune dell'inventario.
-- [ ] Associare ogni test ai requisiti verificati.
 - [ ] Registrare prerequisiti, privilegi, hardware e side effect.
 - [ ] Definire test unitari senza QEMU reale.
 - [ ] Definire test d'integrazione con processi fake.

@@ -166,19 +166,7 @@ Questi sono rischi e possibili incoerenze dedotti staticamente: non sono stati r
 
 **Azione suggerita:** creare fixture con due device dello stesso gruppo e opzioni IOThread differenti; verificare la generazione degli argomenti, la gestione dei controller e la validità dei token prodotti. Nessuna modifica applicativa è stata effettuata.
 
-## Riferimenti
-
-- `modules/misc.sh`
-- `modules/utils.sh`
-- `modules/vm_config.sh`
-- `modules/qemu_arguments.sh`
-- `modules/graphic.sh`
-- `modules/input.sh`
-- `launch.sh`
-- `docs/audit/inventories/function-declarations-current.csv`
-
-
-## OBS-013 — Ordine effettivo tra composizione argomenti e avvio servizi ausiliari
+## OBS-029 — Ordine effettivo tra composizione argomenti e avvio servizi ausiliari
 
 La sequenza statica in `launch.sh` è: `setup_hugepages` → `prepare_qemu_arguments` → `setup_virtiofsd` → `setup_swtpm`. I builder VirtioFS e TPM aggiungono quindi gli argomenti all'array prima che i rispettivi processi ausiliari siano avviati.
 
@@ -314,3 +302,54 @@ La ricerca dei riferimenti nei 49 file `.sh`/`.py` tracciati non ha trovato call
 `VM_CONFIG` e `VM_DEVICES` sono array associativi globali, inizializzati in `fallback_config.sh` e popolati dalle pipeline `build_vmconfig()`/`build_vmdevices()`. Le funzioni `set_config_param()` e `set_device_param()` scrivono nello stato globale; getter e builder lo leggono. Il lifetime coincide con il processo shell del launcher.
 
 Lo stato HugePages (`HUGEPAGES_PAGES_ALLOCATED`, `HUGEPAGES_PAGES_RESERVED`, `HUGEPAGES_ALLOCATION_SUCCESS`) è scritto da `setup_hugepages()` e aggiornato da `cleanup_hugepages()`; `prepare_qemu_arguments()` usa il flag di successo per decidere gli argomenti QEMU. Non è stato eseguito alcun test o accesso a `/proc/sys/vm/nr_hugepages`.
+
+
+## OBS-030 — Schema dei device richiesti non allineato ai builder
+
+In `modules/fallback_config.sh`, `VM_DEVICE_TYPES_SUPPORTED` include nomi non definiti (`DEVICE_TYPE_MEDIACDROM_NAME`, `DEVICE_TYPE_MEDIADISK_NAME`, `DEVICE_TYPE_IDE_NAME`) e tipi interni (`controller`, `namespace`, `iothread`). `device_type_is_supported()` usa questo array per validare le richieste utente, ma `build_vmdevices()` non ha dispatch per i tre tipi interni: una richiesta esplicita può superare la prima validazione e fallire nella fase successiva. Le espansioni delle costanti non definite producono inoltre elementi vuoti nell'array.
+
+La lista `VM_DEVICE_PARAMS_SUPPORTED` non comprende `interface`, `bus`, `multi-queue` e `vectors`, benché i builder e i profili usino tali chiavi. I valori forniti dai profili sono applicati dopo il controllo delle chiavi; gli override espliciti dell'utente possono invece essere rifiutati come parametri non supportati.
+
+**Azione suggerita:** separare i tipi ammessi in `VM_DEVICE_REQUESTED` dai tipi sintetici interni e allineare la allow-list dei parametri ai consumer effettivi. Aggiungere test positivi/negativi per ogni tipo e parametro. Nessuna modifica applicativa applicata.
+
+## OBS-031 — Esaurimento delle porte SATA non rilevato nel ramo automatico
+
+In `modules/device/sata.sh:sata_attach_device()`, il valore iniziale `{auto}` viene sostituito soltanto quando il ciclo trova una porta libera. Se tutte le porte sono occupate, la variabile resta `{auto}`; il controllo successivo cerca una stringa vuota e quindi non rileva l'esaurimento. Il valore sentinella può essere memorizzato come porta e produrre un argomento QEMU non valido.
+
+**Azione suggerita:** rappresentare separatamente l'esito dell'allocazione, rifiutare l'assenza di una porta e testare capacità piena, capacità disponibile e porta esplicita duplicata. Nessun test è stato eseguito.
+
+## OBS-032 — Caso zombie del test process manager non esercita il percorso previsto
+
+In `tests/test_process_manager.sh`, il caso descritto come verifica di un processo zombie invoca `qemu_process_matches_vm "$"` invece di usare il PID mock `$TEST_PID`. Il valore passato non è numerico e il controllo termina prima di arrivare alla lettura di `/proc/<pid>/stat`; il caso può quindi passare senza esercitare `process_is_zombie()`.
+
+**Conseguenza:** l'affermazione che il test copra il riconoscimento di un processo zombie è eccessiva. Il test è classificato NOT_RUN e, anche dopo l'esecuzione, quel caso andrà corretto prima di considerare coperto il ramo zombie. Nessun test è stato eseguito.
+
+## OBS-033 — Il wrapper dei builder non propaga il codice di uscita
+
+`modules/qemu_arguments.sh:add_qemu_args_by_builder()` invoca la funzione builder senza controllarne il codice di uscita e prosegue con l'append dell'array temporaneo. Il launcher non abilita globalmente `errexit`; di conseguenza un builder che restituisce un errore senza terminare il processo può essere mascherato dal successivo comando di append, e `prepare_qemu_arguments()` può apparire riuscita.
+
+**Azione suggerita:** propagare esplicitamente lo status del builder e aggiungere un test con builder mock che restituisce un codice non-zero. Nessuna modifica applicativa applicata.
+
+## OBS-034 — Path del log VirtIOFS definito ma non collegato al daemon
+
+`modules/fallback_config.sh` definisce `VIRTIOFSD_LOG_PATHFILE`, ma `setup_virtiofsd()` non passa un'opzione `--log-file` al processo. stdout e stderr del daemon vengono rediretti a `/dev/null`; il path configurato viene soltanto riportato in un messaggio `log_debug`. La destinazione effettiva dell'eventuale logging interno non è dimostrata dalla lettura statica.
+
+**Azione suggerita:** decidere se il logging deve essere disabilitato, inviato a un file o gestito dal journal; allineare configurazione, comando e documentazione e aggiungere un test del percorso scelto. Nessuna modifica applicativa applicata.
+
+## OBS-035 — File qemu_args.txt persistente non censito nell'inventario effetti
+
+`launch.sh` scrive ogni avvio l'intero array di argomenti in `${SCRIPT_PATH}/qemu_args.txt`. Il file è ignorato da Git tramite `.gitignore`, ma il launcher non lo rimuove né ne limita la persistenza; una nuova esecuzione lo sovrascrive. Avvii concorrenti dalla stessa directory possono sovrascrivere il medesimo file.
+
+**Azione suggerita:** decidere esplicitamente se mantenere l'artefatto diagnostico, renderlo opzionale o usare un path temporaneo per esecuzione; documentare retention, permessi e concorrenza. Aggiungere il file all'inventario degli effetti collaterali. Nessuna modifica applicativa applicata.
+
+
+## Riferimenti
+
+- `modules/misc.sh`
+- `modules/utils.sh`
+- `modules/vm_config.sh`
+- `modules/qemu_arguments.sh`
+- `modules/graphic.sh`
+- `modules/input.sh`
+- `launch.sh`
+- `docs/audit/inventories/function-declarations-current.csv`
