@@ -78,6 +78,16 @@ Input/output, globali, effetti e contratti di errore non sono stati completati e
 
 **Azione suggerita:** analizzare puntualmente `modules/vm_device.sh` e poi i builder device, verificando i chiamanti sull'intero branch.
 
+## OBS-009 — Gestione dispositivi e costruzione argomenti QEMU
+
+Sono state catalogate 53 dichiarazioni: 28 funzioni in `modules/vm_device.sh`, 23 funzioni nei sette moduli `modules/device/*.sh` e 3 funzioni in `modules/qemu_arguments.sh`. Il catalogo riporta gli intervalli di riga e le chiamate dirette rilevate nel sottoinsieme analizzato.
+
+La review statica di `build_qemu_device_args` mostra un dispatch per tipo di dispositivo verso builder specifici; `prepare_qemu_arguments` invoca una sequenza di builder e compone l'array degli argomenti. Questa osservazione descrive il flusso nel codice, non dimostra che QEMU accetti gli argomenti risultanti.
+
+I chiamanti esterni non sono stati cercati in modo esaustivo su tutti i file. Input/output completi, globali, effetti collaterali e gestione errori sono ancora da verificare; i relativi campi restano `UNVERIFIED`.
+
+**Azione suggerita:** completare la review semantica di questi record e poi analizzare i builder non ancora coperti (grafica, audio, hugepages, share, CPU pinning e TPM).
+
 ## Riferimenti
 
 - `modules/misc.sh`

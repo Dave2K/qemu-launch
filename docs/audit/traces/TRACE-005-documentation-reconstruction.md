@@ -97,6 +97,8 @@ La cronologia è append-only.
 
 | 2026-12-26 (ora UTC non registrata) | Censite le 20 funzioni di `modules/vm_config.sh` in `functions.csv`, con intervalli di riga, riferimenti esterni rilevati e chiamate interne staticamente individuate. Non sono stati inferiti input/output, globali, side effect o contratti di errore non ancora analizzati: tali campi restano `UNVERIFIED`. Il parsing della configurazione non è stato eseguito e nessun file `.conf` è stato caricato come codice durante l'audit. |
 
+| 2026-12-26 (ora UTC non registrata) | Aggiunte 53 dichiarazioni a `functions.csv`: 28 funzioni di `modules/vm_device.sh`, 23 funzioni dei builder in `modules/device/*.sh` e 3 funzioni in `modules/qemu_arguments.sh`. Sono stati registrati gli intervalli di riga, le chiamate dirette tra i file analizzati e i riferimenti esterni trovati nel sottoinsieme esaminato. Questo non è ancora un call graph completo del repository: i chiamanti esterni possono mancare e input/output, globali, side effect e contratti di errore restano `UNVERIFIED`. Il builder QEMU instrada i tipi di dispositivo verso builder specifici e aggiunge argomenti a un array; nessun processo QEMU è stato avviato. |
+
 ## Risultato finale
 
 `Non concluso`.
@@ -116,6 +118,8 @@ La cronologia è append-only.
 - [Strumenti runtime](../tools/tools-runtime-current.md)
 - [Dichiarazioni funzioni correnti](../inventories/function-declarations-current.csv)
 - [Inventario funzioni analizzate](../inventories/functions.csv)
+- [Builder QEMU](../../../modules/qemu_arguments.sh)
+- [Gestione dispositivi VM](../../../modules/vm_device.sh)
 - [Osservazioni strutturali codice](../findings/code-observations.md)
 - [Lifecycle runtime corrente](../entrypoint/runtime-lifecycle-current.md)
 - [Trace di audit Bash](TRACE-002-audit-bash.md)

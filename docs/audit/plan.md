@@ -32,6 +32,8 @@
 - [x] Estendere la review statica a `modules/logging.sh` e `modules/error_handling.sh` (13 funzioni).
 - [x] Censire le 20 funzioni dichiarate in `modules/vm_config.sh`, registrando intervalli, riferimenti esterni e chiamate interne staticamente rilevate.
 - [ ] Verificare input/output, globali, side effect e chiamanti delle funzioni di configurazione; i campi non analizzati restano UNVERIFIED.
+- [x] Censire le 28 funzioni di `modules/vm_device.sh`, le 23 funzioni dei sette builder device e le 3 funzioni di `modules/qemu_arguments.sh`, con intervalli e chiamate dirette rilevate staticamente.
+- [ ] Verificare input/output, globali, side effect e contratti di errore per queste funzioni; i campi non analizzati restano UNVERIFIED.
 - [ ] Estendere la review delle dichiarazioni e completare il call graph per gli altri moduli.
 - [ ] Completare chiamanti e chiamate effettuate; nella prima tranche i chiamanti sono parziali e marcati nel campo status.
 - [x] Prima estrazione delle dichiarazioni top-level di `fallback_config.sh` e di sei variabili globali dichiarate in moduli runtime (141 voci totali).
