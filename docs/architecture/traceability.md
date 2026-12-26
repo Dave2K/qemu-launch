@@ -1,7 +1,8 @@
 # Tracciabilità generale — qemu-launch Python migration
 
 > Stato: baseline iniziale, incompleta.  
-> Branch di lavoro: `docs/python-migration-blueprint`.  
+> Baseline sorgente: commit `cbf56b4500bb0f80a26ccb7ebfc0393533d1f37c`, originariamente sul branch `docs/python-migration-blueprint`.  
+> Branch di manutenzione documentale: `fix/runtime-lifecycle-safety`.  
 > Scopo: mantenere una catena bidirezionale tra repository Bash, requisiti, architettura Python, implementazione e test.
 
 ## 1. Scopo e regole
