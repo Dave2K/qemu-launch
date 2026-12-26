@@ -61,6 +61,8 @@ Le tracce sono append-only: gli eventi già registrati non si riscrivono. Le cor
 - [Piano e ordine delle attività](plan.md)
 - [Mappa storica dei sorgenti — baseline cbf56b4](source-map.md)
 - [Mappa dei sorgenti — baseline corrente fix/runtime-lifecycle-safety](source-map-current.md)
+- [Mappa dei moduli runtime correnti](modules/runtime-modules-current.md)
+- [Lifecycle runtime corrente](entrypoint/runtime-lifecycle-current.md)
 - [Registro delle discrepanze tra documentazione e codice](findings/discrepancies.md)
 - [Inventario iniziale delle dichiarazioni di funzione](inventories/function-declarations-initial.md)
 - [Scheda iniziale di launch.sh](entrypoint/launch.sh.md)
