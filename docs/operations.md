@@ -5,6 +5,16 @@
 
 Questa pagina raccoglie il comportamento operativo introdotto nella fase di stabilizzazione del launcher. Non sostituisce l'indice generale, le guide tecniche QEMU o le procedure specifiche dell'ambiente.
 
+## Errori e chiusura del launcher
+
+Quando il launcher termina con un codice diverso da zero, completa prima l'eventuale
+pulizia delle risorse e poi, se è collegato a un terminale, mostra
+**"Errore: premi INVIO per chiudere..."** e attende INVIO. La pausa è gestita dal
+terminale di controllo (`/dev/tty`), quindi resta disponibile anche se stdin è
+reindirizzato. In esecuzioni non interattive, come CI o script automatizzati, la
+pausa viene saltata per evitare blocchi. Sono inclusi anche gli errori iniziali
+precedenti al caricamento dei moduli.
+
 ## Profilo Ubuntu e SPICE
 
 Il profilo presente nella repository è `ubuntu.conf`: Ubuntu 26.04 Desktop, 6 GiB RAM,
