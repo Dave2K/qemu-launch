@@ -21,7 +21,7 @@ Il registro e la TRACE devono essere coerenti. Ogni cambio di stato va riportato
 | TRACE-004 | Definire e applicare gli standard documentali | **In corso** | Attivo | Alta | Concordare il trattamento delle guide tecniche QEMU non ancora verificate | [TRACE-004](traces/TRACE-004-documentation-standards.md) |
 | TRACE-005 | Ricostruire il comportamento del codice e migrare la documentazione verificata | **In lavorazione** | Attivo | Alta | Risolvere con fixture i rilievi OBS-030–OBS-035; completare il call graph delle 150 funzioni con caller parziale, readers/writers delle 187 globals residue e la review semantica dei 406 comandi; verificare anchor/link HTML e ricostruire `docs/` usando `docs.old/` come snapshot immutabile | [TRACE-005](traces/TRACE-005-documentation-reconstruction.md) |
 | TRACE-003 | Progettare e realizzare il gestore multi-VM testuale | **Da iniziare** | Futuro, subordinato a TRACE-001 | Media | Avviare la progettazione solo dopo la conclusione del lavoro autosize | [TRACE-003](traces/TRACE-003-vm-manager.md) |
-| TRACE-006 | Preparare la repository pubblica e integrare il branch di lavoro in main | **Concluso** | Immediato | Alta | Nessuno per l'integrazione; restano le attività di governance in repository-publication.md | [TRACE-006](traces/TRACE-006-publication-and-main-integration.md) |
+| TRACE-006 | Preparare la repository pubblica e integrare il branch di lavoro in main | **Concluso** | Immediato | Alta | Nessuno; le opzioni amministrative descritte in repository-publication.md non bloccano il progetto | [TRACE-006](traces/TRACE-006-publication-and-main-integration.md) |
 
 ## 3. Stati dei lavori
 
