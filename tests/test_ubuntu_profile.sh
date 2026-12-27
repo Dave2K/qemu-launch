@@ -27,9 +27,9 @@ bash -c '
     [[ "$SPICE_PARAMS" == *"unix=on,addr=$SPICE_SOCKET_PATHFILE"* ]]
     [[ "$SPICE_SOCKET_PATHFILE" == *"/qemu-launch/VM-Windows/spice.sock" ]]
     [[ "$STORAGE_ISOFILES_PATH" == "/home/davide/Scaricati/ISO" ]]
-    printf "%s\\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file=$STORAGE_ISOFILES_PATH/ubuntu-26.04.1-desktop-amd64.iso"
-    printf "%s\\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
+    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file=$STORAGE_ISOFILES_PATH/ubuntu-26.04.1-desktop-amd64.iso"
+    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
 ' _ "$ROOT"
 
-printf '%s\\n' "PASS: Ubuntu e Windows configurano entrambi due device QXL senza risoluzioni o output fissati"
-printf '%s\\n' "PASS: profilo Ubuntu conserva SPICE, Remote Viewer, clipboard, q35, disco VirtIO e CD-ROM ISO"
+printf '%s\n' "PASS: Ubuntu e Windows configurano entrambi due device QXL senza risoluzioni o output fissati"
+printf '%s\n' "PASS: profilo Ubuntu conserva SPICE, Remote Viewer, clipboard, q35, disco VirtIO e CD-ROM ISO"
