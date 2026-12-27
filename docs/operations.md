@@ -28,8 +28,11 @@ quando `QEMU_WINDOW=true`; non è la modalità selezionata da `ubuntu.conf`.
 La disponibilità di `spice-app` dipende dalla build QEMU e può essere controllata
 con `qemu-system-x86_64 -display help`.
 
-La clipboard richiede sia `VM_CLIPBOARD_ENABLED=true) e il canale QEMU, sia
-l'agente attivo nel guest.
+La clipboard richiede `VM_CLIPBOARD_ENABLED=true`, il canale QEMU e l'agente
+attivo nel guest.
+
+Il profilo contiene percorsi host specifici (`/home/davide` e `/run/user/1000`):
+prima dell'uso vanno adattati all'utente e ai percorsi effettivi del sistema host.
 
 ## Logging globale
 
@@ -46,7 +49,7 @@ Qualsiasi altro valore entra nel ramo di disabilitazione.
 
 Il log interno QEMU (`-D/-d`) e la redirezione stdout/stderr sono canali distinti.
 Disabilitare il primo non elimina la cattura temporanea usata per diagnosticare un
-errore di avvio. Questa distinzione è importante: `LOG_ENABLED=false) non equivale
+errore di avvio. Questa distinzione è importante: `LOG_ENABLED=false` non equivale
 all'assenza assoluta di output diagnostico temporaneo.
 
 ### Seccomp di virtiofsd
