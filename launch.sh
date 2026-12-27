@@ -495,6 +495,7 @@ run_timed_step "Rilevamento hardware host" detect_host_info || die
 
 run_timed_step "Configurazione VM" build_vmconfig || die
 run_timed_step "Configurazione dispositivi VM" build_vmdevices || die
+run_timed_step "Verifica file dischi e ISO" validate_device_files || die
 
 # Verifica dipendenze e permessi
 run_timed_step "Verifica privilegi sudo" verify_sudo_privileges || die
