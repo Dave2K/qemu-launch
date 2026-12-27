@@ -1,6 +1,6 @@
 # Stato della repository pubblica e integrazione
 
-**Ultimo aggiornamento:** 2026-12-27  
+**Ultimo aggiornamento:** 2026-12-27 (verifica successiva al merge)  
 **Repository:** [Dave2K/qemu-launch](https://github.com/Dave2K/qemu-launch)  
 **Branch integrato:** `fix/runtime-lifecycle-safety`  
 **PR:** [#2](https://github.com/Dave2K/qemu-launch/pull/2)  
@@ -15,14 +15,14 @@ Questo documento registra fatti osservati tramite le API pubbliche GitHub e le a
 | Visibilità | Public |
 | Repository archiviata | No |
 | Branch predefinito | `main` |
-| HEAD `main` dopo il merge | `70eb4e6417c3536631a616b7bd7cb80f6eda9c33` |
+| HEAD `main` | `563488f8962e7bc362094554da5f78bd75c6e491` |
 | Branch di lavoro integrato | `fix/runtime-lifecycle-safety` |
 | Commit del branch integrato | `ea361cb95e34185a0414fdf6d9d5a753e380e719` |
 | Pull request | #2, chiusa e merged |
 | Branch protetti | Nessuno dei quattro branch elencati risulta protetto |
 | Licenza GitHub | Il metadato repository non dichiara una licenza |
 | Workflow CI | `.github/workflows/validate-shell.yml` |
-| `comportamento.md` | Non trovato nel tree ricorsivo del branch analizzato |
+| `comportamento.md` | Non trovato nel tree ricorsivo di `main` (222 file) |
 
 Prima del merge il branch di lavoro era 530 commit avanti e 0 indietro rispetto a `main`. Il merge commit ha integrato il branch in `main`; il branch di lavoro conserva la propria punta precedente al merge e risulta quindi indietro di un solo merge commit.
 
@@ -55,19 +55,24 @@ Risultati riportati dal runner:
 
 Il workflow non avvia QEMU/KVM e non verifica passthrough PCI/USB, firmware, GPU, HugePages o accesso reale a dispositivi host. L'esito verde non equivale quindi a una validazione runtime completa.
 
-## 4. Attività di governance ancora aperte
+## 4. Stato delle impostazioni e delle attività facoltative
 
-- Scegliere e aggiungere una licenza appropriata.
-- Valutare protezione di `main` e regole per le pull request.
-- Valutare `SECURITY.md` e una procedura per la segnalazione privata delle vulnerabilità.
-- Effettuare una scansione dedicata della cronologia Git per segreti e dati personali; la sola ricerca nei file correnti non sarebbe sufficiente.
-- Decidere se `main` debba restare la linea di rilascio o se serva una diversa politica di branch.
-- Valutare se riallineare/eliminare il branch di lavoro dopo il merge, secondo la politica Git adottata.
+Questi punti non sono decisioni necessarie per usare la repository o per considerare concluso il merge. Sono osservazioni e possibili interventi di governance; non bloccano il lavoro corrente.
 
-Queste attività non sono state considerate completate dal merge.
+| Tema | Stato verificato | Significato pratico |
+|---|---|---|
+| Licenza | Nessuna licenza dichiarata nei metadati GitHub | La pubblicazione è pubblica, ma non concede automaticamente una licenza open source. Aggiungerne una richiede che il titolare scelga i termini. |
+| Protezione di `main` | Non attiva | Il branch può ricevere push diretti. È possibile attivare regole di protezione, ma non è un prerequisito tecnico del progetto. |
+| `SECURITY.md` e segnalazioni private | Non verificati/presenti | Miglioramento consigliabile se il progetto vuole formalizzare la gestione delle vulnerabilità; non è una dipendenza del launcher. |
+| Scansione della cronologia Git | Non eseguita in questa attività | Controllo di sicurezza distinto; non si può dedurre l'assenza di segreti dalla sola ispezione dei file correnti. |
+| Politica dei branch | `main` è il branch predefinito; esistono altri tre branch non protetti | La politica di rilascio può restare quella attuale. Cambiarla è facoltativo. |
+| PR #1 | Ancora aperta in stato draft da `fix/phase1-stabilization` verso `main` | È una proposta separata e non è stata inclusa nella PR #2. Va esaminata solo se si intende integrare quel lavoro. |
+| Branch `fix/runtime-lifecycle-safety` | Ancora presente al commit integrato `ea361cb...` | Non è necessario eliminarlo. La sua conservazione è innocua e lascia disponibile il riferimento al branch sorgente. |
+
+**In sintesi:** non ci sono decisioni aperte che impediscano di proseguire sul branch `main`. L'unica scelta con conseguenze legali per la distribuzione è l'eventuale licenza; le altre voci sono opzioni amministrative o controlli separati.
 
 ## 5. Provenienza e limiti
 
-I dati relativi a visibilità, branch, commit, PR e workflow sono fotografie al momento della verifica GitHub del 2026-12-27. Devono essere aggiornati se cambiano repository, branch o impostazioni.
+I dati relativi a visibilità, branch, commit, PR e workflow sono fotografie della verifica GitHub del 2026-12-27, aggiornata dopo il merge sul nuovo HEAD di `main`. Devono essere aggiornati se cambiano repository, branch o impostazioni.
 
 L'assenza di `comportamento.md` è riferita al tree ricorsivo del branch analizzato; non prova l'assenza di un documento omonimo in una copia locale o in una Library esterna alla repository.
