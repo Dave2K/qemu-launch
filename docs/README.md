@@ -64,7 +64,8 @@ Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio T
 
 - [Note operative correnti](operations.md): profilo Ubuntu, modalità SPICE, logging, servizi ausiliari e validazione CI.
 - [Operazioni legacy](../docs.old/operations.md): note storiche da confrontare con il codice.
-- [Comportamento operativo corrente](audit/operations-current.md): ricostruzione statica del launcher e dei servizi.
+- [Comportamento operativo documentato](operations.md): profilo Ubuntu, modalità SPICE, logging, servizi ausiliari e validazione CI.
+- [Baseline di audit operativo](audit/operations-current.md): fotografia statica riferita al commit indicato nel documento, non automaticamente all'HEAD attuale.
 - [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): dettagli diagnostici e storico preesistente del problema; il relativo stato del lavoro è riportato in [TRACE-001](audit/traces/TRACE-001-autosize-spice.md).
 
 ## Governance e pubblicazione
