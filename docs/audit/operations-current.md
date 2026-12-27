@@ -1,4 +1,4 @@
-# Comportamento operativo corrente
+# Comportamento operativo — baseline auditata
 
 ## Provenienza e limiti
 
@@ -8,7 +8,7 @@
 - Evidenza: lettura statica di launcher, moduli runtime, configurazioni e test.
 - Test runtime: non eseguiti. Nessuna VM, QEMU, virtiofsd o swtpm è stata avviata durante questa review.
 
-Questa scheda descrive il comportamento implementato nella baseline indicata. Non è una procedura di installazione, non certifica la compatibilità con una release QEMU e non sostituisce la review degli effetti host.
+Questa scheda è una fotografia statica del comportamento implementato alla baseline indicata, non una descrizione certificata dell'HEAD attuale di `main`. Non è una procedura di installazione, non certifica la compatibilità con una release QEMU e non sostituisce la review degli effetti host. Per le note operative aggiornate vedere [operations.md](../operations.md).
 
 ## Avvio e configurazione
 
