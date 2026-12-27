@@ -15,6 +15,7 @@ DEVICE_PARAM_PORT_NAME=port
 DEVICE_PARAM_BUS_NAME=bus
 
 OPTIONAL_ARGS=""
+QEMU_USB_CONTROLLER_ALREADY_ADDED["qemu-xhci_1"]=""
 get_qemu_params() { printf '%s' "$OPTIONAL_ARGS"; }
 get_device_id() { [[ "$1" == "2" ]] && printf '%s' "qemu-xhci_1"; }
 get_device_param() {
