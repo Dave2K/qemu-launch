@@ -86,7 +86,7 @@ qemu_scsi_attach_device() {
     # Parametri drive essenziali con if=none
     local scsi_args
     qemu_drive_attach_device "$index" scsi_args
-    a_ref+=(${scsi_args[*]})
+    a_ref+=("${scsi_args[@]}")
 
     local index_controller=$(get_device_param "$index" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
     local controller_id=$(get_device_id "$index_controller")

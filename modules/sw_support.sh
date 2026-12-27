@@ -180,9 +180,28 @@ function verify_dependencies() {
     log_operation "Controllo dipendenze principali ..."
 
     declare -A deps=(
-        # ["remote-viewer"]="virt-viewer"
         ["groups"]="coreutils"  # Per il comando groups
+        ["pgrep"]="procps"     # Ricerca delle istanze QEMU senza PID file
     )
+
+    if [[ -x "$QEMU_BIN_PATHFILE" ]]; then
+        :
+    elif command -v "$QEMU_BIN_PATHFILE" >/dev/null 2>&1; then
+        :
+    else
+        log_error "Binario QEMU non disponibile o non eseguibile: $QEMU_BIN_PATHFILE"
+        return 1
+    fi
+
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" && "$QEMU_DAEMONIZE" != "true" ]]; then
+        log_error "DISPLAY_REMOTE_VIEWER=true richiede QEMU_DAEMONIZE=true."
+        return 1
+    fi
+
+    if [[ "$SWTPM_ENABLED" == "true" ]] && ! command -v swtpm >/dev/null 2>&1; then
+        log_error "swtpm richiesto ma non disponibile nel PATH."
+        return 1
+    fi
 
     if [[ "$VIRTIOFS_ENABLED" == "true" ]]; then
         deps["$VIRTIOFSD_BIN_PATHFILE"]="virtiofsd"
@@ -196,6 +215,14 @@ function verify_dependencies() {
 
     if [[ "${DISPLAY_SPICEAPP:-false}" == "true" && "${QEMU_WINDOW:-false}" == "true" ]]; then
         verify_spice_client
+    elif [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        log_operation "Verifica client Remote Viewer ..."
+        if ! check_bin remote-viewer; then
+            log_error "Client Remote Viewer non installato o non disponibile nel PATH."
+            log_error "Installa il pacchetto richiesto: sudo apt install virt-viewer"
+            die
+        fi
+        log_success "Client Remote Viewer disponibile"
     fi
 
     log_success "Controllo dipendenze principali verificati"

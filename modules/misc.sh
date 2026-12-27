@@ -1,179 +1,148 @@
 #!/bin/bash
 # File: modules/misc.sh
 
-# Verifica ambiente di lavoro con opzione interattiva
+# Verifica ambiente di lavoro con opzione interattiva.
+# Le correzioni vengono verificate; l'aggiunta al gruppo kvm richiede un nuovo login.
 check_environment() {
     log_operation "Verifica ambiente e permessi ..."
-    
+
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local hugepages_path="${HUGEPAGES_PATH:-/dev/hugepages}"
+    local cpuinfo_path="${CPUINFO_PATH:-/proc/cpuinfo}"
+    local current_user user_groups answer
     local issues_found=false
-    local fix_applied=false
-    
-    # 1. Verifica gruppo KVM
-    if ! groups | grep -q '\bkvm\b'; then
-        issues_found=true
+
+    current_user="$(id -un)" || {
+        log_error "Impossibile determinare l'utente corrente."
+        return 1
+    }
+    user_groups="$(id -nG "$current_user")" || {
+        log_error "Impossibile verificare i gruppi dell'utente."
+        return 1
+    }
+
+    # 1. Gruppo KVM: usermod non aggiorna i gruppi del processo corrente.
+    if [[ " $user_groups " != *" kvm "* ]]; then
         echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: L'utente $(whoami) non è nel gruppo kvm"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Aggiungi l'utente al gruppo kvm:"
-        echo "     sudo usermod -aG kvm $(whoami)"
-        echo "  2. Riloggati o esegui:"
-        echo "     newgrp kvm"
-        echo "  3. Verifica con:"
-        echo "     groups | grep kvm"
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+        echo "ATTENZIONE: l'utente $current_user non appartiene al gruppo kvm."
+        read -r -n1 -p "Aggiungere automaticamente l'utente al gruppo kvm? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo usermod -aG kvm $(whoami)
-            echo "✅ Utente aggiunto al gruppo kvm!"
-            echo "Per rendere effettivo, esegui: newgrp kvm o riloggati"
-            fix_applied=true
+            if sudo usermod -aG kvm "$current_user"; then
+                log_warn "Utente aggiunto al gruppo kvm. Eseguire un nuovo login e rilanciare."
+            else
+                log_error "Impossibile aggiungere l'utente al gruppo kvm."
+            fi
         fi
+        return 1
     fi
-    
-    # 2. Verifica permessi /dev/kvm
-    if [[ ! -e /dev/kvm ]]; then
+
+    # 2. Dispositivo KVM.
+    if [[ ! -e "$kvm_device" ]]; then
+        log_error "Dispositivo KVM non trovato: $kvm_device"
         issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Dispositivo /dev/kvm non trovato"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Verifica che i moduli kernel siano caricati:"
-        echo "     sudo modprobe kvm"
-        echo "  2. Verifica che la virtualizzazione sia abilitata nel BIOS/UEFI"
-        echo "===================================================================="
-        echo
-    elif [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
-        issues_found=true
-        echo
-        echo "===================================================================="
-        echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/kvm"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  sudo chown root:kvm /dev/kvm"
-        echo "  sudo chmod 0660 /dev/kvm"
-        echo "===================================================================="
-        echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+    elif [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
+        read -r -n1 -p "Correggere proprietario e permessi di $kvm_device? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo chown root:kvm /dev/kvm
-            sudo chmod 0660 /dev/kvm
-            fix_applied=true
-            echo "✅ Permessi /dev/kvm corretti!"
+            if ! sudo chown root:kvm "$kvm_device" ||
+               ! sudo chmod 0660 "$kvm_device"; then
+                log_error "Correzione dei permessi KVM non riuscita."
+                issues_found=true
+            fi
+        else
+            issues_found=true
+        fi
+        if [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
+            log_error "Permessi di lettura/scrittura ancora insufficienti su $kvm_device."
+            issues_found=true
         fi
     fi
-    
-    # 3. Verifica permessi hugepages (se abilitati)
-    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
-        if [[ ! -d /dev/hugepages ]]; then
-            issues_found=true
-            echo
-            echo "===================================================================="
-            echo "⚠️  ATTENZIONE: Directory /dev/hugepages non trovata"
-            echo "--------------------------------------------------------------------"
-            echo "Per risolvere:"
-            echo "  sudo mkdir -p /dev/hugepages"
-            echo "===================================================================="
-            echo
-            
-            read -n1 -p "Vuoi creare la directory? (s/n): " answer
-            echo
-            if [[ "$answer" == "s" ]]; then
-                sudo mkdir -p /dev/hugepages
-                fix_applied=true
-                echo "✅ Directory /dev/hugepages creata!"
+
+    # 3. HugePages: crea e imposta i permessi, poi verifica il risultato.
+    if [[ "${HUGEPAGES_ENABLED:-false}" == "true" ]] &&
+       { [[ ! -d "$hugepages_path" ]] || [[ ! -w "$hugepages_path" ]]; }; then
+        read -r -n1 -p "Creare/correggere directory e permessi di $hugepages_path? (s/n): " answer
+        echo
+        if [[ "$answer" == "s" ]]; then
+            if ! sudo mkdir -p "$hugepages_path" ||
+               ! sudo chown root:kvm "$hugepages_path" ||
+               ! sudo chmod 0770 "$hugepages_path"; then
+                log_error "Correzione della directory HugePages non riuscita."
+                issues_found=true
             fi
-        elif [[ ! -w /dev/hugepages ]]; then
+        else
             issues_found=true
-            echo
-            echo "===================================================================="
-            echo "⚠️  ATTENZIONE: Permessi insufficienti su /dev/hugepages"
-            echo "--------------------------------------------------------------------"
-            echo "Per risolvere:"
-            echo "  sudo chown root:kvm /dev/hugepages"
-            echo "  sudo chmod 0770 /dev/hugepages"
-            echo "===================================================================="
-            echo
-            
-            read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
-            echo
-            if [[ "$answer" == "s" ]]; then
-                sudo chown root:kvm /dev/hugepages
-                sudo chmod 0770 /dev/hugepages
-                fix_applied=true
-                echo "✅ Permessi /dev/hugepages corretti!"
-            fi
+        fi
+        if [[ ! -d "$hugepages_path" || ! -w "$hugepages_path" ]]; then
+            log_error "Directory HugePages assente o non scrivibile: $hugepages_path"
+            issues_found=true
         fi
     fi
-    
-    # 4. Verifica supporto virtualizzazione CPU
-    if ! grep -Eq 'svm|vmx' /proc/cpuinfo; then
+
+    # 4. Supporto virtualizzazione CPU.
+    if [[ ! -r "$cpuinfo_path" ]] || ! grep -Eq 'svm|vmx' "$cpuinfo_path"; then
+        log_error "Virtualizzazione CPU non disponibile o non rilevabile."
         issues_found=true
-        echo
-        echo "===================================================================="
-        echo "❌ ERRORE CRITICO: Virtualizzazione CPU non abilitata nel BIOS/UEFI!"
-        echo "--------------------------------------------------------------------"
-        echo "Per risolvere:"
-        echo "  1. Riavvia il computer ed entra nel BIOS/UEFI"
-        echo "  2. Abilita le opzioni di virtualizzazione (VT-x/AMD-V)"
-        echo "  3. Salva le impostazioni e riavvia"
-        echo "===================================================================="
-        echo
     fi
-    
-    # 5. Se sono state applicate correzioni, riverifica
-    if $fix_applied; then
-        echo "Correzioni applicate, verifica nuovamente..."
-        check_environment
-        return
+
+    if [[ "$issues_found" == "true" ]]; then
+        log_error "Verifica ambiente fallita."
+        return 1
     fi
-    
-    # 6. Se ci sono problemi non risolti, termina
-    if $issues_found; then
-        echo
-        echo "================================================================"
-        echo "❌ PROBLEMI RILEVATI:"
-        [[ ! -r /dev/kvm ]] && echo " - Problemi con /dev/kvm"
-        [[ "$HUGEPAGES_ENABLED" == "true" && ! -w /dev/hugepages ]] && echo " - Problemi con hugepages"
-        echo "================================================================"
-        die
-    fi
-    
+
     log_success "Verifica ambiente e permessi completata"
+    return 0
 }
 
-# Funzione di riparazione automatica permessi (non interattiva)
+# Riparazione automatica permessi, con propagazione e verifica degli errori.
 fix_environment_perms() {
     log_operation "Riparazione automatica permessi ambiente ..."
-    
-    # 1. /dev/kvm
-    if [[ -e /dev/kvm ]]; then
-        sudo chown root:kvm /dev/kvm 2>/dev/null && log_debug "Permessi /dev/kvm corretti"
-        sudo chmod 0660 /dev/kvm 2>/dev/null
+
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local hugepages_path="${HUGEPAGES_PATH:-/dev/hugepages}"
+    local status=0
+
+    if [[ ! -e "$kvm_device" ]]; then
+        log_error "Dispositivo KVM non trovato: $kvm_device"
+        status=1
+    else
+        sudo chown root:kvm "$kvm_device" 2>/dev/null || status=1
+        sudo chmod 0660 "$kvm_device" 2>/dev/null || status=1
+        [[ -r "$kvm_device" && -w "$kvm_device" ]] || status=1
     fi
-    
-    # 2. Hugepages
-    if [[ "$HUGEPAGES_ENABLED" == "true" ]]; then
-        sudo mkdir -p /dev/hugepages 2>/dev/null
-        sudo chown root:kvm /dev/hugepages 2>/dev/null && log_debug "Permessi /dev/hugepages corretti"
-        sudo chmod 0770 /dev/hugepages 2>/dev/null
+
+    if [[ "${HUGEPAGES_ENABLED:-false}" == "true" ]]; then
+        sudo mkdir -p "$hugepages_path" 2>/dev/null || status=1
+        if [[ -d "$hugepages_path" ]]; then
+            sudo chown root:kvm "$hugepages_path" 2>/dev/null || status=1
+            sudo chmod 0770 "$hugepages_path" 2>/dev/null || status=1
+        else
+            status=1
+        fi
+        [[ -w "$hugepages_path" ]] || status=1
     fi
-    
-    log_success "Riparazione automatica completata"
+
+    if (( status == 0 )); then
+        log_success "Riparazione automatica completata"
+    else
+        log_error "Riparazione automatica incompleta."
+    fi
+    return "$status"
 }
 
 # RIPARAZIONE PERMESSI USB
 fix_permissions() {
     log_operation "Verifica permessi dispositivi ..."
-    
-    local device_count=$(get_device_count)
+
+    local status=0
+    local index
+    local kvm_device="${KVM_DEVICE_PATH:-/dev/kvm}"
+    local device_count
+    if ! device_count=$(get_device_count) || [[ ! "$device_count" =~ ^[0-9]+$ ]]; then
+        log_error "Impossibile determinare il numero di dispositivi configurati."
+        return 1
+    fi
     for ((index=1; index<=device_count; index++)); do
         local device_type=$(get_device_type "$index")
         local device_file=$(get_device_param "$index" "file" true)
@@ -211,9 +180,20 @@ fix_permissions() {
                         read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
                         echo
                         if [[ "$answer" == "s" ]]; then
-                            sudo chown root:kvm "$dev_path"
-                            sudo chmod 660 "$dev_path"
-                            echo "✅ Permessi corretti per $dev_path"
+                            if sudo chown root:kvm "$dev_path" &&
+                               sudo chmod 660 "$dev_path"; then
+                                current_perm="$(stat -c "%a" "$dev_path" 2>/dev/null)" || current_perm=""
+                                current_owner="$(stat -c "%U:%G" "$dev_path" 2>/dev/null)" || current_owner=""
+                                if [[ "$current_perm" == "660" && "$current_owner" == "root:kvm" ]]; then
+                                    echo "✅ Permessi corretti per $dev_path"
+                                else
+                                    log_error "Verifica permessi USB fallita: $dev_path"
+                                    status=1
+                                fi
+                            else
+                                log_error "Correzione permessi USB fallita: $dev_path"
+                                status=1
+                            fi
                         else
                             log_warn "Permessi USB non corretti - problemi possibili"
                         fi
@@ -259,9 +239,20 @@ fix_permissions() {
                     read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
                     echo
                     if [[ "$answer" == "s" ]]; then
-                        sudo chown root:$target_group "$real_path"
-                        sudo chmod 660 "$real_path"
-                        echo "✅ Permessi corretti per $real_path"
+                        if sudo chown root:$target_group "$real_path" &&
+                           sudo chmod 660 "$real_path"; then
+                            current_perm="$(stat -c "%a" "$real_path" 2>/dev/null)" || current_perm=""
+                            current_owner="$(stat -c "%U:%G" "$real_path" 2>/dev/null)" || current_owner=""
+                            if [[ "$current_perm" == "660" && "$current_owner" == "root:$target_group" ]]; then
+                                echo "✅ Permessi corretti per $real_path"
+                            else
+                                log_error "Verifica permessi dispositivo fallita: $real_path"
+                                status=1
+                            fi
+                        else
+                            log_error "Correzione permessi dispositivo fallita: $real_path"
+                            status=1
+                        fi
                     else
                         log_warn "Permessi dispositivo non corretti - problemi possibili"
                     fi
@@ -272,30 +263,45 @@ fix_permissions() {
         fi
     done
     
-    # 3. Verifica aggiuntiva per /dev/kvm (sempre necessario)
-    if [[ ! -r /dev/kvm ]] || [[ ! -w /dev/kvm ]]; then
+    # 3. Verifica aggiuntiva del dispositivo KVM.
+    if [[ ! -r "$kvm_device" || ! -w "$kvm_device" ]]; then
         echo
         echo "===================================================================="
-        echo "⚠️  Permessi insufficienti su /dev/kvm"
+        echo "⚠️  Permessi insufficienti su $kvm_device"
         echo "--------------------------------------------------------------------"
         echo "Per risolvere:"
-        echo "  sudo chown root:kvm /dev/kvm"
-        echo "  sudo chmod 0660 /dev/kvm"
+        echo "  sudo chown root:kvm $kvm_device"
+        echo "  sudo chmod 0660 $kvm_device"
         echo "===================================================================="
         echo
-        
-        read -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
+
+        read -r -n1 -p "Vuoi correggere automaticamente? (s/n): " answer
         echo
         if [[ "$answer" == "s" ]]; then
-            sudo chown root:kvm /dev/kvm
-            sudo chmod 0660 /dev/kvm
-            echo "✅ Permessi /dev/kvm corretti!"
+            if sudo chown root:kvm "$kvm_device" &&
+               sudo chmod 0660 "$kvm_device"; then
+                if [[ -r "$kvm_device" && -w "$kvm_device" ]]; then
+                    echo "✅ Permessi $kvm_device corretti!"
+                else
+                    log_error "Verifica permessi KVM fallita: $kvm_device"
+                    status=1
+                fi
+            else
+                log_error "Correzione permessi KVM fallita: $kvm_device"
+                status=1
+            fi
         else
-            log_warn "Permessi /dev/kvm insufficienti - problemi possibili"
+            log_warn "Permessi $kvm_device insufficienti - problemi possibili"
         fi
     fi
-    
+
+    if (( status != 0 )); then
+        log_error "Verifica permessi dispositivi completata con errori."
+        return 1
+    fi
+
     log_success "Verifica permessi dispositivi completata"
+    return 0
 }
 
 # Funzione per verificare se un file esiste
@@ -314,50 +320,111 @@ device_file_writable() {
 cleanup_all() {
     log_operation "Pulizia finale ..."
 
-    if [[ -n "${QEMU_PID_PATHFILE:-}" && -f "$QEMU_PID_PATHFILE" ]]; then
-        local qemu_pid qemu_exe remove_pidfile=true qemu_still_running=false
-        qemu_pid="$($SUDO_CMD cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
+    local -a privilege=()
+    [[ -n "${SUDO_CMD:-}" ]] && privilege=("$SUDO_CMD")
+    local qemu_pid="" qemu_still_running=false cleanup_deferred=false match_status=0 cleanup_status=0
+    local shutdown_timeout="${QEMU_SHUTDOWN_TIMEOUT:-${AUXILIARY_PROCESS_TIMEOUT:-5}}"
 
-        if [[ "$qemu_pid" =~ ^[0-9]+$ ]] && $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
-            qemu_exe="$($SUDO_CMD readlink -f "/proc/$qemu_pid/exe" 2>/dev/null)" || qemu_exe=""
+    if [[ ! "$shutdown_timeout" =~ ^[0-9]+$ ]]; then
+        log_warn "QEMU_SHUTDOWN_TIMEOUT non valido: uso 5 secondi."
+        shutdown_timeout=5
+    fi
 
-            if [[ "$qemu_exe" == *qemu-system-* ]]; then
-                log_debug "Invio SIGTERM a QEMU (PID: $qemu_pid)"
-                if $SUDO_CMD kill -TERM "$qemu_pid" 2>/dev/null; then
-                    for _ in {1..50}; do
-                        $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null || break
+    if [[ -z "${QEMU_PID_PATHFILE:-}" || ! -e "$QEMU_PID_PATHFILE" ]]; then
+        if [[ "${SCRIPT_PRE_QEMU_CLEANUP:-false}" == true ]]; then
+            log_info "QEMU non avviato o già terminato: rilascio le risorse preparate dal launcher."
+        else
+            log_warn "PID file QEMU assente o non accessibile: conservo le risorse runtime."
+            qemu_still_running=true
+            cleanup_deferred=true
+        fi
+    else
+        qemu_pid="$("${privilege[@]}" cat "$QEMU_PID_PATHFILE" 2>/dev/null)" || qemu_pid=""
+        if [[ ! "$qemu_pid" =~ ^[0-9]+$ ]]; then
+            log_warn "PID file QEMU non leggibile o non valido: conservo PID file e risorse runtime."
+            qemu_still_running=true
+        else
+            if qemu_process_matches_vm "$qemu_pid"; then
+                log_debug "Invio SIGTERM alla VM '$VM_NAME' (PID: $qemu_pid)"
+                "${privilege[@]}" kill -TERM "$qemu_pid" 2>/dev/null ||
+                    log_warn "Invio SIGTERM a QEMU non riuscito (PID: $qemu_pid)."
+
+                for ((attempt=1; attempt<=shutdown_timeout*5; attempt++)); do
+                    if qemu_process_matches_vm "$qemu_pid"; then
                         sleep 0.2
-                    done
-                else
-                    log_warn "Impossibile inviare SIGTERM a QEMU (PID: $qemu_pid)"
-                fi
+                    else
+                        match_status=$?
+                        break
+                    fi
+                done
 
-                if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
-                    # Evita SIGKILL automatici: potrebbero interrompere scritture sul disco VM.
-                    log_warn "QEMU è ancora attivo dopo 10 secondi; non forzo SIGKILL e conservo il PID file."
-                    remove_pidfile=false
+                if qemu_process_matches_vm "$qemu_pid"; then
+                    log_warn "QEMU è ancora attivo dopo ${shutdown_timeout} secondi; conservo PID e risorse runtime."
                     qemu_still_running=true
+                else
+                    match_status=$?
+                    if [[ "$match_status" -eq 2 ]]; then
+                        log_warn "Identità QEMU non verificabile dopo SIGTERM: conservo PID e risorse runtime."
+                        qemu_still_running=true
+                    fi
                 fi
             else
-                log_warn "Il PID $qemu_pid nel file non identifica QEMU: terminazione rifiutata."
+                match_status=$?
+                if [[ "$match_status" -eq 2 ]]; then
+                    log_warn "Identità del PID $qemu_pid non verificabile: conservo PID e risorse runtime."
+                    qemu_still_running=true
+                else
+                    log_warn "Il PID $qemu_pid non appartiene alla VM '$VM_NAME' o è terminato: non lo termino."
+                fi
             fi
         fi
 
-        if [[ "$remove_pidfile" == true ]]; then
-            $SUDO_CMD rm -f "$QEMU_PID_PATHFILE" 2>/dev/null || log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+        if [[ "$qemu_still_running" != true ]]; then
+            if ! "${privilege[@]}" rm -f "$QEMU_PID_PATHFILE" 2>/dev/null; then
+                log_warn "Impossibile rimuovere il PID file: $QEMU_PID_PATHFILE"
+                cleanup_status=1
+            fi
         fi
     fi
 
     if [[ "$qemu_still_running" == true ]]; then
-        # Non rimuovere risorse ancora utilizzate da una VM che non si è fermata.
-        log_warn "Pulizia HugePages, virtiofsd e TPM rinviata: QEMU risulta ancora attivo."
+        log_warn "Pulizia HugePages, socket QEMU, virtiofsd e TPM rinviata: QEMU potrebbe essere ancora attivo o non identificabile."
     else
-        cleanup_hugepages || log_warn "Pulizia HugePages non completata."
-        cleanup_virtiofsd || log_warn "Pulizia virtiofsd non completata."
-        cleanup_swtpm || log_warn "Pulizia TPM non completata."
+        cleanup_hugepages || { log_warn "Pulizia HugePages non completata."; cleanup_status=1; }
+        cleanup_virtiofsd || { log_warn "Pulizia virtiofsd non completata."; cleanup_status=1; }
+        cleanup_swtpm || { log_warn "Pulizia TPM non completata."; cleanup_status=1; }
+
+        # QEMU non è attivo: rimuove i socket IPC della VM, che QEMU
+        # può lasciare sul filesystem dopo arresti anomali o shutdown.
+        local socket_path
+        for socket_path in "${QEMU_QMP_SOCKET_PATHFILE:-}" "${QEMU_MONITOR_SOCKET_PATHFILE:-}" "${SPICE_SOCKET_PATHFILE:-}"; do
+            [[ -n "$socket_path" ]] || continue
+            if [[ -e "$socket_path" || -S "$socket_path" ]]; then
+                if ! "${privilege[@]}" rm -f -- "$socket_path"; then
+                    log_warn "Impossibile rimuovere il socket QEMU: $socket_path"
+                    cleanup_status=1
+                else
+                    log_debug "Socket QEMU rimosso: $socket_path"
+                fi
+            fi
+        done
+        if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
+            rmdir -- "$(dirname -- "$SPICE_SOCKET_PATHFILE")" 2>/dev/null || true
+        fi
     fi
 
-    log_success "Pulizia finale completata"
+    if [[ "$qemu_still_running" == true ]]; then
+        log_warn "Pulizia finale rinviata: risorse runtime conservate."
+        # L’assenza del PID file, fuori dalla fase pre-QEMU, è una condizione
+        # conservativa: non si toccano risorse potenzialmente in uso, ma non
+        # si trasforma il rinvio della pulizia in un errore dello shutdown.
+        [[ "$cleanup_deferred" == true ]] || cleanup_status=1
+    elif (( cleanup_status == 0 )); then
+        log_success "Pulizia finale completata"
+    else
+        log_warn "Pulizia finale completata con errori."
+    fi
+    return "$cleanup_status"
 }
 
 # Converte una quantità con suffisso K, M o G in kB.

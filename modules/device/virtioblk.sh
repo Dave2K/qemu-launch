@@ -8,7 +8,7 @@ declare -gA QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED
 # Array associativo globale per tracciare i controller allocati
 declare -gA VIRTIO_CONTROLLER_ALLOCATIONS
 
-generate_controller_virtioblkblk_id() {
+generate_controller_virtioblk_id() {
     local index_device=$1
 
     local type_device=$(get_device_type "$index_device")
@@ -50,28 +50,18 @@ virtioblk_attach_device() {
         add_device index_controller "$DEVICE_TYPE_CONTROLLER_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME" "$controller_id"
         set_device_param "$index_controller" "$DEVICE_PARAM_DRIVEID_NAME" "$device_id"
         
-        VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]=""
+        VIRTIO_CONTROLLER_ALLOCATIONS["$controller_id"]="$index_controller"
 
         local iothread=$(get_config_param "$index_config" "$DEVICE_PARAM_IOTHREAD_NAME" true)
         if [[ "$iothread" == "true" ]]; then
+            local index_iothread
             add_device index_iothread "$DEVICE_TYPE_IOTHREAD_NAME" "$DEVICE_PROFILE_TYPE_DEFAULT_NAME"
-
             set_device_param "$index_controller" "$DEVICE_PARAM_IOTHREADINDEX_NAME" "$index_iothread"
-
-            log_debug "VirtIO: IOThread creato con id=$iothread_id per il controller $controller_id"
+            log_debug "VirtIO: IOThread creato con indice=$index_iothread per il controller $controller_id"
         fi
     else
-        # Controller esistente - CERCA l'indice
-        declare -A controller_search=(
-            [type]="$DEVICE_TYPE_CONTROLLER_NAME"
-            [id]="$controller_id"
-        )
-        local matches=$(find_devices_by_params controller_search)
-        if [[ -z "$matches" ]]; then
-            log_error "Controller VirtIO Block '$controller_id' non trovato!"
-            die
-        fi
-        index_controller=$(get_device_index "${matches[0]}")
+        # Riutilizza l’indice del controller già allocato.
+        index_controller="${VIRTIO_CONTROLLER_ALLOCATIONS[$controller_id]}"
     fi    
     set_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME" "$index_controller"
 }
@@ -84,7 +74,7 @@ qemu_virtioblk_attach_device() {
 
     local virtioblk_args
     qemu_drive_attach_device "$index_device" virtioblk_args
-    a_ref+=(${virtioblk_args[*]})
+    a_ref+=("${virtioblk_args[@]}")
 
     local index_controller=$(get_device_param "$index_device" "$DEVICE_PARAM_CONTROLLERINDEX_NAME")
 
@@ -93,20 +83,22 @@ qemu_virtioblk_attach_device() {
     local iothread_option=""
     if [[ -n "$index_iothread" ]]; then
         local iothread_id=$(get_device_id "$index_iothread")
-        a_ref+=("-object" "iothread,id=$iothread_id")
+        if [[ -z "${QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED[$iothread_id]:-}" ]]; then
+            a_ref+=("-object" "iothread,id=$iothread_id")
+            QEMU_VIRTIOBLK_CONTROLLER_ALREADY_ADDED["$iothread_id"]=1
+        fi
         iothread_option=",iothread=$iothread_id"
         log_debug "VirtIO: IOThread creato con id=$iothread_id"
     fi
 
-    local controller_id=$(get_device_param "$index_controller" "$DEVICE_PARAM_ID_NAME")
     local drive_id=$(get_device_param "$index_device" "$DEVICE_PARAM_ID_NAME")
-    # Device options - attach to the controller    
-    local device_opts="drive=$drive_id,id=$controller_id"
+    # Ogni virtio-blk-pci è un device autonomo: l’ID deve essere univoco.
+    local device_opts="drive=$drive_id,id=$drive_id"
     local queues=$(get_device_param "$index_device" "$DEVICE_PARAM_QUEUES_NAME" true)
     [[ -n "$queues" ]] && device_opts+=",num-queues=$queues"
     device_opts+="$iothread_option"
 
     a_ref+=("-device" "virtio-blk-pci,$device_opts")
 
-    log_debug "QEMU: dispositivo VirtIO Block '$id' configurato"
+    log_debug "QEMU: dispositivo VirtIO Block '$drive_id' configurato"
 }

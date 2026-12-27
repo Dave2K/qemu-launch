@@ -4,6 +4,13 @@
 
 
 SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+DEFAULTS_LOADER="${SCRIPT_PATH}/config/load_defaults.py"
+if [[ ! -f "$DEFAULTS_LOADER" ]] || ! command -v python3 >/dev/null 2>&1; then
+    echo "Errore: loader JSON o Python 3 non disponibile." >&2
+    exit 1
+fi
+defaults_assignments="$(python3 "$DEFAULTS_LOADER")" || exit 1
+eval "$defaults_assignments"
 SCRIPT_ENABLE_ERR_TRAP=false
 source "${SCRIPT_PATH}/modules/error_handling.sh"
 script_install_error_handling
@@ -13,13 +20,19 @@ if ! source "${SCRIPT_PATH}/tools_utils.sh"; then
     exit 1
 fi
 
-config_file="windows.conf"
-while getopts "c:" opt; do
+# La configurazione deve essere scelta esplicitamente: mai usare Windows come default.
+config_file=""
+while getopts ":c:" opt; do
     case $opt in
         c) config_file="$OPTARG" ;;
-        *) echo "Uso: $0 [-c config_file]" >&2; exit 2 ;;
+        :) echo "Errore: -$OPTARG richiede un file di configurazione" >&2; exit 2 ;;
+        \?) echo "Uso: $0 -c <config_file>" >&2; exit 2 ;;
     esac
 done
+if [[ -z "$config_file" ]]; then
+    echo "Errore: configurazione obbligatoria. Usa: $0 -c <config_file>" >&2
+    exit 2
+fi
 
 if [[ "$config_file" != /* && ! -f "$config_file" && -f "${SCRIPT_PATH}/$config_file" ]]; then
     config_file="${SCRIPT_PATH}/$config_file"
@@ -41,16 +54,14 @@ if ! source "${MODULES_PATH}/fallback_config.sh"; then
     exit 1
 fi
 
-# Verifica permessi USB all'avvio
+source "${MODULES_PATH}/process_manager.sh"
+
+# Verifica permessi USB senza bloccare l'accesso al menu principale.
+# Un problema di hotplug non deve impedire di gestire la VM o aprire Remote Viewer.
 if ! verify_usb_permissions; then
     echo
-    echo "⚠️  ATTENZIONE: Problemi di permessi rilevati!"
-    echo "Per utilizzare l'hotplug USB, risolvi i problemi sopra indicati."
-    echo "Premi INVIO per continuare senza USB hotplug o 'q' per uscire."
-    read -n1 key
-    if [[ "$key" == "q" ]]; then
-        exit 1
-    fi
+    echo "ATTENZIONE: permessi USB non corretti; l'hotplug USB potrebbe non funzionare."
+    echo "Continuo con il menu di gestione della VM."
 fi
 
 main_menu() {
@@ -271,28 +282,71 @@ handle_usb_select() {
 
 guest_shutdown() {
   check_qemu_pid
-  echo "Invio comando di spegnimento guest..."
-  qemu_monitor_cmd "system_powerdown"
-  
-  # Attesa effettiva con timeout
-  local timeout=60
-  echo -n "In attesa dello spegnimento per $timeout secondi"
-  while sudo kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+
+  local timeout="${QEMU_GUEST_SHUTDOWN_TIMEOUT:-60}"
+  local qemu_timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
+  local guest_status="" process_status=0
+
+  [[ "$timeout" =~ ^[0-9]+$ ]] && (( timeout > 0 )) || timeout=60
+  [[ "$qemu_timeout" =~ ^[0-9]+$ ]] && (( qemu_timeout > 0 )) || qemu_timeout=15
+
+  echo "Invio richiesta ACPI al guest tramite QMP..."
+  if ! qemu_request_powerdown; then
+    echo "Errore: richiesta QMP system_powerdown non riuscita."
+    return 1
+  fi
+
+  echo -n "Attesa shutdown guest (max $timeout secondi)"
+  while (( timeout > 0 )); do
+    if qemu_process_matches_vm "$qemu_pid"; then
+      :
+    else
+      process_status=$?
+      [[ "$process_status" -eq 1 ]] && break
+      echo
+      echo "Errore: identità del processo QEMU non verificabile."
+      return 1
+    fi
+
+    if guest_status="$(qemu_query_status 2>/dev/null)" && [[ "$guest_status" == "shutdown" ]]; then
+      echo
+      echo "Guest spento. Invio QMP quit..."
+      qemu_request_quit || {
+        echo "Errore: QMP quit non riuscito."
+        return 1
+      }
+      break
+    fi
+
     echo -n "."
     sleep 1
     ((timeout--))
   done
   echo
-  
-  if [ $timeout -eq 0 ]; then
-    echo "Timeout scaduto, guest non spento"
-    return 1
-  else
-    echo "Guest spento con successo"
-    return 0
-  fi
-}
 
+  echo -n "Attesa chiusura processo QEMU (max $qemu_timeout secondi)"
+  while (( qemu_timeout > 0 )); do
+    if qemu_process_matches_vm "$qemu_pid"; then
+      echo -n "."
+      sleep 1
+      ((qemu_timeout--))
+    else
+      process_status=$?
+      [[ "$process_status" -eq 1 ]] && {
+        echo
+        echo "VM arrestata correttamente."
+        return 0
+      }
+      echo
+      echo "Errore: identità del processo QEMU non verificabile."
+      return 1
+    fi
+  done
+
+  echo
+  echo "Timeout: QEMU è ancora attivo. Nessuna terminazione forzata eseguita."
+  return 1
+}
 terminate_qemu() {
   check_qemu_pid
   echo -n "ATTENZIONE: Terminazione forzata in corso... sei sicuro? (S/n) "
@@ -303,21 +357,40 @@ terminate_qemu() {
   fi
 
   echo "Terminazione processo QEMU PID $qemu_pid..."
-  $SUDO_CMD kill -SIGTERM "$qemu_pid"
+  if ! $SUDO_CMD kill -SIGTERM "$qemu_pid"; then
+    echo "Impossibile inviare SIGTERM al processo QEMU $qemu_pid"
+    return 1
+  fi
   
-  # Attesa effettiva della terminazione
+  # Attesa effettiva della terminazione (verifica con gli stessi privilegi).
   echo -n "Attesa terminazione processo"
-  local timeout=15
-  while kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
+  local timeout="${QEMU_SHUTDOWN_TIMEOUT:-15}"
+  while $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null && [ $timeout -gt 0 ]; do
     sleep 1
     echo -n "."
     ((timeout--))
   done
   echo
   
-  if kill -0 "$qemu_pid" 2>/dev/null; then
+  if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+    echo "QEMU non ha terminato con SIGTERM."
+    echo "SIGKILL può causare perdita di dati nel guest."
+    echo -n "Vuoi procedere con SIGKILL? (s/N) "
+    read -r force_answer
+    if [[ "$force_answer" != "s" && "$force_answer" != "S" ]]; then
+      echo "Terminazione forzata annullata; QEMU resta attivo."
+      return 1
+    fi
     echo "Forzatura terminazione con SIGKILL"
-    $SUDO_CMD kill -SIGKILL "$qemu_pid"
+    if ! $SUDO_CMD kill -SIGKILL "$qemu_pid"; then
+      echo "Errore: impossibile inviare SIGKILL a QEMU $qemu_pid"
+      return 1
+    fi
+    sleep 1
+    if $SUDO_CMD kill -0 "$qemu_pid" 2>/dev/null; then
+      echo "Errore: QEMU risulta ancora attivo dopo SIGKILL"
+      return 1
+    fi
   fi
   return 0
 }
@@ -455,7 +528,8 @@ info_qemu_menu() {
 }
 
 riprendi_finestra_qemu() {
-  local spice_socket="/run/user/1000/qemu/VM-Windows/spice.sock"
+  local spice_socket="${SPICE_SOCKET_PATHFILE:-}"
+  local spice_uri=""
 
   if ! command -v remote-viewer >/dev/null 2>&1; then
     echo "Errore: remote-viewer non è installato o non è disponibile nel PATH." >&2
@@ -464,18 +538,31 @@ riprendi_finestra_qemu() {
     return 1
   fi
 
-  if [[ ! -S "$spice_socket" ]]; then
-    echo "Errore: socket SPICE non trovato: $spice_socket" >&2
-    echo "Controlla che la VM Windows sia ancora in esecuzione e che il socket sia corretto." >&2
-    read -rsn1 -p "Premi un tasto per continuare..."
-    echo
+  if [[ -n "$spice_socket" ]]; then
+    if [[ ! -S "$spice_socket" ]]; then
+      echo "Errore: socket SPICE non trovato: $spice_socket" >&2
+      echo "Controlla che la VM sia ancora in esecuzione e che il socket sia corretto." >&2
+      read -rsn1 -p "Premi un tasto per continuare..."
+      echo
+      return 1
+    fi
+    spice_uri="spice+unix://$spice_socket"
+  elif [[ "${SPICE_PORT:-}" =~ ^[0-9]+$ ]]; then
+    spice_uri="spice://127.0.0.1:$SPICE_PORT"
+    if ! ( : > "/dev/tcp/127.0.0.1/$SPICE_PORT" ) 2>/dev/null; then
+      echo "Errore: server SPICE non raggiungibile sulla porta $SPICE_PORT." >&2
+      read -rsn1 -p "Premi un tasto per continuare..."
+      echo
+      return 1
+    fi
+  else
+    echo "Errore: endpoint SPICE non configurato per questa VM." >&2
     return 1
   fi
 
-  remote-viewer "spice+unix://$spice_socket" >/dev/null 2>&1 &
-  echo "Finestra QEMU riaperta tramite SPICE (remote-viewer PID $!)."
+  remote-viewer "$spice_uri" >/dev/null 2>&1 &
+  echo "Finestra VM riaperta tramite Remote Viewer (PID $!)."
   return 0
 }
-
   
 main_menu

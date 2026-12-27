@@ -35,29 +35,17 @@ script_handle_exit() {
     if [[ "${SCRIPT_CLEANUP_READY:-false}" == true && "${SCRIPT_CLEANUP_DONE:-false}" != true ]] \
         && declare -F cleanup_all >/dev/null 2>&1; then
         SCRIPT_CLEANUP_DONE=true
-        cleanup_all || printf '\nATTENZIONE: la pulizia finale non è riuscita completamente.\n' >&2
+        if ! cleanup_all; then
+            printf '\nATTENZIONE: la pulizia finale non è riuscita completamente.\n' >&2
+            (( status != 0 )) || status=1
+        fi
     fi
 
     if declare -F cleanup_logging >/dev/null 2>&1; then
         cleanup_logging || true
     fi
 
-    if (( status != 0 )) && [[ -t 0 ]]; then
-        local key
 
-        printf '\n'
-        # Durante l'attesa Ctrl+C non deve chiudere lo script: l'unico tasto
-        # che conferma la chiusura è q.
-        trap '' INT
-        while true; do
-            if ! IFS= read -r -n 1 -s -p "Premi 'q' per chiudere... " key; then
-                # Evita un'attesa infinita se lo standard input viene chiuso.
-                break
-            fi
-            [[ "$key" == "q" ]] && break
-        done
-        printf '\n'
-    fi
 
     exit "$status"
 }

@@ -4,27 +4,34 @@
 
 # Rileva PID QEMU e verifica che il processo sia attivo
 check_qemu_pid() {
-    # Controlla se il file PID esiste, se il processo è attivo e se è un processo QEMU
-    local pid_file="$QEMU_PID_PATHFILE"
-
-    if ! $SUDO_CMD test -f "$pid_file"; then
-        echo "Errore: file PID non trovato ($pid_file)"
-        exit 1
+    local pid_file="${QEMU_PID_PATHFILE:-}"
+    if [[ -z "$pid_file" ]] || ! ${SUDO_CMD} test -f "$pid_file"; then
+        echo "Errore: file PID non trovato ($pid_file)" >&2
+        return 1
     fi
 
-    local pid=$($SUDO_CMD cat "$pid_file")
-    if ! $SUDO_CMD test -d "/proc/$pid"; then
-        echo "Errore: processo QEMU non attivo (PID: $pid)"
-        exit 1
+    local pid
+    pid="$(${SUDO_CMD} cat "$pid_file" 2>/dev/null)" || {
+        echo "Errore: impossibile leggere il file PID ($pid_file)" >&2
+        return 1
+    }
+    if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+        echo "Errore: PID non valido nel file $pid_file" >&2
+        return 1
     fi
 
-    local exe=$($SUDO_CMD readlink -f "/proc/$pid/exe" 2>/dev/null)
-    if [[ "$exe" != *qemu-system-* ]]; then
-        echo "Errore: PID $pid non appartiene a QEMU ($exe)"
-        exit 1
+    if qemu_process_matches_vm "$pid"; then
+        qemu_pid="$pid"
+        return 0
+    else
+        local status=$?
+        if [[ "$status" -eq 2 ]]; then
+            echo "Errore: impossibile verificare l'identità del processo PID $pid" >&2
+        else
+            echo "Errore: il PID $pid non appartiene alla VM '$VM_NAME' configurata." >&2
+        fi
+        return 1
     fi
-
-    qemu_pid="$pid"
 }
 
 # Verifica i permessi USB all'avvio

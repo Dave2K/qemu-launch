@@ -45,7 +45,7 @@ prepare_qemu_arguments() {
     # In modalità GTK mantiene il backend QEMU vdagent già supportato.
     if [[ "${VM_CLIPBOARD_ENABLED:-false}" == "true" ]]; then
         qemu_arguments_ref+=( -device virtio-serial-pci,id=virtio-serial0 )
-        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+        if [[ "${DISPLAY_SPICEAPP:-false}" == "true" || "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
             qemu_arguments_ref+=(
                 -chardev spicevmc,id=vdagent,name=vdagent
                 -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
@@ -60,8 +60,8 @@ prepare_qemu_arguments() {
 
     # abilito servizi di cominucazione QEMU
     qemu_arguments_ref+=(
-        -qmp unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait
-        -monitor unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait
+        -qmp "unix:$QEMU_QMP_SOCKET_PATHFILE,server,nowait"
+        -monitor "unix:$QEMU_MONITOR_SOCKET_PATHFILE,server,nowait"
     )
 
     # aggiungo il resto
@@ -78,11 +78,16 @@ prepare_qemu_arguments() {
         add_qemu_args_by_builder "$builder" qemu_arguments_ref
     done
 
+    # Server SPICE per client esterno Remote Viewer.
+    if [[ "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
+        qemu_arguments_ref+=( -spice "$SPICE_PARAMS" )
+    fi
+
     # extra
     [ "$QEMU_BOOT_MENU_ENABLED" = "true" ] && qemu_arguments_ref+=( -boot menu=on,splash-time=10 )
     [ "$QEMU_DAEMONIZE" = "true" ] && qemu_arguments_ref+=( -daemonize)
     [ "$QEMU_NODEFAULTS" = "true" ] && qemu_arguments_ref+=( -nodefaults)
-    if [[ "$QEMU_WINDOW" == "true" ]]; then
+    if [[ "$QEMU_WINDOW" == "true" && "${DISPLAY_REMOTE_VIEWER:-false}" != "true" ]]; then
         if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
             qemu_arguments_ref+=( -display spice-app )
         else
@@ -91,7 +96,15 @@ prepare_qemu_arguments() {
             qemu_arguments_ref+=( -display "$display_options" )
         fi
     fi
-    [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D $QEMU_LOG_PATHFILE -d guest_errors)
+    # Parametri aggiuntivi definiti come stringa nel file .conf.
+    if [[ -n "${VM_PARAMS_EXTRA//[[:space:]]/}" ]]; then
+        local extra_args=()
+        read -r -a extra_args <<< "$VM_PARAMS_EXTRA"
+        qemu_arguments_ref+=( "${extra_args[@]}" )
+        log_debug "Aggiunti ${#extra_args[@]} parametri QEMU extra"
+    fi
+
+    [ "$QEMU_LOG_ENABLED" = "true" ] && qemu_arguments_ref+=( -D "$QEMU_LOG_PATHFILE" -d guest_errors)
 
     log_success "Preparazione argomenti QEMU completata" 
 }
@@ -122,7 +135,7 @@ build_qemu_device_args() {
             $DEVICE_TYPE_NVME_NAME) 
                 qemu_nvme_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_VIRTIOBLK_NAME) 
-                qemu_virtio_attach_device "$index" args_ref ;;
+                qemu_virtioblk_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_SCSI_NAME )
                 qemu_scsi_attach_device "$index" args_ref ;;
             $DEVICE_TYPE_SATA_NAME )

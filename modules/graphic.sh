@@ -4,6 +4,15 @@ build_qemu_graphic_args() {
     local -n args_ref=$1
     args_ref=()
 
+    # Se configurati nel file .conf, usa i dispositivi grafici espliciti (anche multipli).
+    if [[ -n "${VM_GRAPHIC_DEVICES//[[:space:]]/}" ]]; then
+        local graphic_devices=()
+        read -r -a graphic_devices <<< "$VM_GRAPHIC_DEVICES"
+        args_ref+=( "${graphic_devices[@]}" )
+        log_debug "Aggiunti ${#graphic_devices[@]} parametri per i dispositivi grafici"
+        return
+    fi
+
     case "$VM_OS_TYPE" in
         MACOS)
             args_ref+=(
@@ -20,7 +29,7 @@ build_qemu_graphic_args() {
             fi
             ;;
         LINUX)
-            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" ]]; then
+            if [[ "${DISPLAY_SPICEAPP:-false}" == "true" || "${DISPLAY_REMOTE_VIEWER:-false}" == "true" ]]; then
                 # QXL + SPICE permettono all'agente guest di richiedere risoluzioni dinamiche.
                 args_ref+=( -vga qxl )
             else
