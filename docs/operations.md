@@ -13,7 +13,11 @@ pulizia delle risorse e poi, se è collegato a un terminale, mostra
 terminale di controllo (`/dev/tty`), quindi resta disponibile anche se stdin è
 reindirizzato. In esecuzioni non interattive, come CI o script automatizzati, la
 pausa viene saltata per evitare blocchi. Sono inclusi anche gli errori iniziali
-precedenti al caricamento dei moduli.
+precedenti al caricamento dei moduli. In caso di errore nell'avvio di QEMU,
+stdout/stderr vengono inoltrati al logger riga per riga (quindi compaiono anche
+nel log dello script); se il file catturato è vuoto, viene segnalato esplicitamente.
+La directory del file di cattura viene creata prima di avviare QEMU, evitando
+errori di redirezione della shell.
 
 ## Profilo Ubuntu e SPICE
 
