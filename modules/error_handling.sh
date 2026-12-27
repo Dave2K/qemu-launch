@@ -45,7 +45,10 @@ script_handle_exit() {
         cleanup_logging || true
     fi
 
-
+    # Attende soltanto in presenza di un terminale interattivo e dopo il cleanup.
+    if (( status != 0 )) && declare -F script_pause_on_error >/dev/null 2>&1; then
+        script_pause_on_error "$status"
+    fi
 
     exit "$status"
 }
