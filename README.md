@@ -97,8 +97,8 @@ sudo apt install qemu-system-gui qemu-system-modules-spice virt-viewer
 ```
 
 I nomi e la disponibilità dei pacchetti dipendono dalla release Ubuntu e dalla
-provenienza della build QEMU. La modalità alternativa ``DISPLAY_SPICEAPP=true`, con
-``QEMU_WINDOW=true`, usa il backend QEMU `-display spice-app` e il client SPICE
+provenienza della build QEMU. La modalità alternativa `DISPLAY_SPICEAPP=true`, con
+`QEMU_WINDOW=true`, usa il backend QEMU `-display spice-app` e il client SPICE
 predefinito; può richiedere `spice-client-gtk`. Verificarne la disponibilità con:
 
 ```bash
