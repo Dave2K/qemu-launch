@@ -44,13 +44,12 @@ bash -c '
 ' _ "$ROOT_DIR/modules/error_handling.sh" </dev/null >/dev/null 2>&1
 echo "PASS: nessuna attesa in esecuzione non interattiva"
 
-// Verifica che lo stderr catturato venga inoltrato al logger e che il caso vuoto
-// produca una diagnostica esplicita invece di non mostrare nulla.
+# Verifica che lo stderr catturato venga inoltrato al logger e che il caso vuoto
+# produca una diagnostica esplicita invece di non mostrare nulla.
 captured_output="$(mktemp)"
 reported_output=""
-log_error() { reported_output+="${1}"
-\\n'; }
-printf '%s\\n' 'could not initialize display' > "$captured_output"
+log_error() { reported_output+="${1}"$'\n'; }
+printf '%s\n' 'could not initialize display' > "$captured_output"
 script_report_captured_output "QEMU" "$captured_output"
 [[ "$reported_output" == *"QEMU: could not initialize display"* ]] || {
     echo "FAIL: output QEMU non inoltrato al logger"
