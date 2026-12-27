@@ -543,14 +543,23 @@ run_timed_step "Permessi dispositivi" fix_permissions || die
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
 
-# Mostra sempre il comando effettivo, indipendentemente dal livello di logging.
-# %q mantiene visibili i confini degli argomenti e le virgolette necessarie.
+# Mantiene il comando esatto per mostrarlo soltanto in caso di errore.
 qemu_command=()
 [[ -n "$SUDO_CMD" ]] && qemu_command+=("$SUDO_CMD")
 qemu_command+=("$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}")
-printf '\n=== COMANDO QEMU ===\n' >&2
-printf '%q ' "${qemu_command[@]}" >&2
-printf '\n\n' >&2
+
+report_qemu_failure() {
+    local output_file="${1:-}"
+    printf '\n=== COMANDO QEMU ===\n' >&2
+    printf '%q ' "${qemu_command[@]}" >&2
+    printf '\n\n=== OUTPUT QEMU (stdout/stderr) ===\n' >&2
+    if [[ -n "$output_file" && -s "$output_file" ]]; then
+        cat -- "$output_file" >&2
+        printf '\n' >&2
+    else
+        printf 'QEMU non ha prodotto output diagnostico.\n' >&2
+    fi
+}
 
 run_timed_step "Riepilogo VM" show_vm_info || die
 
@@ -610,8 +619,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
         SCRIPT_PRE_QEMU_CLEANUP=true
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
-        script_report_captured_output "QEMU" "$QEMU_CAPTURE_PATH"
-        log_error "Comando eseguito: $QEMU_BIN_PATHFILE $formatted_args"
+        report_qemu_failure "$QEMU_CAPTURE_PATH"
         if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
             rm -f -- "$QEMU_CAPTURE_PATH"
         fi
@@ -629,6 +637,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     done
     if [[ ! "$QEMU_PID" =~ ^[0-9]+$ ]]; then
         log_error "PID QEMU assente o non valido nel file: $QEMU_PID_PATHFILE"
+        report_qemu_failure "$QEMU_CAPTURE_PATH"
         die
     fi
 
@@ -698,7 +707,7 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
         fi
         if [[ "$spice_ready" != "true" ]]; then
             log_error "Server SPICE non disponibile oppure QEMU è terminato."
-            [[ -f "$QEMU_LOG_STDOUTERR_PATHFILE" ]] && tail -n 60 "$QEMU_LOG_STDOUTERR_PATHFILE"
+            report_qemu_failure "$QEMU_CAPTURE_PATH"
             die
         fi
 
@@ -745,8 +754,7 @@ else
         log_success "=== VM SPENTA CON SUCCESSO ==="
     else
         log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
-        script_report_captured_output "QEMU" "$QEMU_CAPTURE_PATH"
-        log_error "Comando eseguito: $QEMU_BIN_PATHFILE $formatted_args"
+        report_qemu_failure "$QEMU_CAPTURE_PATH"
     fi
 
     if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
