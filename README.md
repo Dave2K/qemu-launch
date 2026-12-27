@@ -88,15 +88,18 @@ in `docs/`; la copia storica immutabile è conservata in `docs.old/`. Nessuna de
 
 La configurazione Ubuntu usa Remote Viewer collegato al socket SPICE e QXL come
 dispositivo grafico. Non serve un'ISO SPICE separata.
-Su host Ubuntu, i pacchetti per QEMU grafico, moduli SPICE e client GTK sono:
+Per il profilo `ubuntu.conf`, che usa Remote Viewer esterno su socket Unix,
+l'host deve avere il supporto SPICE di QEMU e il comando `remote-viewer`. Su Ubuntu
+il client è fornito dal pacchetto `virt-viewer`:
 
 ```bash
-sudo apt install qemu-system-gui qemu-system-modules-spice spice-client-gtk
+sudo apt install qemu-system-gui qemu-system-modules-spice virt-viewer
 ```
 
-Il nome e la disponibilità dei pacchetti dipendono dalla release Ubuntu e dalla
-provenienza della build QEMU. Il backend `spice-app` avvia il client SPICE predefinito;
-verificarne la disponibilità con:
+I nomi e la disponibilità dei pacchetti dipendono dalla release Ubuntu e dalla
+provenienza della build QEMU. La modalità alternativa `DISPLAY_SPICEAPP=true), con
+`QEMU_WINDOW=true), usa il backend QEMU `-display spice-app` e il client SPICE
+predefinito; può richiedere `spice-client-gtk`. Verificarne la disponibilità con:
 
 ```bash
 qemu-system-x86_64 -display help
