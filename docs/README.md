@@ -2,7 +2,7 @@
 
 Questa directory raccoglie la documentazione tecnica, architetturale, operativa e di audit del progetto.
 
-La snapshot storica della documentazione precedente è conservata in [`docs.old/`](../docs.old/README.md). La directory `docs/` resta la documentazione attiva in ricostruzione; `docs.old/` è il riferimento immutabile.
+La snapshot storica della documentazione precedente è conservata in [`docs.old/`](../docs.old/README.md). La directory `docs/` contiene la documentazione attiva e le guide tecniche ancora in corso di verifica; `docs.old/` conserva la snapshot immutabile dei documenti precedenti.
 
 ## Come orientarsi
 
@@ -18,10 +18,12 @@ Le sezioni hanno un proprio indice e definiscono nel rispettivo README l'organiz
 
 Documenti di riferimento su QEMU e sui builder presenti. Il catalogo delle guide è più ampio delle opzioni esposte dal launcher e non è certificato per una release specifica: consultare la [review comparativa](audit/qemu-guides-review.md) prima di riutilizzare gli esempi.
 
-- [Bus e object QEMU](../docs.old/bus_object.md)
-- [Comandi vari](../docs.old/comandi_vari.md)
-- [Drive QEMU](../docs.old/drive.md)
-- [NVMe QEMU](../docs.old/nvme.md)
+- [Bus e object QEMU](bus_object.md)
+- [Comandi vari](comandi_vari.md)
+- [Drive QEMU](drive.md)
+- [NVMe QEMU](nvme.md)
+
+Le copie originali della snapshot sono disponibili in [`../docs.old/`](../docs.old/README.md).
 
 ## Architettura e migrazione Python
 
