@@ -37,4 +37,11 @@ echo "PASS: errore cleanup conserva il codice di errore originale"
 run_exit_case 0 0 0
 echo "PASS: cleanup riuscita conserva uscita zero"
 
+# In assenza di terminale la pausa deve essere saltata senza bloccare lo script.
+bash -c '
+    source "$1"
+    script_pause_on_error 1
+' _ "$ROOT_DIR/modules/error_handling.sh" </dev/null >/dev/null 2>&1
+echo "PASS: nessuna attesa in esecuzione non interattiva"
+
 echo "Test error handling completato."
