@@ -559,7 +559,15 @@ printf "%s\n" "${qemu_arguments[@]}" > "${SCRIPT_PATH}/qemu_args.txt"
 # Imposta umask per creare socket con permessi corretti
 umask 0007
 if [[ -n "${SPICE_SOCKET_PATHFILE:-}" ]]; then
-    mkdir -p "$(dirname "$SPICE_SOCKET_PATHFILE")"
+    spice_socket_dir="$(dirname -- "$SPICE_SOCKET_PATHFILE")"
+    if ! mkdir -p -m 700 -- "$spice_socket_dir" || [[ ! -d "$spice_socket_dir" || ! -w "$spice_socket_dir" ]]; then
+        log_error "Impossibile creare o scrivere la directory del socket SPICE: $spice_socket_dir"
+        die
+    fi
+    chmod 700 -- "$spice_socket_dir" || {
+        log_error "Impossibile impostare i permessi della directory del socket SPICE: $spice_socket_dir"
+        die
+    }
 fi
 
 STARTUP_END_NS=$(date +%s%N)
