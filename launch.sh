@@ -542,7 +542,15 @@ run_timed_step "Permessi dispositivi" fix_permissions || die
 
 log_debug "Argomenti QEMU:"
 formatted_args=$(format_args "${qemu_arguments[@]}")
-log_debug "$SUDO_CMD $QEMU_BIN_PATHFILE $formatted_args"
+
+# Mostra sempre il comando effettivo, indipendentemente dal livello di logging.
+# %q mantiene visibili i confini degli argomenti e le virgolette necessarie.
+qemu_command=()
+[[ -n "$SUDO_CMD" ]] && qemu_command+=("$SUDO_CMD")
+qemu_command+=("$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}")
+printf '\n=== COMANDO QEMU ===\n' >&2
+printf '%q ' "${qemu_command[@]}" >&2
+printf '\n\n' >&2
 
 run_timed_step "Riepilogo VM" show_vm_info || die
 
@@ -578,7 +586,7 @@ if ! : > "$QEMU_CAPTURE_PATH"; then
     log_error "Impossibile creare/scrivere il file di output QEMU: $QEMU_CAPTURE_PATH"
     die
 fi
-if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_CAPTURE_PATH" 2>&1; then
+if "${qemu_command[@]}" > "$QEMU_CAPTURE_PATH" 2>&1; then
     exit_code=0
 else
     exit_code=$?
