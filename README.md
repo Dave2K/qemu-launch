@@ -77,9 +77,9 @@ Il comando crea un disco con capacità virtuale massima di 64 GiB; un'immagine q
 cresce man mano che il guest scrive dati. Eseguirlo una sola volta e non ripeterlo su
 un disco già contenente dati.
 
-Per i dettagli sullo storage consultare
-[`docs/drive.md`](docs/drive.md), [`docs/nvme.md`](docs/nvme.md) e
-[`docs/bus_object.md`](docs/bus_object.md).
+Per i dettagli sullo storage consultare le [guide QEMU storiche](docs/README.md#guide-tecniche)
+e la [review comparativa](docs/audit/qemu-guides-review.md). Le guide sono conservate
+in `docs.old/` e non sono certificate per una specifica versione QEMU.
 
 ## Grafica SPICE
 
@@ -144,19 +144,19 @@ cambiarla può modificare il comportamento di sicurezza/compatibilità.
 
 ## Test e validazione
 
-La repository non contiene attualmente un workflow GitHub Actions di validazione.
-Eseguire i controlli locali di sintassi Bash e Python prima di integrare modifiche.
-Questi controlli non sostituiscono test runtime: verificare la configurazione reale
-con QEMU/KVM, swtpm, virtiofsd e i dispositivi passthrough effettivamente utilizzati.
+La suite automatizzata è definita in `tests/run_linux_suite.sh`. Il workflow
+[`Validate shell scripts`](.github/workflows/validate-shell.yml) la esegue su push
+e pull request verso `main`. Il workflow verifica sintassi Bash, compilazione Python
+e test automatizzati; non avvia QEMU/KVM né verifica hardware, passthrough o servizi
+host reali. Un esito verde non equivale quindi a una validazione runtime completa.
 
 ## Documentazione
 
 - [Indice generale della documentazione](docs/README.md)
+- [Preparazione e stato della repository pubblica](docs/repository-publication.md)
 - [Architettura target e migrazione Python](docs/architecture/README.md)
 - [Audit Bash e registro generale dei lavori](docs/audit/README.md) · [WORKS](docs/audit/WORKS.md)
 - [Gestore multi-VM testuale — TRACE-003](docs/audit/traces/TRACE-003-vm-manager.md)
 - [Tracciamento autosize SPICE / Remote Viewer](AUTOSIZE_TRACKING.md) · [TRACE-001](docs/audit/traces/TRACE-001-autosize-spice.md)
-- [Storage QEMU `-drive`](docs/drive.md)
-- [NVMe in QEMU](docs/nvme.md)
-- [Bus e object QEMU](docs/bus_object.md)
-- [Note operative, permessi, cleanup e logging](docs/operations.md)
+- [Review comparativa delle guide QEMU](docs/audit/qemu-guides-review.md)
+- [Note operative, permessi, cleanup e logging](docs/audit/operations-current.md)

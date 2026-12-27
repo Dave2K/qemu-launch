@@ -64,6 +64,10 @@ Le voci non ancora verificate devono mantenere uno stato esplicito, ad esempio T
 - [Comportamento operativo corrente](audit/operations-current.md): ricostruzione statica del launcher e dei servizi.
 - [Tracciamento autosize SPICE](../AUTOSIZE_TRACKING.md): dettagli diagnostici e storico preesistente del problema; il relativo stato del lavoro è riportato in [TRACE-001](audit/traces/TRACE-001-autosize-spice.md).
 
+## Governance e pubblicazione
+
+- [Stato della repository pubblica e gate di integrazione](repository-publication.md): fotografia verificata di visibilità, branch, CI, licenza e limiti della verifica.
+
 ## Convenzioni di organizzazione
 
 - Questo file è l'indice generale: presenta le aree documentali e rimanda ai rispettivi indici.
