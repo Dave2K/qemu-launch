@@ -550,14 +550,37 @@ qemu_command+=("$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}")
 
 report_qemu_failure() {
     local output_file="${1:-}"
+    local qemu_log_file="${QEMU_LOG_PATHFILE:-}"
+    local found_output=false
+
     printf '\n=== COMANDO QEMU ===\n' >&2
     printf '%q ' "${qemu_command[@]}" >&2
-    printf '\n\n=== OUTPUT QEMU (stdout/stderr) ===\n' >&2
-    if [[ -n "$output_file" && -s "$output_file" ]]; then
-        cat -- "$output_file" >&2
-        printf '\n' >&2
-    else
-        printf 'QEMU non ha prodotto output diagnostico.\n' >&2
+    printf '\n' >&2
+
+    if [[ -n "$output_file" ]]; then
+        printf '\n=== OUTPUT QEMU (stdout/stderr) ===\n' >&2
+        if [[ -s "$output_file" ]]; then
+            cat -- "$output_file" >&2
+            printf '\n' >&2
+            found_output=true
+        else
+            printf 'File vuoto: %s\n' "$output_file" >&2
+        fi
+    fi
+
+    if [[ -n "$qemu_log_file" && "$qemu_log_file" != "$output_file" ]]; then
+        printf '\n=== LOG QEMU (-D) ===\n' >&2
+        if [[ -s "$qemu_log_file" ]]; then
+            cat -- "$qemu_log_file" >&2
+            printf '\n' >&2
+            found_output=true
+        else
+            printf 'File vuoto o non creato: %s\n' "$qemu_log_file" >&2
+        fi
+    fi
+
+    if [[ "$found_output" == false ]]; then
+        printf '\nNessuno dei file diagnostici QEMU contiene output.\n' >&2
     fi
 }
 
