@@ -5,6 +5,15 @@ SCRIPT_MAIN_PID=$$
 SCRIPT_CLEANUP_READY=false
 SCRIPT_CLEANUP_DONE=false
 
+script_pause_on_error() {
+    local status="${1:-1}"
+    (( status != 0 )) || return 0
+    if [[ -r /dev/tty && -w /dev/tty ]]; then
+        printf '\nErrore: premi INVIO per chiudere...' > /dev/tty
+        IFS= read -r _ < /dev/tty || true
+    fi
+}
+
 script_handle_unexpected_error() {
     local status="$1"
     local failed_command="$2"
