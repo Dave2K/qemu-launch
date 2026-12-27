@@ -27,9 +27,11 @@ La configurazione usa `DISPLAY_REMOTE_VIEWER=true`, `DISPLAY_SPICEAPP=false` e
 `QEMU_WINDOW=true`: il launcher avvia QEMU con un server SPICE su socket Unix e
 apre il client esterno Remote Viewer. In questa modalità `QEMU_WINDOW` non
 seleziona un backend grafico locale perché il builder sopprime `-display` quando
-Remote Viewer è attivo. Ubuntu usa gli stessi dispositivi QXL espliciti del profilo
-Windows (`qxl-vga` primario e `qxl` secondario), oltre allo stesso canale SPICE,
-clipboard e schema del socket runtime.
+Remote Viewer è attivo. Ubuntu usa un solo dispositivo `qxl-vga` con `max_outputs=2`: il guest Linux
+riceve esattamente due output (due monitor). Il dispositivo QXL secondario è
+specifico della topologia multi-device usata dal profilo Windows e non va aggiunto
+al profilo Ubuntu. Canale SPICE, clipboard e schema del socket runtime restano
+invariati.
 
 Per questa modalità occorre distinguere:
 
