@@ -1,4 +1,23 @@
 #!/bin/bash
+
+# Mantiene visibile l'errore anche quando il launcher viene avviato da un terminale
+# che si chiude subito dopo la terminazione dello script.
+script_pause_on_error() {
+    local status="${1:-1}"
+    (( status != 0 )) || return 0
+    if [[ -r /dev/tty && -w /dev/tty ]]; then
+        printf '\nErrore: premi INVIO per chiudere...' > /dev/tty
+        IFS= read -r _ < /dev/tty || true
+    fi
+}
+
+script_early_exit_pause() {
+    local status=$?
+    trap - EXIT
+    script_pause_on_error "$status"
+    exit "$status"
+}
+trap 'script_early_exit_pause' EXIT
 # File: launch.sh
 # Descrizione: Script principale per avviare la VM. Carica tutti i moduli e gestisce il ciclo di vita.
 
