@@ -165,4 +165,4 @@ host reali. Un esito verde non equivale quindi a una validazione runtime complet
 - [Gestore multi-VM testuale — TRACE-003](docs/audit/traces/TRACE-003-vm-manager.md)
 - [Tracciamento autosize SPICE / Remote Viewer](AUTOSIZE_TRACKING.md) · [TRACE-001](docs/audit/traces/TRACE-001-autosize-spice.md)
 - [Review comparativa delle guide QEMU](docs/audit/qemu-guides-review.md)
-- [Note operative, permessi, cleanup e logging](docs/audit/operations-current.md)
+- [Note operative correnti](docs/operations.md) · [Baseline di audit operativo](docs/audit/operations-current.md)
