@@ -566,6 +566,17 @@ QEMU_CAPTURE_TEMP=false
 if [[ "$QEMU_LOG_ENABLED" != "true" ]]; then
     QEMU_CAPTURE_PATH="$(mktemp "${TMPDIR:-/tmp}/${VM_NAME_SANITIZED}_qemu-error.XXXXXX")" || die
     QEMU_CAPTURE_TEMP=true
+else
+    # Crea esplicitamente la directory: altrimenti Bash può fallire la redirezione
+    # prima ancora di eseguire QEMU, lasciando vuoto il file diagnostico.
+    if ! mkdir -p -- "$(dirname -- "$QEMU_CAPTURE_PATH")"; then
+        log_error "Impossibile creare la directory per l'output QEMU: $(dirname -- "$QEMU_CAPTURE_PATH")"
+        die
+    fi
+fi
+if ! : > "$QEMU_CAPTURE_PATH"; then
+    log_error "Impossibile creare/scrivere il file di output QEMU: $QEMU_CAPTURE_PATH"
+    die
 fi
 if $SUDO_CMD "$QEMU_BIN_PATHFILE" "${qemu_arguments[@]}" > "$QEMU_CAPTURE_PATH" 2>&1; then
     exit_code=0
@@ -583,7 +594,8 @@ if [ "$QEMU_DAEMONIZE" = "true" ]; then
     if (( exit_code != 0 )); then
         SCRIPT_PRE_QEMU_CLEANUP=true
         log_error "=== AVVIO QEMU FALLITO [$exit_code] ==="
-        [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
+        script_report_captured_output "QEMU" "$QEMU_CAPTURE_PATH"
+        log_error "Comando eseguito: $QEMU_BIN_PATHFILE $formatted_args"
         if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
             rm -f -- "$QEMU_CAPTURE_PATH"
         fi
@@ -717,7 +729,8 @@ else
         log_success "=== VM SPENTA CON SUCCESSO ==="
     else
         log_error "=== VM TERMINATA CON ERRORE [$exit_code] ==="
-        [[ -f "$QEMU_CAPTURE_PATH" ]] && cat "$QEMU_CAPTURE_PATH"
+        script_report_captured_output "QEMU" "$QEMU_CAPTURE_PATH"
+        log_error "Comando eseguito: $QEMU_BIN_PATHFILE $formatted_args"
     fi
 
     if [[ "$QEMU_CAPTURE_TEMP" == "true" ]]; then
