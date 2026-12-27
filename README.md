@@ -77,9 +77,10 @@ Il comando crea un disco con capacità virtuale massima di 64 GiB; un'immagine q
 cresce man mano che il guest scrive dati. Eseguirlo una sola volta e non ripeterlo su
 un disco già contenente dati.
 
-Per i dettagli sullo storage consultare le [guide QEMU storiche](docs/README.md#guide-tecniche)
-e la [review comparativa](docs/audit/qemu-guides-review.md). Le guide sono conservate
-in `docs.old/` e non sono certificate per una specifica versione QEMU.
+Per i dettagli sullo storage consultare le [guide QEMU](docs/README.md#guide-tecniche)
+e la [review comparativa](docs/audit/qemu-guides-review.md). Le guide correnti sono
+in `docs/`; la copia storica immutabile è conservata in `docs.old/`. Nessuna delle guide
+è certificata per una specifica versione QEMU.
 
 ## Grafica SPICE
 
