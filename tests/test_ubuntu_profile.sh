@@ -32,7 +32,8 @@ bash -c '
     [[ "$VM_MACHINE_FEATURES" == *"type=q35"* ]]
     [[ "$SPICE_PARAMS" == *"unix=on,addr=$SPICE_SOCKET_PATHFILE"* ]]
     [[ "$SPICE_SOCKET_PATHFILE" == *"/qemu-launch/VM-Ubuntu/spice.sock" ]]
-    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file="
+    [[ "$STORAGE_ISOFILES_PATH" == "/home/davide/Scaricati/ISO" ]]
+    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file=$STORAGE_ISOFILES_PATH/ubuntu-26.04.1-desktop-amd64.iso"
     printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
 ' _ "$ROOT"
 
