@@ -19,11 +19,14 @@ ubuntu_values="$(bash -c '
         "$VM_CLIPBOARD_ENABLED" "$VM_GRAPHIC_DEVICES"
 ' _ "$ROOT")"
 
-[[ "$windows_values" == "$ubuntu_values" ]] || {
-    printf 'FAIL: configurazione grafica/SPICE Ubuntu diversa da Windows\nWindows:\n%sUbuntu:\n%s' \
-        "$windows_values" "$ubuntu_values" >&2
+[[ "$windows_values" != "$ubuntu_values" ]] || {
+    printf 'FAIL: Ubuntu non deve ereditare la topologia multi-device QXL di Windows\n' >&2
     exit 1
 }
+
+grep -Fq 'VM_GRAPHIC_DEVICES="-device qxl-vga,vgamem_mb=64,ram_size_mb=128,max_outputs=2,xres=800,yres=600"' "$ROOT/ubuntu.conf"
+! grep -Fq -- '-device qxl,' "$ROOT/ubuntu.conf"
+grep -Fq -- '-device qxl,' "$ROOT/windows.conf"
 
 bash -c '
     source "$1/ubuntu.conf"
@@ -37,5 +40,5 @@ bash -c '
     printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
 ' _ "$ROOT"
 
-printf '%s\n' "PASS: profilo Ubuntu allineato a Windows per QXL, SPICE, Remote Viewer, clipboard e finestra"
-printf '%s\n' "PASS: profilo Ubuntu conserva q35, disco VirtIO e CD-ROM ISO"
+printf '%s\n' "PASS: profilo Ubuntu espone esattamente due output QXL su un solo device; Windows mantiene il device QXL secondario"
+printf '%s\n' "PASS: profilo Ubuntu conserva SPICE, Remote Viewer, clipboard, q35, disco VirtIO e CD-ROM ISO"
