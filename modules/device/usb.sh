@@ -78,5 +78,7 @@ qemu_usb_attach_device() {
     # # Parametri obbligatori
     # local id=$(get_device_param "$index" "$DEVICE_PARAM_ID_NAME")
     local interface=$(get_device_param "$index" "$DEVICE_PARAM_INTERFACE_NAME")
-    a_ref+=("-device" "$interface,$optional_args")
+    local device_args="$interface"
+    [[ -n "$optional_args" ]] && device_args+=",$optional_args"
+    a_ref+=("-device" "$device_args")
 }
