@@ -5,6 +5,28 @@ SCRIPT_MAIN_PID=$$
 SCRIPT_CLEANUP_READY=false
 SCRIPT_CLEANUP_DONE=false
 
+script_report_captured_output() {
+    local label="$1"
+    local output_path="$2"
+    local line
+
+    if [[ -s "$output_path" ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            if declare -F log_error >/dev/null 2>&1; then
+                log_error "$label: $line"
+            else
+                printf 'ERRORE: %s: %s\\n' "$label" "$line" >&2
+            fi
+        done < "$output_path"
+    else
+        if declare -F log_error >/dev/null 2>&1; then
+            log_error "$label: nessun dettaglio prodotto; output catturato vuoto (file: $output_path)"
+        else
+            printf 'ERRORE: %s: nessun dettaglio prodotto; output catturato vuoto (file: %s)\\n' "$label" "$output_path" >&2
+        fi
+    fi
+}
+
 script_pause_on_error() {
     local status="${1:-1}"
     (( status != 0 )) || return 0
