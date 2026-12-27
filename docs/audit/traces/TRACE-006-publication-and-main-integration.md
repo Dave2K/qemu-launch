@@ -8,7 +8,8 @@
 - **Inizio effettivo:** 2026-12-27
 - **Conclusione:** 2026-12-27
 - **Stato:** Concluso
-- **Ultimo aggiornamento:** 2026-12-27
+- **Ultimo aggiornamento:** 2026-12-27 (verifica successiva al merge)
+- **HEAD `main` verificato:** `563488f8962e7bc362094554da5f78bd75c6e491`
 - **Branch di lavoro:** `fix/runtime-lifecycle-safety`
 - **Commit integrato:** `ea361cb95e34185a0414fdf6d9d5a753e380e719`
 - **Pull request:** [#2](https://github.com/Dave2K/qemu-launch/pull/2)
@@ -52,10 +53,11 @@ Documentare lo stato pubblico della repository, introdurre controlli automatici 
 | 2026-12-27 | Aggiunti il documento di stato pubblico, la TRACE e il workflow di validazione; corretti i riferimenti alle guide QEMU storiche nel README per evitare link a file non presenti in `docs/`. Commit `ea361cb95e34185a0414fdf6d9d5a753e380e719`. |
 | 2026-12-27 | Workflow #130 su evento pull_request completato con successo: 45 script Bash, 4 file Python compilati, 7 test Bash superati; test Python assenti. |
 | 2026-12-27 | PR #2 merged in `main`; merge commit `70eb4e6417c3536631a616b7bd7cb80f6eda9c33`. Verificati stato merged e HEAD remoto di `main`. |
+| 2026-12-27 | Verifica successiva: confermato `main` come branch predefinito, HEAD `563488f8962e7bc362094554da5f78bd75c6e491`, quattro branch non protetti e PR #1 ancora draft. Chiarito che licenza, protezione branch e `SECURITY.md` sono opzioni di governance, non prerequisiti per proseguire. |
 
 ## Risultato finale
 
-L'integrazione richiesta è conclusa. Restano aperte le attività di governance elencate in [repository-publication.md](../../repository-publication.md) e l'audit tecnico continuativo di TRACE-005.
+L'integrazione richiesta è conclusa. Una verifica successiva ha confermato che `main` è il branch predefinito e punta a `563488f8962e7bc362094554da5f78bd75c6e491`. Le voci di governance riportate in [repository-publication.md](../../repository-publication.md) sono opzioni e controlli facoltativi, non decisioni che bloccano il progetto. La PR #1 resta separata e in draft. L'audit tecnico TRACE-005 prosegue indipendentemente.
 
 ## Riferimenti
 
