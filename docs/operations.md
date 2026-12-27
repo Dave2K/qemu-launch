@@ -22,7 +22,7 @@ errori di redirezione della shell.
 ## Profilo Ubuntu e SPICE
 
 Il profilo presente nella repository è `ubuntu.conf`: Ubuntu 26.04 Desktop, 6 GiB RAM,
-4 vCPU, disco VirtIO Block qcow2 e ISO di installazione collegata come CD-ROM IDE.
+4 vCPU, disco VirtIO Block qcow2 e ISO di installazione collegata al controller SATA/AHCI integrato di Q35.
 La configurazione usa `DISPLAY_REMOTE_VIEWER=true`, `DISPLAY_SPICEAPP=false` e
 `QEMU_WINDOW=true`: il launcher avvia QEMU con un server SPICE su socket Unix e
 apre il client esterno Remote Viewer. In questa modalità `QEMU_WINDOW` non
@@ -151,6 +151,8 @@ come passthrough:
 Evitare regole che concedono accesso in lettura/scrittura a tutti i dispositivi USB.
 
 ## Argomenti e dispositivi storage
+
+Con la macchina Q35, i dispositivi `ide-cd` e `ide-hd` non devono essere generati con il backend legacy `-drive if=ide`. Il builder crea un backend `-drive if=none` e collega un frontend `ide-cd` al bus AHCI `ide.1` (oppure `ide-hd` a `ide.0`). È la topologia prevista dalla configurazione QEMU ufficiale `q35-emulated.cfg`; il test `tests/test_q35_ide_arguments.sh` controlla gli argomenti e, in CI, li prova anche con QEMU TCG reale.
 
 I builder dei dispositivi preservano i confini degli argomenti Bash tramite array
 quotati. In particolare, VirtIO Block separa l'ID del device dall'ID del controller
