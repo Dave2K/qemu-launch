@@ -15,14 +15,14 @@ script_report_captured_output() {
             if declare -F log_error >/dev/null 2>&1; then
                 log_error "$label: $line"
             else
-                printf 'ERRORE: %s: %s\\n' "$label" "$line" >&2
+                printf 'ERRORE: %s: %s\n' "$label" "$line" >&2
             fi
         done < "$output_path"
     else
         if declare -F log_error >/dev/null 2>&1; then
             log_error "$label: nessun dettaglio prodotto; output catturato vuoto (file: $output_path)"
         else
-            printf 'ERRORE: %s: nessun dettaglio prodotto; output catturato vuoto (file: %s)\\n' "$label" "$output_path" >&2
+            printf 'ERRORE: %s: nessun dettaglio prodotto; output catturato vuoto (file: %s)\n' "$label" "$output_path" >&2
         fi
     fi
 }
