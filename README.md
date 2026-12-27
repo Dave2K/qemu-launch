@@ -9,7 +9,9 @@ VM e gestisce componenti ausiliari come VirtIOFS e swtpm.
 - Linux con KVM disponibile.
 - QEMU (incluso il binario `qemu-system-*` adatto al guest).
 - Bash.
+- Python 3 (solo libreria standard), richiesto dal loader `config/load_defaults.py` eseguito all'avvio.
 - Appartenenza dell'utente al gruppo `kvm`.
+- `qemu-img` per creare o gestire immagini disco.
 - Dipendenze aggiuntive in base alle funzionalità abilitate: `virtiofsd`, `swtpm`,
   backend grafico SPICE, OVMF/UEFI e strumenti di supporto.
 
