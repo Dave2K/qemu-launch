@@ -24,9 +24,12 @@ errori di redirezione della shell.
 Il profilo presente nella repository è `ubuntu.conf`: Ubuntu 26.04 Desktop, 6 GiB RAM,
 4 vCPU, disco VirtIO Block qcow2 e ISO di installazione collegata come CD-ROM IDE.
 La configurazione usa `DISPLAY_REMOTE_VIEWER=true`, `DISPLAY_SPICEAPP=false` e
-`QEMU_WINDOW=false`: il launcher avvia QEMU con un server SPICE su socket Unix e
-apre il client esterno Remote Viewer. Il builder grafico seleziona QXL quando
-`DISPLAY_REMOTE_VIEWER=true`.
+`QEMU_WINDOW=true`: il launcher avvia QEMU con un server SPICE su socket Unix e
+apre il client esterno Remote Viewer. In questa modalità `QEMU_WINDOW` non
+seleziona un backend grafico locale perché il builder sopprime `-display` quando
+Remote Viewer è attivo. Ubuntu usa gli stessi dispositivi QXL espliciti del profilo
+Windows (`qxl-vga` primario e `qxl` secondario), oltre allo stesso canale SPICE,
+clipboard e schema del socket runtime.
 
 Per questa modalità occorre distinguere:
 
@@ -45,8 +48,8 @@ con `qemu-system-x86_64 -display help`.
 La clipboard richiede `VM_CLIPBOARD_ENABLED=true`, il canale QEMU e l'agente
 attivo nel guest.
 
-Il profilo contiene percorsi host specifici (`/home/davide` e `/run/user/1000`):
-prima dell'uso vanno adattati all'utente e ai percorsi effettivi del sistema host.
+Il profilo contiene percorsi host specifici (`/home/davide` e la directory runtime
+XDG dell'utente): prima dell'uso vanno adattati ai percorsi effettivi del sistema host.
 
 ## Logging globale
 
