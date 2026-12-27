@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install QEMU for device smoke tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
