@@ -360,16 +360,16 @@ transfer_params_from_config_to_device() {
 # Verifica i backing file dei dispositivi di storage prima di avviare QEMU.
 # Accetta file regolari (QCOW2/RAW/ISO) e block device leggibili.
 validate_device_files() {
-    local device_count index device_type file_path errors=0
+    local device_count index_num index_key device_type file_path errors=0
 
     device_count=$(get_device_count)
-    for ((index=1; index<=device_count; index++)); do
-        printf -v index "%02d" "$index"
-        device_type=$(get_device_type "$index")
+    for ((index_num=1; index_num<=device_count; index_num++)); do
+        printf -v index_key "%02d" "$index_num"
+        device_type=$(get_device_type "$index_key")
 
         case "$device_type" in
             "$DEVICE_TYPE_IDECD_NAME"|"$DEVICE_TYPE_IDEHD_NAME"|"$DEVICE_TYPE_NVME_NAME"|"$DEVICE_TYPE_SCSI_NAME"|"$DEVICE_TYPE_SATA_NAME"|"$DEVICE_TYPE_VIRTIOBLK_NAME")
-                file_path=$(get_device_param "$index" "$DEVICE_PARAM_FILE_NAME" true)
+                file_path=$(get_device_param "$index_key" "$DEVICE_PARAM_FILE_NAME" true)
                 [[ -n "$file_path" ]] || continue
                 if [[ ! ( -f "$file_path" || -b "$file_path" ) || ! -r "$file_path" ]]; then
                     log_error "File del dispositivo '$device_type' non trovato o non leggibile: $file_path"
