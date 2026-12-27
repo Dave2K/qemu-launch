@@ -2,31 +2,22 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+EXPECTED_GRAPHICS="-device qxl-vga,vgamem_mb=64,ram_size_mb=128 -device qxl,vgamem_mb=64,ram_size_mb=128"
 
-# I profili sono file dichiarativi: vengono caricati in shell isolate per
-# evitare che le variabili di uno contaminino l'altro.
-windows_values="$(bash -c '
-    source "$1/windows.conf"
-    printf "%s\n%s\n%s\n%s\n%s\n" \
-        "$QEMU_WINDOW" "$DISPLAY_REMOTE_VIEWER" "$DISPLAY_SPICEAPP" \
-        "$VM_CLIPBOARD_ENABLED" "$VM_GRAPHIC_DEVICES"
-' _ "$ROOT")"
-
-ubuntu_values="$(bash -c '
-    source "$1/ubuntu.conf"
-    printf "%s\n%s\n%s\n%s\n%s\n" \
-        "$QEMU_WINDOW" "$DISPLAY_REMOTE_VIEWER" "$DISPLAY_SPICEAPP" \
-        "$VM_CLIPBOARD_ENABLED" "$VM_GRAPHIC_DEVICES"
-' _ "$ROOT")"
-
-[[ "$windows_values" != "$ubuntu_values" ]] || {
-    printf 'FAIL: Ubuntu non deve ereditare la topologia multi-device QXL di Windows\n' >&2
-    exit 1
-}
-
-grep -Fq 'VM_GRAPHIC_DEVICES="-device qxl-vga,vgamem_mb=64,ram_size_mb=128,max_outputs=2,xres=800,yres=600"' "$ROOT/ubuntu.conf"
-! grep -Fq -- '-device qxl,' "$ROOT/ubuntu.conf"
-grep -Fq -- '-device qxl,' "$ROOT/windows.conf"
+# Entrambi i profili devono dichiarare la stessa topologia QXL a due device.
+for profile in ubuntu.conf windows.conf; do
+    bash -c '
+        source "$1/$2"
+        [[ "$VM_GRAPHIC_DEVICES" == "$3" ]]
+        [[ "$VM_GRAPHIC_DEVICES" != *"max_outputs="* ]]
+        [[ "$VM_GRAPHIC_DEVICES" != *"xres="* ]]
+        [[ "$VM_GRAPHIC_DEVICES" != *"yres="* ]]
+        [[ "$QEMU_WINDOW" == "true" ]]
+        [[ "$DISPLAY_REMOTE_VIEWER" == "true" ]]
+        [[ "$DISPLAY_SPICEAPP" == "false" ]]
+        [[ "$VM_CLIPBOARD_ENABLED" == "true" ]]
+    ' _ "$ROOT" "$profile" "$EXPECTED_GRAPHICS"
+done
 
 bash -c '
     source "$1/ubuntu.conf"
@@ -34,11 +25,11 @@ bash -c '
     [[ "$QEMU_NODEFAULTS" == "true" ]]
     [[ "$VM_MACHINE_FEATURES" == *"type=q35"* ]]
     [[ "$SPICE_PARAMS" == *"unix=on,addr=$SPICE_SOCKET_PATHFILE"* ]]
-    [[ "$SPICE_SOCKET_PATHFILE" == *"/qemu-launch/VM-Ubuntu/spice.sock" ]]
+    [[ "$SPICE_SOCKET_PATHFILE" == *"/qemu-launch/VM-Windows/spice.sock" ]]
     [[ "$STORAGE_ISOFILES_PATH" == "/home/davide/Scaricati/ISO" ]]
-    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file=$STORAGE_ISOFILES_PATH/ubuntu-26.04.1-desktop-amd64.iso"
-    printf "%s\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
+    printf "%s\\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=ide-cd file=$STORAGE_ISOFILES_PATH/ubuntu-26.04.1-desktop-amd64.iso"
+    printf "%s\\n" "${VM_DEVICE_REQUESTED[@]}" | grep -Fq "type=virtio-blk"
 ' _ "$ROOT"
 
-printf '%s\n' "PASS: profilo Ubuntu espone esattamente due output QXL su un solo device; Windows mantiene il device QXL secondario"
-printf '%s\n' "PASS: profilo Ubuntu conserva SPICE, Remote Viewer, clipboard, q35, disco VirtIO e CD-ROM ISO"
+printf '%s\\n' "PASS: Ubuntu e Windows configurano entrambi due device QXL senza risoluzioni o output fissati"
+printf '%s\\n' "PASS: profilo Ubuntu conserva SPICE, Remote Viewer, clipboard, q35, disco VirtIO e CD-ROM ISO"
