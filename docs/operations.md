@@ -27,11 +27,19 @@ La configurazione usa `DISPLAY_REMOTE_VIEWER=true`, `DISPLAY_SPICEAPP=false` e
 `QEMU_WINDOW=true`: il launcher avvia QEMU con un server SPICE su socket Unix e
 apre il client esterno Remote Viewer. In questa modalità `QEMU_WINDOW` non
 seleziona un backend grafico locale perché il builder sopprime `-display` quando
-Remote Viewer è attivo. Ubuntu usa un solo dispositivo `qxl-vga` con `max_outputs=2`: il guest Linux
-riceve esattamente due output (due monitor). Il dispositivo QXL secondario è
-specifico della topologia multi-device usata dal profilo Windows e non va aggiunto
-al profilo Ubuntu. Canale SPICE, clipboard e schema del socket runtime restano
-invariati.
+Remote Viewer è attivo. Entrambi i profili, `ubuntu.conf` e `windows.conf`, configurano due dispositivi QXL
+nella variabile `VM_GRAPHIC_DEVICES`, con la stessa stringa:
+
+```bash
+VM_GRAPHIC_DEVICES="-device qxl-vga,vgamem_mb=64,ram_size_mb=128 -device qxl,vgamem_mb=64,ram_size_mb=128"
+```
+
+La topologia è quindi composta da un dispositivo `qxl-vga` e da un dispositivo
+`qxl`. Non viene impostato `max_outputs` e non vengono fissate le risoluzioni
+tramite `xres` o `yres`: il numero di dispositivi grafici non va confuso con il
+numero di finestre aperte da Remote Viewer. La gestione delle risoluzioni dopo
+l'avvio dipende anche dal guest e dall'integrazione SPICE installata. Canale SPICE,
+clipboard e schema del socket runtime restano configurati separatamente.
 
 Per questa modalità occorre distinguere:
 
