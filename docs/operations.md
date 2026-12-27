@@ -5,53 +5,49 @@
 
 Questa pagina raccoglie il comportamento operativo introdotto nella fase di stabilizzazione del launcher. Non sostituisce l'indice generale, le guide tecniche QEMU o le procedure specifiche dell'ambiente.
 
-## Profilo Kubuntu e SPICE
+## Profilo Ubuntu e SPICE
 
-Questa sezione descrive il profilo Kubuntu 26.04 citato nelle note operative: 8 GiB di RAM,
-8 vCPU, disco VirtIO Block qcow2 e ISO di installazione come CD-ROM IDE. Il profilo
-imposta `VM_OS_TYPE=LINUX`; il builder grafico del launcher seleziona QXL quando
-`DISPLAY_SPICEAPP=true`. Il file `kubuntu.conf` non risulta presente nella repository
-di questa revisione: non considerare il profilo un file di configurazione disponibile
-senza prima verificarne la presenza nell'ambiente locale.
+Il profilo presente nella repository è `ubuntu.conf`: Ubuntu 26.04 Desktop, 6 GiB RAM,
+4 vCPU, disco VirtIO Block qcow2 e ISO di installazione collegata come CD-ROM IDE.
+La configurazione usa `DISPLAY_REMOTE_VIEWER=true`, `DISPLAY_SPICEAPP=false` e
+`QEMU_WINDOW=false`: il launcher avvia QEMU con un server SPICE su socket Unix e
+apre il client esterno Remote Viewer. Il builder grafico seleziona QXL quando
+`DISPLAY_REMOTE_VIEWER=true`.
 
-SPICE non richiede un'ISO da montare nel guest. Occorre distinguere:
+Per questa modalità occorre distinguere:
 
-- **Host Ubuntu:** installare i componenti QEMU grafici, i moduli SPICE e il client
-  GTK. Sulle release che forniscono questi pacchetti:
-  `sudo apt install qemu-system-gui qemu-system-modules-spice spice-client-gtk`.
-- **Backend host:** il launcher passa `-display spice-app`, che avvia il client SPICE
-  predefinito. Verificare che il backend sia elencato da
-  `qemu-system-x86_64 -display help`. La disponibilità dipende dalla build QEMU e
-  dai pacchetti della release.
-- **Guest Kubuntu:** `spice-vdagent` fornisce l'integrazione desktop, inclusa la
-  clipboard tramite il canale virtio-serial/SPICE. Installarlo nel guest con
-  `sudo apt install spice-vdagent` se non è già installato.
-- **ISO guest tools:** non è necessaria un'ISO SPICE separata per questa integrazione.
+- **Host:** QEMU deve supportare SPICE e deve essere disponibile `remote-viewer`
+  (pacchetto `virt-viewer` sulle distribuzioni Debian/Ubuntu).
+- **Trasporto:** il profilo usa `-spice unix=on,addr=...`; non richiede una porta TCP.
+- **Guest:** `spice-vdagent` fornisce l'integrazione desktop e la clipboard tramite
+  il canale virtio-serial/SPICE.
+- **ISO guest tools:** non è necessaria un'ISO SPICE separata.
 
-Il profilo abilita `VM_CLIPBOARD_ENABLED=true`; ciò configura il canale lato QEMU,
-ma la clipboard dipende anche dal backend SPICE host e dall'agente nel guest.
+La modalità distinta `DISPLAY_SPICEAPP=true` usa il backend QEMU `-display spice-app`
+quando `QEMU_WINDOW=true`; non è la modalità selezionata da `ubuntu.conf`.
+La disponibilità di `spice-app` dipende dalla build QEMU e può essere controllata
+con `qemu-system-x86_64 -display help`.
+
+La clipboard richiede sia `VM_CLIPBOARD_ENABLED=true) e il canale QEMU, sia
+l'agente attivo nel guest.
 
 ## Logging globale
 
-Impostare nel file di configurazione della VM:
+Il controllo globale è la stringa esatta `LOG_ENABLED=true` nel file `.conf`.
+Qualsiasi altro valore entra nel ramo di disabilitazione.
 
-```bash
-LOG_ENABLED=false
-```
+| Componente | Quando `LOG_ENABLED=true` | Quando è diverso da `true` |
+|---|---|---|
+| Script | Si applicano le opzioni specifiche di file, console e livello. | Logging dello script disabilitato. |
+| Log interno QEMU | `QEMU_LOG_ENABLED` può aggiungere `-D` e `-d guest_errors`. | Gli argomenti `-D/-d` non vengono aggiunti. |
+| stdout/stderr QEMU | Catturati nel file diagnostico persistente configurato. | La cattura temporanea resta attiva; il file viene rimosso nei percorsi gestiti di successo e mostrato nei percorsi di errore. |
+| virtiofsd | Usa il livello `VIRTIOFSD_LOG_LEVEL` configurato. | Il livello viene impostato a `off`. |
+| swtpm | Scrive nel path `SWTPM_LOG_PATHFILE`. | Il target del log viene impostato a `/dev/null`. |
 
-Con il valore esatto `false` (e, in generale, con qualsiasi valore diverso dalla
-stringa esatta `true`) vengono disattivati:
-
-| Componente | Comportamento |
-|---|---|
-| Script | Logging su file e console disabilitato |
-| QEMU | Log QEMU e redirezione dell'output standard su file disabilitati |
-| virtiofsd | Livello di verbosity impostato a `off` |
-| swtpm | Output del file di log indirizzato a `/dev/null` |
-
-Per lasciare attive le impostazioni dei singoli componenti impostare
-`LOG_ENABLED=true`. In tal caso fanno fede anche le opzioni specifiche, ad esempio
-`QEMU_LOG_ENABLED` e `VIRTIOFSD_LOG_LEVEL`.
+Il log interno QEMU (`-D/-d`) e la redirezione stdout/stderr sono canali distinti.
+Disabilitare il primo non elimina la cattura temporanea usata per diagnosticare un
+errore di avvio. Questa distinzione è importante: `LOG_ENABLED=false) non equivale
+all'assenza assoluta di output diagnostico temporaneo.
 
 ### Seccomp di virtiofsd
 
@@ -147,9 +143,11 @@ directory.
 
 ## Validazione
 
-La validazione viene eseguita manualmente sull'host Linux: controllare la sintassi
-degli script Bash e Python ed eseguire i test di regressione locali. Non vengono
-utilizzati workflow o GitHub Actions per questo repository. Un esito positivo dei
-controlli statici non dimostra che la VM sia avviabile: eseguire anche test runtime
-sul sistema host con la combinazione effettiva di controller, dischi, IOThread,
-VirtIOFS, TPM e USB.
+La suite automatizzata è definita in `tests/run_linux_suite.sh` ed è eseguita dal
+workflow GitHub Actions `.github/workflows/validate-shell.yml` su push ai branch
+configurati e su pull request verso `main`. La suite controlla sintassi Bash,
+compilazione Python e test Bash con mock.
+
+Un esito positivo della suite non dimostra che una VM sia avviabile: non sostituisce
+prove runtime con QEMU/KVM, firmware, SPICE, VirtIOFS, TPM o dispositivi USB reali.
+La verifica del workflow va riferita sempre allo specifico commit.
